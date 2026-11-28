@@ -191,9 +191,10 @@ export function SearchScope() {
 			{/* Shapes the next search (the Filter results column narrows what's already found) */}
 			<span className="text-xs text-muted-foreground">Scope</span>
 			<ScopeButton icon={Globe} label="Geography" picked={summary(continents)} onClear={() => setScope('continents', [])}>{geo}</ScopeButton>
-			<ScoreButton />
 			<ScopeButton icon={Building2} label="Publisher" picked={summary(publishers)} onClear={() => setScope('publishers', [])}>{pubs}</ScopeButton>
 			<ScopeButton icon={CalendarRange} label="Published" picked={datesLabel} onClear={() => setScope('published', [])}>{dates}</ScopeButton>
+			{/* Last: the scopes shape the next search; Similarity narrows what's found */}
+			<ScoreButton />
 		</div>
 	);
 }
