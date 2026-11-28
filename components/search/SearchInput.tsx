@@ -84,8 +84,8 @@ export function SearchInput() {
 		<div className="relative space-y-2">
 			{/* Your past searches as tabs */}
 			<SearchTabs onOpen={(q, k) => pick(q, k, true)} />
-			{/* The box (with how many results inside it), then search */}
-			<div className="flex items-center gap-2">
+			{/* The box, full width */}
+			<div>
 				<div className={`${CONTROL} flex min-w-0 flex-1 items-center gap-1 pl-3 pr-1 focus-within:border-primary`}>
 					<input
 						placeholder={SearchConfigHelpers.getSearchPlaceholder()}
@@ -107,30 +107,34 @@ export function SearchInput() {
 							<X className="h-3 w-3" />
 						</button>
 					)}
-					<DropdownMenu>
-						<DropdownMenuTrigger
-							title={SEARCH_CONFIG.RESULTS_TO_FETCH_LABEL}
-							aria-label={`${SEARCH_CONFIG.RESULTS_TO_FETCH_LABEL}: ${topK}`}
-							className="ml-1 flex h-7 shrink-0 items-center gap-0.5 border-l border-border pl-2 pr-1 text-xs tabular-nums text-muted-foreground hover:text-foreground">
-							{topK}
-							<ChevronDown aria-hidden className="h-3 w-3" />
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0 p-0.5 text-xs">
-							{[...new Set([...RESULT_COUNTS, topK])].sort((x, y) => x - y).map((k) => (
-								<DropdownMenuItem key={k} onSelect={() => setTopK(k)} className={`justify-center px-1 text-xs tabular-nums ${k === topK ? 'bg-accent/60 font-medium' : ''}`}>
-									{k}
-								</DropdownMenuItem>
-							))}
-						</DropdownMenuContent>
-					</DropdownMenu>
 				</div>
+			</div>
+
+			{/* Under the box: what the next search looks within, Similarity, then how many results and search */}
+			<div className="flex items-start gap-2">
+				<div className="min-w-0 flex-1">
+					<SearchScope />
+				</div>
+				<DropdownMenu>
+					<DropdownMenuTrigger
+						title={SEARCH_CONFIG.RESULTS_TO_FETCH_LABEL}
+						aria-label={`${SEARCH_CONFIG.RESULTS_TO_FETCH_LABEL}: ${topK}`}
+						className={`${CONTROL} flex shrink-0 items-center gap-1 px-2.5 text-xs tabular-nums hover:bg-accent/30`}>
+						{topK}
+						<ChevronDown aria-hidden className="h-3 w-3" />
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0 p-0.5 text-xs">
+						{[...new Set([...RESULT_COUNTS, topK])].sort((x, y) => x - y).map((k) => (
+							<DropdownMenuItem key={k} onSelect={() => setTopK(k)} className={`justify-center px-1 text-xs tabular-nums ${k === topK ? 'bg-accent/60 font-medium' : ''}`}>
+								{k}
+							</DropdownMenuItem>
+						))}
+					</DropdownMenuContent>
+				</DropdownMenu>
 				<Button onClick={handleSearch} disabled={isLoading} size="icon" title="Search (Enter)" aria-label="Run search" className={CONTROL_ICON}>
 					{isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
 				</Button>
 			</div>
-
-			{/* What the next search looks within; Similarity narrows the results on screen */}
-			<SearchScope />
 
 			{/* Why the last search failed, with Try again */}
 			<SearchError />
