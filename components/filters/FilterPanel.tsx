@@ -158,8 +158,8 @@ const FilterPanel = () => {
 		<div className="space-y-3">
 			{/* One header line: title, how many results are left, Clear All */}
 			<div className="flex items-center gap-2">
-				{/* In the wide panel it's the third step, after the question and the scope */}
-				<h3 className="text-base font-semibold">{wide ? '3 · Filter results' : 'Filters'}</h3>
+				{/* In the wide panel it sits beside the results it narrows */}
+				<h3 className="text-base font-semibold">{wide ? 'Filter results' : 'Filters'}</h3>
 				{filteredResults.length !== (searchResults?.length ?? 0) && (
 					<span className="text-xs text-muted-foreground">
 						showing {filteredResults.length} of {searchResults?.length ?? 0}

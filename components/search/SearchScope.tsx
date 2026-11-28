@@ -119,6 +119,8 @@ export function SearchScope() {
 
 	return (
 		<div className="flex flex-wrap items-center gap-2" role="group" aria-label="Search within">
+			{/* Shapes the next search (the Filter results column narrows what's already found) */}
+			<span className="text-xs text-muted-foreground">Scope</span>
 			<ScopeButton icon={Globe} label="Geography" picked={summary(continents)} onClear={() => setScope('continents', [])}>
 				<Ticks options={CONTINENTS.map((c) => ({ value: c, label: c }))} picked={continents} onChange={(v) => setScope('continents', v)} />
 			</ScopeButton>

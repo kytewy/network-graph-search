@@ -26,9 +26,6 @@ import { Search, Loader2, X, Plus, Minus } from 'lucide-react';
  *
  * Uses app store for state management
  */
-/** A small step label in the wide panel */
-const STEP = 'text-xs font-medium text-muted-foreground';
-
 export function SearchInput() {
 	const [isClient, setIsClient] = useState(false);
 
@@ -42,7 +39,6 @@ export function SearchInput() {
 	// A search goes into the web address, which then runs it
 	const { submit } = useUrlSearch();
 	const hasResults = useAppStore((state) => state.searchResults.length > 0);
-	const wide = useAppStore((state) => state.searchPanelExpanded);
 
 
 	useEffect(() => {
@@ -85,8 +81,6 @@ export function SearchInput() {
 		<div className="relative space-y-2">
 			{/* Your past searches as tabs */}
 			<SearchTabs onOpen={(q, k) => pick(q, k, true)} />
-			{/* When wide, numbered steps: 1 · Your question, 2 · Scope your search (3 · Filter results is the left column) */}
-			{wide && <p className={STEP}>1 · Your question</p>}
 			{/* Full-width search input */}
 			<div className="relative">
 				<Input
@@ -110,7 +104,6 @@ export function SearchInput() {
 				)}
 			</div>
 
-			{wide && <p className={STEP}>2 · Scope your search</p>}
 			{/* One row under the box: what to search within, then how many results, then search */}
 			<div className="flex flex-wrap items-center gap-2">
 				<SearchScope />

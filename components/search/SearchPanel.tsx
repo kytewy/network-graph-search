@@ -87,8 +87,8 @@ export function SearchPanel() {
 					</span>
 					<span className="ml-auto">{closeButton}</span>
 				</div>
-				{/* Two columns, top to bottom: 3 · Filter results on the left the full height; on the right,
-				    1 · Your question and 2 · Scope your search over the results, exactly as wide as them */}
+				{/* Two columns, top to bottom: Filter results on the left the full height; on the right,
+				    the search over the results, exactly as wide as them */}
 				<div className="flex flex-1 min-h-0">
 					{searchCount > 0 && (
 						<aside aria-label="Filters" className="w-80 shrink-0 overflow-y-auto border-r border-sidebar-border p-4">
