@@ -110,6 +110,7 @@ const FilterPanel = () => {
 	// The workspace's searches (the Searches filter shows once there are two or more)
 	const rounds = useAppStore((s) => s.rounds.length);
 	const selectedSearches = useAppStore((s) => s.selectedSearches);
+	const wide = useAppStore((s) => s.searchPanelExpanded);
 	const datesSet = useAppStore((s) => (s.selectedPublished.length > 0 ? 1 : 0) + (s.selectedAdded.length > 0 ? 1 : 0));
 
 	if (!isClient) {
@@ -157,7 +158,8 @@ const FilterPanel = () => {
 		<div className="space-y-3">
 			{/* One header line: title, how many results are left, Clear All */}
 			<div className="flex items-center gap-2">
-				<h3 className="text-base font-semibold">Filters</h3>
+				{/* In the wide panel it's the third step, after the question and the scope */}
+				<h3 className="text-base font-semibold">{wide ? '3 · Filter results' : 'Filters'}</h3>
 				{filteredResults.length !== (searchResults?.length ?? 0) && (
 					<span className="text-xs text-muted-foreground">
 						showing {filteredResults.length} of {searchResults?.length ?? 0}

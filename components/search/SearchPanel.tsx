@@ -87,32 +87,32 @@ export function SearchPanel() {
 					</span>
 					<span className="ml-auto">{closeButton}</span>
 				</div>
-				{/* The search area stays a comfortable width; the filters and results below use the full width */}
-				<div className="px-4 py-3 shrink-0 border-b border-sidebar-border">
-					<div className="mx-auto w-full max-w-4xl space-y-2">
-						<WorkspaceBar />
-						<SearchInput />
-						<AddLinkButton variant="link" />
-					</div>
-				</div>
-				{searchCount > 0 ? (
-					<div className="flex flex-1 min-h-0">
-						{/* Narrows the results already found (the row above sets what the search looks within) */}
-						<aside aria-label="Filters" className="w-96 shrink-0 overflow-y-auto border-r border-sidebar-border p-4">
+				{/* Two columns, top to bottom: 3 · Filter results on the left the full height; on the right,
+				    1 · Your question and 2 · Scope your search over the results, exactly as wide as them */}
+				<div className="flex flex-1 min-h-0">
+					{searchCount > 0 && (
+						<aside aria-label="Filters" className="w-80 shrink-0 overflow-y-auto border-r border-sidebar-border p-4">
 							<FilterPanel />
 						</aside>
-						<div className="flex-1 min-w-0 overflow-y-auto p-4">
-							<SearchResults />
+					)}
+					<div className="flex min-w-0 flex-1 flex-col">
+						<div className="shrink-0 space-y-2 border-b border-sidebar-border px-4 py-3">
+							<WorkspaceBar />
+							<SearchInput />
+							<AddLinkButton variant="link" />
 						</div>
+						{searchCount > 0 ? (
+							<div className="min-h-0 flex-1 overflow-y-auto p-4">
+								<SearchResults />
+							</div>
+						) : (
+							<div className="flex flex-1 flex-col items-center justify-center">
+								<Search className="h-12 w-12 text-muted-foreground mb-3" />
+								<p className="text-sm text-muted-foreground">Enter a search query above to see results</p>
+							</div>
+						)}
 					</div>
-				) : (
-					<div className="flex flex-1 flex-col items-center justify-center">
-						<Search className="h-12 w-12 text-muted-foreground mb-3" />
-						<p className="text-sm text-muted-foreground">
-							Enter a search query above to see results
-						</p>
-					</div>
-				)}
+				</div>
 			</div>
 		);
 	}
