@@ -115,9 +115,9 @@ export function SearchInput() {
 							{topK}
 							<ChevronDown aria-hidden className="h-3 w-3" />
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="w-36 text-xs">
+						<DropdownMenuContent align="end" className="w-16 min-w-0 text-xs">
 							{[...new Set([...RESULT_COUNTS, topK])].sort((x, y) => x - y).map((k) => (
-								<DropdownMenuItem key={k} onSelect={() => setTopK(k)} className={`text-xs ${k === topK ? 'bg-accent/60 font-medium' : ''}`}>
+								<DropdownMenuItem key={k} onSelect={() => setTopK(k)} className={`justify-end px-3 text-xs tabular-nums ${k === topK ? 'bg-accent/60 font-medium' : ''}`}>
 									{k}
 								</DropdownMenuItem>
 							))}
