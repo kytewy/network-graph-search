@@ -1,9 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CalendarRange, ChevronDown, Building2, Globe, SlidersHorizontal, Target, X, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CONTROL } from '@/components/ui/control';
 import { PUBLISHERS } from '@/lib/config/document-taxonomy';
@@ -37,7 +36,7 @@ function ScopeButton({ icon: Icon, label, picked, onClear, note = 'Applies when 
 					<ChevronDown className="h-3 w-3 shrink-0" />
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent className="max-h-[70vh] w-64 space-y-2 overflow-y-auto p-3" align="start">
+			<PopoverContent className="max-h-[80vh] w-80 space-y-2 overflow-y-auto p-3" align="start">
 				<div className="flex items-center justify-between">
 					<h4 className="text-sm font-semibold">{label}</h4>
 					{picked && (
@@ -53,19 +52,19 @@ function ScopeButton({ icon: Icon, label, picked, onClear, note = 'Applies when 
 	);
 }
 
-/** A list of ticks for one scope */
-function Ticks({ options, picked, onChange }: { options: { value: string; label: string }[]; picked: string[]; onChange: (next: string[]) => void }) {
+/** One scope's choices as pills: tap to pick, tap again to remove (all visible, no scrolling) */
+function Pills({ options, picked, onChange }: { options: { value: string; label: string }[]; picked: string[]; onChange: (next: string[]) => void }) {
 	return (
-		<div className="max-h-64 space-y-0.5 overflow-y-auto">
-			{options.map((o) => (
-				<label key={o.value} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent/50">
-					<Checkbox
-						checked={picked.includes(o.value)}
-						onCheckedChange={() => onChange(picked.includes(o.value) ? picked.filter((v) => v !== o.value) : [...picked, o.value])}
-					/>
-					{o.label}
-				</label>
-			))}
+		<div className="flex flex-wrap gap-1.5">
+			{options.map((o) => {
+				const on = picked.includes(o.value);
+				return (
+					<button key={o.value} type="button" aria-pressed={on} onClick={() => onChange(on ? picked.filter((v) => v !== o.value) : [...picked, o.value])}
+						className={`rounded-full border px-2.5 py-1 text-xs ${on ? 'border-primary bg-primary-soft text-primary' : 'border-border hover:bg-accent/50'}`}>
+						{o.label}
+					</button>
+				);
+			})}
 		</div>
 	);
 }
@@ -125,17 +124,36 @@ export function SearchScope() {
 	const scope = useAppStore((s) => s.searchScope);
 	const setScope = useAppStore((s) => s.setSearchScope);
 	const wide = useAppStore((s) => s.searchPanelExpanded);
+	const [customDates, setCustomDates] = useState(false);
 	const continents = scope.continents ?? [];
 	const publishers = scope.publishers ?? [];
 	const [from = '', to = ''] = scope.published ?? [];
 	const setDates = (a: string, b: string) => setScope('published', a || b ? [a || '1900-01', b || '2100-12'] : []);
 	const datesLabel = from || to ? `${from && from !== '1900-01' ? periodLabel(from) : 'Any'} – ${to && to !== '2100-12' ? periodLabel(to) : 'now'}` : '';
 
-	const geo = <Ticks options={CONTINENTS.map((c) => ({ value: c, label: c }))} picked={continents} onChange={(v) => setScope('continents', v)} />;
-	const pubs = <Ticks options={PUBLISHERS.map((p) => ({ value: p.value, label: p.value }))} picked={publishers} onChange={(v) => setScope('publishers', v)} />;
+	const geo = <Pills options={CONTINENTS.map((c) => ({ value: c, label: c }))} picked={continents} onChange={(v) => setScope('continents', v)} />;
+	const pubs = <Pills options={PUBLISHERS.map((p) => ({ value: p.value, label: p.value }))} picked={publishers} onChange={(v) => setScope('publishers', v)} />;
+	// Published: quick ranges as pills; "Custom…" shows the From and To months
+	const lastYear = (() => { const d = new Date(); return `${d.getFullYear() - 1}-${String(d.getMonth() + 1).padStart(2, '0')}`; })();
+	const presets: [string, string[]][] = [['Any time', []], ['Last year', [lastYear, '2100-12']], ['Since 2023', ['2023-01', '2100-12']]];
+	const current = scope.published ?? [];
+	const preset = presets.find(([, v]) => v.join() === current.join())?.[0];
+	const showMonths = customDates || (current.length > 0 && !preset);
 	const dates = (
 		<>
-			<div className="grid grid-cols-2 gap-2 text-xs">
+			<div className="flex flex-wrap gap-1.5">
+				{presets.map(([label, value]) => (
+					<button key={label} type="button" aria-pressed={preset === label && !customDates} onClick={() => { setCustomDates(false); setScope('published', value); }}
+						className={`rounded-full border px-2.5 py-1 text-xs ${preset === label && !customDates ? 'border-primary bg-primary-soft text-primary' : 'border-border hover:bg-accent/50'}`}>
+						{label}
+					</button>
+				))}
+				<button type="button" aria-pressed={showMonths} onClick={() => setCustomDates(true)}
+					className={`rounded-full border px-2.5 py-1 text-xs ${showMonths ? 'border-primary bg-primary-soft text-primary' : 'border-border hover:bg-accent/50'}`}>
+					Custom…
+				</button>
+			</div>
+			{showMonths && <div className="grid grid-cols-2 gap-2 text-xs">
 				<label className="space-y-1">
 					<span className="text-muted-foreground">From</span>
 					<input type="month" value={from === '1900-01' ? '' : from} onChange={(e) => setDates(e.target.value, to)} className={`${CONTROL} w-full px-2`} />
@@ -144,8 +162,8 @@ export function SearchScope() {
 					<span className="text-muted-foreground">To</span>
 					<input type="month" value={to === '2100-12' ? '' : to} onChange={(e) => setDates(from, e.target.value)} className={`${CONTROL} w-full px-2`} />
 				</label>
-			</div>
-			<p className="text-xs text-muted-foreground">Undated documents are left out once you set dates.</p>
+			</div>}
+			{current.length > 0 && <p className="text-xs text-muted-foreground">Undated documents are left out once you set dates.</p>}
 		</>
 	);
 
@@ -155,9 +173,9 @@ export function SearchScope() {
 			<div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Search within">
 				<ScopeButton icon={SlidersHorizontal} label="Scope" picked={set ? `Scope · ${set}` : ''} onClear={() => { setScope('continents', []); setScope('publishers', []); setScope('published', []); }}>
 					<div className="space-y-3">
-						<section aria-label="Geography"><h5 className="mb-1 text-xs font-medium">Geography</h5>{geo}</section>
-						<section aria-label="Publisher"><h5 className="mb-1 text-xs font-medium">Publisher</h5>{pubs}</section>
-						<section aria-label="Published" className="space-y-1"><h5 className="text-xs font-medium">Published</h5>{dates}</section>
+						<section aria-label="Geography"><h5 className="mb-1.5 text-xs font-medium">Geography</h5>{geo}</section>
+						<section aria-label="Publisher"><h5 className="mb-1.5 text-xs font-medium">Publisher</h5>{pubs}</section>
+						<section aria-label="Published" className="space-y-1.5"><h5 className="text-xs font-medium">Published</h5>{dates}</section>
 					</div>
 				</ScopeButton>
 				{continents.map((c) => <Chip key={c} label={c} onRemove={() => setScope('continents', continents.filter((x) => x !== c))} />)}
