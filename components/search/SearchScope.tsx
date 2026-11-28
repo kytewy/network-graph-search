@@ -125,9 +125,12 @@ export function SearchScope() {
 				<Ticks options={CONTINENTS.map((c) => ({ value: c, label: c }))} picked={continents} onChange={(v) => setScope('continents', v)} />
 			</ScopeButton>
 			<ScoreButton />
-			<ScopeButton icon={Building2} label="Publisher" picked={summary(publishers)} onClear={() => setScope('publishers', [])}>
-				<Ticks options={PUBLISHERS.map((p) => ({ value: p.value, label: p.value }))} picked={publishers} onChange={(v) => setScope('publishers', v)} />
-			</ScopeButton>
+			{/* Like dates: only in the wide panel, unless some are picked */}
+			{(wide || publishers.length > 0) && (
+				<ScopeButton icon={Building2} label="Publisher" picked={summary(publishers)} onClear={() => setScope('publishers', [])}>
+					<Ticks options={PUBLISHERS.map((p) => ({ value: p.value, label: p.value }))} picked={publishers} onChange={(v) => setScope('publishers', v)} />
+				</ScopeButton>
+			)}
 			{(wide || datesLabel) && (
 			<ScopeButton icon={CalendarRange} label="Published" picked={datesLabel} onClear={() => setScope('published', [])}>
 				<div className="grid grid-cols-2 gap-2 text-xs">
