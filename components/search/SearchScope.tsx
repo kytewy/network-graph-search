@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { CalendarRange, ChevronDown, Building2, Globe, Target, type LucideIcon } from 'lucide-react';
+import { CalendarRange, ChevronDown, Building2, Globe, SlidersHorizontal, Target, X, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -37,7 +37,7 @@ function ScopeButton({ icon: Icon, label, picked, onClear, note = 'Applies when 
 					<ChevronDown className="h-3 w-3 shrink-0" />
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent className="w-64 space-y-2 p-3" align="start">
+			<PopoverContent className="max-h-[70vh] w-64 space-y-2 overflow-y-auto p-3" align="start">
 				<div className="flex items-center justify-between">
 					<h4 className="text-sm font-semibold">{label}</h4>
 					{picked && (
@@ -85,9 +85,9 @@ function ScoreButton() {
 	};
 	const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x));
 	const floor = SCORE_FLOORS.find((f) => same(picked, bandsFrom(f)));
-	const label = picked.length === 0 ? '' : floor ? `${floor}% and up` : 'Some scores';
+	const label = picked.length === 0 ? '' : floor ? `${floor}%+` : 'some scores';
 	return (
-		<ScopeButton icon={Target} label="Score" picked={label} onClear={() => set([])} note="Narrows these results now.">
+		<ScopeButton icon={Target} label="Similarity" picked={label && `Similarity ${label}`} onClear={() => set([])} note="Narrows these results now.">
 			<div role="radiogroup" aria-label="Minimum score" className="space-y-0.5">
 				{[0, ...SCORE_FLOORS].map((f) => {
 					const on = f === 0 ? picked.length === 0 : floor === f;
@@ -105,11 +105,25 @@ function ScoreButton() {
 	);
 }
 
-/** The row under the search box: location, score, publisher and (wide) dates */
+/** A scope that's set, shown as a chip you can remove (small panel) */
+function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
+	return (
+		<span className="inline-flex h-7 max-w-[10rem] items-center gap-1 rounded-lg border border-primary bg-primary-soft pl-2 pr-1 text-xs text-primary">
+			<span className="truncate">{label}</span>
+			<button type="button" aria-label={`Remove ${label}`} onClick={onRemove} className="rounded p-0.5 hover:bg-primary/10">
+				<X aria-hidden className="h-3 w-3" />
+			</button>
+		</span>
+	);
+}
+
+/**
+ * The row under the search box. Wide: Geography, Similarity, Publisher, Published. Small: "Scope ▾" holds
+ * location, publisher and dates; whatever is set shows as a chip; Similarity stays one click away.
+ */
 export function SearchScope() {
 	const scope = useAppStore((s) => s.searchScope);
 	const setScope = useAppStore((s) => s.setSearchScope);
-	// Dates only in the wide panel (the narrow one has no room); still shown there if some are picked
 	const wide = useAppStore((s) => s.searchPanelExpanded);
 	const continents = scope.continents ?? [];
 	const publishers = scope.publishers ?? [];
@@ -117,35 +131,51 @@ export function SearchScope() {
 	const setDates = (a: string, b: string) => setScope('published', a || b ? [a || '1900-01', b || '2100-12'] : []);
 	const datesLabel = from || to ? `${from && from !== '1900-01' ? periodLabel(from) : 'Any'} – ${to && to !== '2100-12' ? periodLabel(to) : 'now'}` : '';
 
+	const geo = <Ticks options={CONTINENTS.map((c) => ({ value: c, label: c }))} picked={continents} onChange={(v) => setScope('continents', v)} />;
+	const pubs = <Ticks options={PUBLISHERS.map((p) => ({ value: p.value, label: p.value }))} picked={publishers} onChange={(v) => setScope('publishers', v)} />;
+	const dates = (
+		<>
+			<div className="grid grid-cols-2 gap-2 text-xs">
+				<label className="space-y-1">
+					<span className="text-muted-foreground">From</span>
+					<input type="month" value={from === '1900-01' ? '' : from} onChange={(e) => setDates(e.target.value, to)} className={`${CONTROL} w-full px-2`} />
+				</label>
+				<label className="space-y-1">
+					<span className="text-muted-foreground">To</span>
+					<input type="month" value={to === '2100-12' ? '' : to} onChange={(e) => setDates(from, e.target.value)} className={`${CONTROL} w-full px-2`} />
+				</label>
+			</div>
+			<p className="text-xs text-muted-foreground">Undated documents are left out once you set dates.</p>
+		</>
+	);
+
+	if (!wide) {
+		const set = continents.length + publishers.length + (datesLabel ? 1 : 0);
+		return (
+			<div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Search within">
+				<ScopeButton icon={SlidersHorizontal} label="Scope" picked={set ? `Scope · ${set}` : ''} onClear={() => { setScope('continents', []); setScope('publishers', []); setScope('published', []); }}>
+					<div className="space-y-3">
+						<section aria-label="Geography"><h5 className="mb-1 text-xs font-medium">Geography</h5>{geo}</section>
+						<section aria-label="Publisher"><h5 className="mb-1 text-xs font-medium">Publisher</h5>{pubs}</section>
+						<section aria-label="Published" className="space-y-1"><h5 className="text-xs font-medium">Published</h5>{dates}</section>
+					</div>
+				</ScopeButton>
+				{continents.map((c) => <Chip key={c} label={c} onRemove={() => setScope('continents', continents.filter((x) => x !== c))} />)}
+				{publishers.map((p) => <Chip key={p} label={p} onRemove={() => setScope('publishers', publishers.filter((x) => x !== p))} />)}
+				{datesLabel && <Chip label={datesLabel} onRemove={() => setScope('published', [])} />}
+				<ScoreButton />
+			</div>
+		);
+	}
+
 	return (
 		<div className="flex flex-wrap items-center gap-2" role="group" aria-label="Search within">
 			{/* Shapes the next search (the Filter results column narrows what's already found) */}
 			<span className="text-xs text-muted-foreground">Scope</span>
-			<ScopeButton icon={Globe} label="Geography" picked={summary(continents)} onClear={() => setScope('continents', [])}>
-				<Ticks options={CONTINENTS.map((c) => ({ value: c, label: c }))} picked={continents} onChange={(v) => setScope('continents', v)} />
-			</ScopeButton>
+			<ScopeButton icon={Globe} label="Geography" picked={summary(continents)} onClear={() => setScope('continents', [])}>{geo}</ScopeButton>
 			<ScoreButton />
-			{/* Like dates: only in the wide panel, unless some are picked */}
-			{(wide || publishers.length > 0) && (
-				<ScopeButton icon={Building2} label="Publisher" picked={summary(publishers)} onClear={() => setScope('publishers', [])}>
-					<Ticks options={PUBLISHERS.map((p) => ({ value: p.value, label: p.value }))} picked={publishers} onChange={(v) => setScope('publishers', v)} />
-				</ScopeButton>
-			)}
-			{(wide || datesLabel) && (
-			<ScopeButton icon={CalendarRange} label="Published" picked={datesLabel} onClear={() => setScope('published', [])}>
-				<div className="grid grid-cols-2 gap-2 text-xs">
-					<label className="space-y-1">
-						<span className="text-muted-foreground">From</span>
-						<input type="month" value={from === '1900-01' ? '' : from} onChange={(e) => setDates(e.target.value, to)} className={`${CONTROL} w-full px-2`} />
-					</label>
-					<label className="space-y-1">
-						<span className="text-muted-foreground">To</span>
-						<input type="month" value={to === '2100-12' ? '' : to} onChange={(e) => setDates(from, e.target.value)} className={`${CONTROL} w-full px-2`} />
-					</label>
-				</div>
-				<p className="text-xs text-muted-foreground">Undated documents are left out once you set dates.</p>
-			</ScopeButton>
-			)}
+			<ScopeButton icon={Building2} label="Publisher" picked={summary(publishers)} onClear={() => setScope('publishers', [])}>{pubs}</ScopeButton>
+			<ScopeButton icon={CalendarRange} label="Published" picked={datesLabel} onClear={() => setScope('published', [])}>{dates}</ScopeButton>
 		</div>
 	);
 }

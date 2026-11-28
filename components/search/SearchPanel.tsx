@@ -167,7 +167,8 @@ export function SearchPanel() {
 						<div className="shrink-0 space-y-3 p-4 pb-3">
 							<WorkspaceBar />
 							<SearchInput />
-							<AddLinkButton variant="link" />
+							{/* Once there are results, it sits by the Results heading instead */}
+							{searchCount === 0 && <AddLinkButton variant="link" />}
 						</div>
 						<div className="min-h-0 flex-1 px-4 pb-4">
 							{searchCount > 0 ? (

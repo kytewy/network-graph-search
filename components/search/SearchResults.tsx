@@ -10,6 +10,7 @@ import { Highlighted } from './Highlighted';
 import { useScrollActivity } from '@/hooks/use-scroll-activity';
 import { ArrowUpDown, LayoutGrid, Rows3 } from 'lucide-react';
 import { ResultsTable } from './ResultsTable';
+import { AddLinkButton } from '@/components/sources/AddLinkButton';
 import { foundByLabel, useFoundBy } from '@/hooks/use-found-by';
 import { OverlapIcon } from './OverlapIcon';
 import DocumentOverlay, { nodeToReadingItem } from '@/components/network/DocumentOverlay';
@@ -130,9 +131,13 @@ export function SearchResults() {
 			<div className="flex shrink-0 items-center justify-between">
 					<h3 className="text-base font-semibold">
 						{/* After two or more searches the list is the whole workspace */}
-						{found.collected ? `Workspace (${processedResults.length}) · ${found.rounds} searches` : `Results (${processedResults.length})`}
+						{found.collected
+							? `Workspace (${processedResults.length}) · ${found.rounds} searches`
+							: `Results (${processedResults.length < safeSearchResults.length ? `${processedResults.length} of ${safeSearchResults.length}` : processedResults.length})`}
 					</h3>
 					<div className="flex items-center gap-1">
+					{/* Small panel: adding a link lives here, beside the results it joins */}
+					{!wide && <AddLinkButton variant="link" />}
 					{view === 'cards' && (
 					<Button
 						variant="ghost"

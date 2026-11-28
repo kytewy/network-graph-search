@@ -10,11 +10,11 @@ import { useSearch } from '@/hooks/use-search';
 import { useUrlSearch } from '@/hooks/use-url-search';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { useAppStore } from '@/lib/stores/app-state';
 import { SEARCH_CONFIG, SearchConfigHelpers } from '@/lib/config/search-config';
-import { Search, Loader2, X, Plus, Minus } from 'lucide-react';
+import { Search, Loader2, X, ChevronDown } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 /**
  * SearchInput - Main search interface component
@@ -26,6 +26,9 @@ import { Search, Loader2, X, Plus, Minus } from 'lucide-react';
  *
  * Uses app store for state management
  */
+/** Result counts offered in the box's menu (the current one is added if it isn't here) */
+const RESULT_COUNTS = [5, 10, 20, 50, 100];
+
 export function SearchInput() {
 	const [isClient, setIsClient] = useState(false);
 
@@ -81,77 +84,53 @@ export function SearchInput() {
 		<div className="relative space-y-2">
 			{/* Your past searches as tabs */}
 			<SearchTabs onOpen={(q, k) => pick(q, k, true)} />
-			{/* Full-width search input */}
-			<div className="relative">
-				<Input
-					placeholder={SearchConfigHelpers.getSearchPlaceholder()}
-					value={query}
-					onChange={(e) => setQuery(e.target.value)}
-					onKeyDown={(e) => {
-						if (e.key === 'Enter') handleSearch();
-					}}
-					className={`${CONTROL} w-full px-3 pr-9 shadow-none md:text-[13px]`}
-				/>
-				{query.length > 0 && !isLoading && (
-					<button
-						type="button"
-						aria-label="Clear search text"
-						onClick={handleClear}
-						className="absolute top-1/2 -translate-y-1/2 right-3 h-5 w-5 rounded-full bg-muted-foreground/80 hover:bg-muted-foreground text-white flex items-center justify-center transition-colors"
-						title="Clear search text">
-						<X className="h-3 w-3" />
-					</button>
-				)}
-			</div>
-
-			{/* One row under the box: what to search within, then how many results, then search */}
-			<div className="flex flex-wrap items-center gap-2">
-				<SearchScope />
-
-				<div className="ml-auto flex items-center gap-2">
-					<div
-						className={`${CONTROL} flex items-center gap-0.5 px-1`}
-						title={SEARCH_CONFIG.RESULTS_TO_FETCH_LABEL}
-						aria-label={SEARCH_CONFIG.RESULTS_TO_FETCH_LABEL}>
-						<Button
-							variant="ghost"
-							size="icon"
-							onClick={() =>
-								setTopK(SearchConfigHelpers.getNextTopK(topK, false))
-							}
-							disabled={topK <= SEARCH_CONFIG.MIN_TOP_K}
-							className="h-7 w-7">
-							<Minus className="h-3 w-3" />
-						</Button>
-						<span className="min-w-[2rem] text-center text-sm font-medium">
-							{topK}
-						</span>
-						<Button
-							variant="ghost"
-							size="icon"
-							onClick={() =>
-								setTopK(SearchConfigHelpers.getNextTopK(topK, true))
-							}
-							disabled={topK >= SEARCH_CONFIG.MAX_TOP_K}
-							className="h-7 w-7">
-							<Plus className="h-3 w-3" />
-						</Button>
-					</div>
-					<Button
-						onClick={handleSearch}
-						disabled={isLoading}
-						size="icon"
-						title="Search (Enter): starts over with these results"
+			{/* The box (with how many results inside it), then search */}
+			<div className="flex items-center gap-2">
+				<div className={`${CONTROL} flex min-w-0 flex-1 items-center gap-1 pl-3 pr-1 focus-within:border-primary`}>
+					<input
+						placeholder={SearchConfigHelpers.getSearchPlaceholder()}
+						value={query}
+						onChange={(e) => setQuery(e.target.value)}
+						onKeyDown={(e) => {
+							if (e.key === 'Enter') handleSearch();
+						}}
 						aria-label="Search"
-						className={CONTROL_ICON}>
-						{isLoading ? (
-							<Loader2 className="h-4 w-4 animate-spin" />
-						) : (
-							<Search className="h-4 w-4" />
-						)}
-					</Button>
+						className="h-full min-w-0 flex-1 bg-transparent text-[13px] placeholder:text-muted-foreground focus:outline-none"
+					/>
+					{query.length > 0 && !isLoading && (
+						<button
+							type="button"
+							aria-label="Clear search text"
+							onClick={handleClear}
+							className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted-foreground/80 text-white transition-colors hover:bg-muted-foreground"
+							title="Clear search text">
+							<X className="h-3 w-3" />
+						</button>
+					)}
+					<DropdownMenu>
+						<DropdownMenuTrigger
+							title={SEARCH_CONFIG.RESULTS_TO_FETCH_LABEL}
+							aria-label={`${SEARCH_CONFIG.RESULTS_TO_FETCH_LABEL}: ${topK}`}
+							className="ml-1 flex h-7 shrink-0 items-center gap-0.5 border-l border-border pl-2 pr-1 text-xs tabular-nums text-muted-foreground hover:text-foreground">
+							{topK}
+							<ChevronDown aria-hidden className="h-3 w-3" />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end" className="w-36 text-xs">
+							{[...new Set([...RESULT_COUNTS, topK])].sort((x, y) => x - y).map((k) => (
+								<DropdownMenuItem key={k} onSelect={() => setTopK(k)} className={`text-xs ${k === topK ? 'bg-accent/60 font-medium' : ''}`}>
+									{k} results
+								</DropdownMenuItem>
+							))}
+						</DropdownMenuContent>
+					</DropdownMenu>
 				</div>
+				<Button onClick={handleSearch} disabled={isLoading} size="icon" title="Search (Enter)" aria-label="Run search" className={CONTROL_ICON}>
+					{isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+				</Button>
 			</div>
+
+			{/* What the next search looks within; Similarity narrows the results on screen */}
+			<SearchScope />
 
 			{/* Why the last search failed, with Try again */}
 			<SearchError />
