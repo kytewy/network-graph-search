@@ -44,6 +44,8 @@ export const RATE_LIMITS = {
 	tags: { limit: 30, windowMs: 60_000 },
 	/** Add by link fetches other websites */
 	sources: { limit: 10, windowMs: 60_000 },
+	/** Explore saves the open workstream a moment after each change */
+	workstreams: { limit: 120, windowMs: 60_000 },
 } as const;
 
 type Bucket = { count: number; resetAt: number };

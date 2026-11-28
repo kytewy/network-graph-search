@@ -36,8 +36,29 @@ export async function getWorkstream(id: string): Promise<Workstream | null> {
 }
 
 export async function createWorkstream(input: CreateWorkstream): Promise<{ id: string }> {
-	const [row] = await db()<{ id: string }[]>`
-		INSERT INTO workstreams (name, goal, due_on) VALUES (${input.name}, ${input.goal || null}, ${input.dueOn ?? null})
+	const sql = db();
+	const [row] = await sql<{ id: string }[]>`
+		INSERT INTO workstreams (name, goal, due_on, session)
+		VALUES (${input.name}, ${input.goal || null}, ${input.dueOn ?? null}, ${input.session ? sql.json(input.session as never) : null})
 		RETURNING id`;
 	return row;
+}
+
+/** A workstream's saved session in Explore (null until something is saved), with its name, goal and step */
+export async function getSession(id: string): Promise<{ name: string; goal: string | null; step: StepId; session: unknown } | null> {
+	if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+	const [row] = await db()<{ name: string; goal: string | null; step: StepId; session: unknown }[]>`
+		SELECT name, goal, step, session FROM workstreams WHERE id = ${id}`;
+	return row ?? null;
+}
+
+/** Saves the session (and the goal typed in Explore); false when there's no such workstream */
+export async function saveSession(id: string, session: Record<string, unknown>, goal?: string): Promise<boolean> {
+	if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
+	const sql = db();
+	const rows = await sql`
+		UPDATE workstreams SET session = ${sql.json(session as never)}, updated_at = now()
+			${goal === undefined ? sql`` : sql`, goal = ${goal.trim() || null}`}
+		WHERE id = ${id} RETURNING id`;
+	return rows.length > 0;
 }

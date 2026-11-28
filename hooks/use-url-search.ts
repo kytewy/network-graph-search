@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useEffect } from 'react';
-import { useQueryStates } from 'nuqs';
+import { parseAsString, useQueryState, useQueryStates } from 'nuqs';
 import { clampTopK, searchUrlParams } from '@/lib/url/search-params';
 import { useAppStore } from '@/lib/stores/app-state';
 import { keepSaving, readSnapshot, restoreSnapshot, snapshotMatches } from '@/lib/workspace/keep';
+import { keepWorkstreamSaved, openWorkstream } from '@/lib/workstreams/current';
 
 /**
  * Runs the search in the web address: when the page opens (a refresh or a
@@ -13,16 +14,24 @@ import { keepSaving, readSnapshot, restoreSnapshot, snapshotMatches } from '@/li
  */
 export function useSearchFromUrl() {
 	const [{ q, k }] = useQueryStates(searchUrlParams);
+	// ?ws=<id>: open that workstream (from its page's "Open in Explore", or the switcher)
+	const [ws, setWs] = useQueryState('ws', parseAsString);
 
-	// The workspace is saved as it changes (lib/workspace/keep.ts)
+	// The workspace is saved as it changes: in this browser, and to the open workstream
 	useEffect(() => keepSaving(), []);
+	useEffect(() => keepWorkstreamSaved(), []);
+
+	useEffect(() => {
+		if (!ws) return;
+		openWorkstream(ws).finally(() => setWs(null));
+	}, [ws, setWs]);
 
 	useEffect(() => {
 		const query = q?.trim();
 		const topK = clampTopK(k);
 		// The saved workspace started from this search (or there's none in the
 		// address): bring it back instead of searching again, once per page open
-		if (useAppStore.getState().rounds.length === 0) {
+		if (useAppStore.getState().rounds.length === 0 && !ws) {
 			const saved = readSnapshot();
 			if (snapshotMatches(saved, query, topK)) return restoreSnapshot(saved!);
 		}
@@ -31,6 +40,7 @@ export function useSearchFromUrl() {
 		setQuery(query);
 		setTopK(topK);
 		performSearch(query, topK);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [q, k]);
 }
 

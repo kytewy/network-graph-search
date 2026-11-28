@@ -3,10 +3,9 @@
 import { CONTROL } from '@/components/ui/control';
 import { useState } from 'react';
 import { Pencil, Target } from 'lucide-react';
-import { useAppStore } from '@/lib/stores/app-state';
-import { useContextStore } from '@/lib/stores/context-store';
 import { useUrlSearch } from '@/hooks/use-url-search';
 import { clearWorkspace, MAX_GOAL, useWorkspaceGoal } from '@/lib/workspace/keep';
+import { WorkstreamSwitcher } from '@/components/workstreams/WorkstreamSwitcher';
 
 /**
  * The top of the workspace: its goal ("What are you trying to answer?"),
@@ -14,10 +13,7 @@ import { clearWorkspace, MAX_GOAL, useWorkspaceGoal } from '@/lib/workspace/keep
  */
 export function WorkspaceBar() {
 	const { goal, setGoal } = useWorkspaceGoal();
-	const searches = useAppStore((s) => s.rounds.length);
-	const inContext = useContextStore((s) => s.contextNodes.length);
 	const { clear } = useUrlSearch();
-	const [confirming, setConfirming] = useState(false);
 	// Once written, the goal folds to one line; click it (or the pencil) to edit
 	const [editing, setEditing] = useState(false);
 	const folded = goal.trim() !== '' && !editing;
@@ -47,38 +43,13 @@ export function WorkspaceBar() {
 					/>
 				</label>
 			)}
-			{searches > 0 && (
-				// One short line: the details are in the hover, and "Start over?" takes the whole line
-				<div className="flex items-center gap-2 whitespace-nowrap px-1 text-xs text-muted-foreground">
-					{confirming ? (
-						<>
-							<span>Start over?</span>
-							<button
-								type="button"
-								className="ml-auto font-medium text-destructive hover:underline"
-								onClick={() => {
-									clearWorkspace();
-									clear();
-									setConfirming(false);
-								}}>
-								Yes, clear it
-							</button>
-							<button type="button" className="hover:underline" onClick={() => setConfirming(false)}>
-								Cancel
-							</button>
-						</>
-					) : (
-						<>
-							<span data-testid="workspace-status" title={`${searches} ${searches === 1 ? 'search' : 'searches'} · ${inContext} in context`}>
-								✓ Saved
-							</span>
-							<button type="button" className="ml-auto hover:text-foreground hover:underline" onClick={() => setConfirming(true)}>
-								New workspace
-							</button>
-						</>
-					)}
-				</div>
-			)}
+			{/* Which workstream this work saves to, and switching (WS1) */}
+			<WorkstreamSwitcher
+				onStartOver={() => {
+					clearWorkspace();
+					clear();
+				}}
+			/>
 		</div>
 	);
 }

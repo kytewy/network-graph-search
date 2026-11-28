@@ -1,11 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createWorkstreamSchema } from '@/lib/contracts/workstreams';
-import { createWorkstream } from '@/lib/workstreams/store';
+import { createWorkstream, listWorkstreams } from '@/lib/workstreams/store';
 import { badRequest, rateLimit, serverError, tagWritesAllowed } from '@/lib/utils/api-guard';
 
 export const runtime = 'nodejs';
 
-/** Starts a workstream from its name, goal and due date */
+/** Every workstream, most recently changed first (for the switcher in Explore) */
+export async function GET() {
+	try {
+		const list = await listWorkstreams();
+		return NextResponse.json(list.map(({ id, name, step, updatedAt, searches, chats }) => ({ id, name, step, updatedAt, searches, chats })));
+	} catch (error) {
+		return serverError('workstreams/list', error, 'Couldn’t load workstreams');
+	}
+}
+
+/** Starts a workstream from its name, goal and due date (and, from Explore, the work on screen) */
 export async function POST(request: NextRequest) {
 	const limited = rateLimit(request, 'tags');
 	if (limited) return limited;
