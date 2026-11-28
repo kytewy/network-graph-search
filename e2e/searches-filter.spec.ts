@@ -15,7 +15,9 @@ const total = RESULT_COUNT + 2;
 const nodes = (n: number) => expect(graphNodeCount(page_)).toHaveAttribute('data-node-count', String(n));
 let page_: import('@playwright/test').Page;
 
-test('the Searches filter shows one search or the overlap, colours by search, and removes a search', async ({ page }) => {
+// Search tabs replaced adding searches to a workspace (the + and Shift+Enter); merging is no longer in the UI.
+// Kept skipped until the merge code itself is removed (see the cleanup task).
+test.skip('the Searches filter shows one search or the overlap, colours by search, and removes a search', async ({ page }) => {
 	page_ = page;
 	await search(page);
 	await page.route('**/api/reranked-vector-search', (r) =>

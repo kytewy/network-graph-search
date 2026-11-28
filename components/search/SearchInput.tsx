@@ -2,6 +2,7 @@
 
 import { CONTROL, CONTROL_ICON } from '@/components/ui/control';
 import { SearchError } from './SearchError';
+import { SearchTabs } from './SearchTabs';
 import { SearchScope } from './SearchScope';
 import { RecentSearches } from './RecentSearches';
 import { useRecentSearches } from '@/lib/stores/recent-searches';
@@ -37,11 +38,7 @@ export function SearchInput() {
 	const { isLoading } = useSearch();
 	// A search goes into the web address, which then runs it
 	const { submit } = useUrlSearch();
-	// The list of searches shows under the box while it's focused, or whenever there are no results
-	const [focused, setFocused] = useState(false);
 	const hasResults = useAppStore((state) => state.searchResults.length > 0);
-	// Adding needs a workspace to add to
-	const canAdd = useAppStore((state) => state.rounds.length > 0);
 
 
 	useEffect(() => {
@@ -60,26 +57,14 @@ export function SearchInput() {
 	const handleSearch = () => {
 		if (!query.trim()) return;
 		useRecentSearches.getState().remember(query, topK);
-		setFocused(false);
 		submit(query, topK);
 	};
 
-	// A search picked from the list: run it again, or add it to the workspace
-	const pick = (q: string, k: number, mode: 'replace' | 'add') => {
+	// A search picked from the list or a tab: run it again (a tab doesn't move to the front)
+	const pick = (q: string, k: number, fromTab = false) => {
 		setQuery(q);
-		setFocused(false);
-		useRecentSearches.getState().remember(q, k);
-		if (mode === 'add') useAppStore.getState().performSearch(q, k, 'add');
-		else submit(q, k);
-	};
-
-	// Collects this search into the workspace instead of replacing it. It
-	// doesn't change the web address, which holds the search the workspace started from.
-	const handleAdd = () => {
-		if (!query.trim() || !canAdd) return;
-		useRecentSearches.getState().remember(query, topK);
-		setFocused(false);
-		useAppStore.getState().performSearch(query, topK, 'add');
+		if (!fromTab) useRecentSearches.getState().remember(q, k);
+		submit(q, k);
 	};
 
 	// Handle clear search
@@ -94,6 +79,8 @@ export function SearchInput() {
 
 	return (
 		<div className="relative space-y-2">
+			{/* Your past searches as tabs */}
+			<SearchTabs onOpen={(q, k) => pick(q, k, true)} />
 			{/* Full-width search input */}
 			<div className="relative">
 				<Input
@@ -101,11 +88,8 @@ export function SearchInput() {
 					value={query}
 					onChange={(e) => setQuery(e.target.value)}
 					onKeyDown={(e) => {
-						// Enter searches; Shift+Enter adds to the workspace
-						if (e.key === 'Enter') (e.shiftKey && canAdd ? handleAdd() : handleSearch());
+						if (e.key === 'Enter') handleSearch();
 					}}
-					onFocus={() => setFocused(true)}
-					onBlur={() => setFocused(false)}
 					className={`${CONTROL} w-full px-3 pr-9 shadow-none md:text-[13px]`}
 				/>
 				{query.length > 0 && !isLoading && (
@@ -154,16 +138,6 @@ export function SearchInput() {
 						</Button>
 					</div>
 					<Button
-						onClick={handleAdd}
-						disabled={isLoading || !canAdd || !query.trim()}
-						size="icon"
-						variant="outline"
-						aria-label="Add to workspace"
-						title="Add to workspace (Shift+Enter): keeps what's there and adds these results"
-						className={CONTROL_ICON}>
-						<Plus className="h-4 w-4" />
-					</Button>
-					<Button
 						onClick={handleSearch}
 						disabled={isLoading}
 						size="icon"
@@ -181,13 +155,8 @@ export function SearchInput() {
 
 			{/* Why the last search failed, with Try again */}
 			<SearchError />
-			{/* Your searches: this workspace's first (with results), then older ones */}
-			{(focused || !hasResults) && (
-				// Over the results while you type; in place when there are none
-				<div className={hasResults ? 'absolute left-0 right-0 top-12 z-30 shadow-lg' : ''}>
-					<RecentSearches onPick={pick} />
-				</div>
-			)}
+			{/* Before the first search: recent ones to run again (after that, the tabs have them) */}
+			{!hasResults && <RecentSearches onPick={(q, k) => pick(q, k)} />}
 		</div>
 	);
 }

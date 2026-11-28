@@ -11,7 +11,9 @@ const compliance = {
 	edges: [],
 };
 
-test('context grouped by search (bulk add/remove) and by cluster (ask the chat)', async ({ page }) => {
+// Search tabs replaced adding searches to a workspace (the + and Shift+Enter); merging is no longer in the UI.
+// Kept skipped until the merge code itself is removed (see the cleanup task).
+test.skip('context grouped by search (bulk add/remove) and by cluster (ask the chat)', async ({ page }) => {
 	const asked: string[] = [];
 	await page.route('**/api/analyze-nodes', (r) => {
 		asked.push(r.request().postDataJSON().customPrompt);

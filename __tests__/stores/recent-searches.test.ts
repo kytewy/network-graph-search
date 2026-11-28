@@ -1,7 +1,7 @@
-import { MAX_RECENT, olderSearches, useRecentSearches } from '@/lib/stores/recent-searches';
+import { MAX_RECENT, useRecentSearches } from '@/lib/stores/recent-searches';
 
 describe('recent searches', () => {
-	beforeEach(() => useRecentSearches.setState({ recent: [] }));
+	beforeEach(() => useRecentSearches.setState({ recent: [], closed: [] }));
 
 	it('keeps the newest first, once each (ignoring case), and at most a dozen', () => {
 		const { remember } = useRecentSearches.getState();
@@ -13,12 +13,16 @@ describe('recent searches', () => {
 		expect(useRecentSearches.getState().recent).toHaveLength(MAX_RECENT);
 	});
 
-	it('lists the workspace searches apart, so older ones show only once', () => {
-		const { remember } = useRecentSearches.getState();
+	it('closing a tab keeps the search, and searching it again reopens the tab', () => {
+		const { remember, closeTab, forget } = useRecentSearches.getState();
 		remember('compliance', 20);
 		remember('AI regulation', 50);
-		expect(olderSearches(useRecentSearches.getState().recent, ['ai regulation']).map((r) => r.query)).toEqual(['compliance']);
-		useRecentSearches.getState().forget('compliance');
+		closeTab('Compliance');
+		expect(useRecentSearches.getState().closed).toEqual(['compliance']);
+		expect(useRecentSearches.getState().recent).toHaveLength(2);
+		remember('compliance', 20);
+		expect(useRecentSearches.getState().closed).toEqual([]);
+		forget('compliance');
 		expect(useRecentSearches.getState().recent.map((r) => r.query)).toEqual(['AI regulation']);
 	});
 });

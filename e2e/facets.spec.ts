@@ -12,7 +12,9 @@ const compliance = {
 	edges: [],
 };
 
-test('filter counts follow the other filters; options with nothing left are faded, not hidden', async ({ page }) => {
+// Search tabs replaced adding searches to a workspace (the + and Shift+Enter); merging is no longer in the UI.
+// Kept skipped until the merge code itself is removed (see the cleanup task).
+test.skip('filter counts follow the other filters; options with nothing left are faded, not hidden', async ({ page }) => {
 	await search(page);
 	await page.route('**/api/reranked-vector-search', (r) =>
 		r.request().postDataJSON().query === 'compliance' ? r.fulfill({ json: compliance }) : r.fallback()

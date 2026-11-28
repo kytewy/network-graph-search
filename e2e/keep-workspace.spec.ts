@@ -11,7 +11,9 @@ const compliance = {
 };
 const total = RESULT_COUNT + 1;
 
-test('the workspace (goal, searches, context, chat) survives a refresh; New workspace clears it', async ({ page }) => {
+// Search tabs replaced adding searches to a workspace (the + and Shift+Enter); merging is no longer in the UI.
+// Kept skipped until the merge code itself is removed (see the cleanup task).
+test.skip('the workspace (goal, searches, context, chat) survives a refresh; New workspace clears it', async ({ page }) => {
 	const sent: any[] = [];
 	await page.route('**/api/analyze-nodes', (r) => {
 		sent.push(r.request().postDataJSON());

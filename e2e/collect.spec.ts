@@ -14,7 +14,9 @@ const compliance = {
 };
 const total = RESULT_COUNT + 2;
 
-test('a second search can be added to the workspace: one graph, no duplicates, "found by" and the overlap icon', async ({ page }) => {
+// Search tabs replaced adding searches to a workspace (the + and Shift+Enter); merging is no longer in the UI.
+// Kept skipped until the merge code itself is removed (see the cleanup task).
+test.skip('a second search can be added to the workspace: one graph, no duplicates, "found by" and the overlap icon', async ({ page }) => {
 	await search(page); // #1 AI regulation (the fake search answers every query with the fixture)
 	await page.route('**/api/reranked-vector-search', (r) =>
 		r.request().postDataJSON().query === 'compliance' ? r.fulfill({ json: compliance }) : r.fallback()
