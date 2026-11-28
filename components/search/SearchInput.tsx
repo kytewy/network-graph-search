@@ -118,7 +118,7 @@ export function SearchInput() {
 						<DropdownMenuContent align="end" className="w-36 text-xs">
 							{[...new Set([...RESULT_COUNTS, topK])].sort((x, y) => x - y).map((k) => (
 								<DropdownMenuItem key={k} onSelect={() => setTopK(k)} className={`text-xs ${k === topK ? 'bg-accent/60 font-medium' : ''}`}>
-									{k} results
+									{k}
 								</DropdownMenuItem>
 							))}
 						</DropdownMenuContent>
