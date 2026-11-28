@@ -87,10 +87,13 @@ export function SearchPanel() {
 					</span>
 					<span className="ml-auto">{closeButton}</span>
 				</div>
-				<div className="px-4 py-3 shrink-0 border-b border-sidebar-border space-y-2">
-					<WorkspaceBar />
-					<SearchInput />
-					<AddLinkButton variant="link" />
+				{/* The search area stays a comfortable width; the filters and results below use the full width */}
+				<div className="px-4 py-3 shrink-0 border-b border-sidebar-border">
+					<div className="mx-auto w-full max-w-4xl space-y-2">
+						<WorkspaceBar />
+						<SearchInput />
+						<AddLinkButton variant="link" />
+					</div>
 				</div>
 				{searchCount > 0 ? (
 					<div className="flex flex-1 min-h-0">
