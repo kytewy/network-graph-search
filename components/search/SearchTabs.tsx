@@ -30,6 +30,12 @@ export function SearchTabs({ onOpen }: { onOpen: (query: string, topK: number) =
 		}
 	};
 
+	// Picking a closed search from ▾ gives it its tab back
+	const reopen = (query: string, topK: number) => {
+		useRecentSearches.setState((s) => ({ closed: (s.closed ?? []).filter((c) => !same(c, query)) }));
+		onOpen(query, topK);
+	};
+
 	return (
 		<div className="-mx-4 flex items-end gap-1 border-b border-border/70 px-2 text-xs" data-testid="search-tabs">
 			<div role="tablist" aria-label="Searches" className="flex min-w-0 flex-1 items-end gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -65,7 +71,7 @@ export function SearchTabs({ onOpen }: { onOpen: (query: string, topK: number) =
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-64 text-xs">
 					{recent.map((r) => (
-						<DropdownMenuItem key={r.query} onSelect={() => onOpen(r.query, r.topK)} className={`gap-2 text-xs ${isOpen(r.query) ? 'bg-accent/60 font-medium' : ''}`}>
+						<DropdownMenuItem key={r.query} onSelect={() => reopen(r.query, r.topK)} className={`gap-2 text-xs ${isOpen(r.query) ? 'bg-accent/60 font-medium' : ''}`}>
 							<span className="min-w-0 flex-1 truncate">{r.query}</span>
 							<span className="shrink-0 text-muted-foreground">{r.topK}</span>
 						</DropdownMenuItem>
