@@ -41,6 +41,8 @@ export interface ChatConversation {
 	reading?: { title: string; round: number; check?: { index: number; total: number } }[];
 	/** Which chat this question belongs to (none = the main chat, as before) */
 	chatId?: string;
+	/** Kept in the workstream's report ("Save to report") */
+	savedToReport?: boolean;
 }
 
 /** One conversation; the workspace can have several and flip between them */

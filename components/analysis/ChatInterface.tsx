@@ -20,6 +20,7 @@ import DocumentOverlay, { nodeToReadingItem } from '@/components/network/Documen
 import { CoverageLink } from './CoverageLink';
 import { ChatSwitcher } from './ChatSwitcher';
 import { ChatGoal } from './ChatGoal';
+import { SaveToReport } from '@/components/workstreams/SaveToReport';
 import { ReadingNow } from './ReadingNote';
 import { DocumentView } from './DocumentView';
 import { documentTitle } from '@/lib/chat/citations';
@@ -401,6 +402,8 @@ export default function ChatInterface({ rightPanelExpanded, contextSummary, docu
 									{turn.status === 'done' && turn.receipt && (
 										<CoverageLink answer={turn.response} receipt={turn.receipt} onOpenReceipt={() => setReceiptId(turn.id)} />
 									)}
+									{/* In a workstream: keep this answer in its report */}
+									<SaveToReport turn={turn} />
 								</div>
 							</div>
 						)}

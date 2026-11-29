@@ -6,6 +6,8 @@ import { dueLine } from '@/lib/workstreams/steps';
 import { documentSources, getSession, getWorkstream } from '@/lib/workstreams/store';
 import { summarise } from '@/lib/workstreams/summary';
 import { questionsOf } from '@/lib/workstreams/questions';
+import { savedAnswers } from '@/lib/workstreams/reports';
+import { formatAdded } from '@/lib/sources/format';
 import { EditWorkstreamDialog } from '@/components/workstreams/EditWorkstreamDialog';
 import { SOURCE_LABELS, type Source } from '@/lib/sources/list';
 
@@ -28,6 +30,11 @@ export default async function WorkstreamPage({ params }: Props) {
 	// Its questions are chats in Explore; an older workstream's purpose shows as question 1
 	const questions = questionsOf(session, w.goal);
 	const editing = { name: w.name, questions, dueOn: w.dueOn ? new Date(w.dueOn).toISOString().slice(0, 10) : undefined };
+	// Saved answers, grouped under their question in the questions' order (others last)
+	const saved = await savedAnswers(w.id).catch(() => []);
+	const order = (q: string | null) => { const i = questions.findIndex((x) => x.text === q); return i < 0 ? questions.length : i; };
+	const report = [...saved].sort((a, b) => order(a.question) - order(b.question));
+	const docsIn = (receipt: unknown) => (receipt && typeof receipt === 'object' && Array.isArray((receipt as { documents?: unknown[] }).documents) ? (receipt as { documents: unknown[] }).documents.length : 0);
 	const sources = await documentSources(documents.map((d) => d.id)).catch(() => new Map<string, string>());
 	return (
 		<main className="h-screen overflow-y-auto bg-background">
@@ -66,6 +73,30 @@ export default async function WorkstreamPage({ params }: Props) {
 					</ol>
 					<EditWorkstreamDialog id={w.id} initial={{ ...editing, questions: [...questions, { text: '' }] }}
 						trigger={<button type="button" className="mt-2 text-[13px] text-primary hover:underline">+ Add a question</button>} />
+				</section>
+				{/* Answers saved with "Save to report" in Explore, under their question */}
+				<section aria-label="Report" className="rounded-xl border border-border bg-card p-4 text-sm">
+					<h2 className="mb-1 flex items-baseline gap-2 font-medium">
+						Report
+						<span className="ml-auto text-xs font-normal tabular-nums text-muted-foreground">{report.length} saved</span>
+					</h2>
+					{report.length === 0 ? (
+						<p className="py-1.5 text-xs text-muted-foreground">Answers you save with ☆ Save to report in Explore are kept here, by question, with what they were based on.</p>
+					) : (
+						<ul className="divide-y divide-border">
+							{report.map((a) => {
+								const i = order(a.question);
+								return (
+									<li key={a.turnId} className="py-2">
+										<p className="text-xs text-muted-foreground">{a.question ? `${i < questions.length ? `${i + 1} · ` : ''}${a.question}` : 'No question'}</p>
+										<p className="text-[13px] font-medium">{a.title}</p>
+										<p className="line-clamp-2 text-[13px] text-muted-foreground">{a.body.replace(/[*#_`>]/g, "")}</p>
+										<p className="mt-0.5 text-xs text-muted-foreground">{formatAdded(new Date(a.createdAt))} · {docsIn(a.receipt)} documents sent</p>
+									</li>
+								);
+							})}
+						</ul>
+					)}
 				</section>
 				{/* What it has collected, from its saved session */}
 				<div className="grid gap-4 md:grid-cols-2">

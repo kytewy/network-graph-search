@@ -30,3 +30,13 @@ export const saveSessionSchema = z.object({
 });
 
 export type CreateWorkstream = z.infer<typeof createWorkstreamSchema>;
+
+/** "Save to report": one chat answer, with its question and receipt */
+export const saveAnswerSchema = z.object({
+	turnId: z.string().min(1).max(80),
+	chatId: z.string().max(80).nullable(),
+	question: z.string().max(500).nullable(),
+	title: z.string().max(2_000),
+	body: z.string().min(1).max(60_000),
+	receipt: z.record(z.string(), z.unknown()).nullable(),
+});
