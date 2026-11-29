@@ -22,11 +22,12 @@ export function ColorLegend() {
 	}
 
 	return (
-		<div className="absolute top-4 left-4 space-y-4 pointer-events-none">
-			{/* Color Legend */}
-			<div className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-lg p-3 shadow-lg">
-				<div className="text-sm font-medium text-gray-700 mb-2">
-					Color by: {modeLabel(COLOR_MODES, colorMode)}
+		// One card, bottom left above the hint line, so it never runs into the toolbar along the top
+		<div className="pointer-events-none absolute bottom-12 left-4 max-h-[60%] overflow-hidden rounded-lg border border-border bg-card/95 p-3 shadow-lg backdrop-blur-sm">
+			{/* Color */}
+			<div>
+				<div className="mb-1.5 text-xs font-medium text-foreground">
+					Color <span className="text-muted-foreground">· {modeLabel(COLOR_MODES, colorMode)}</span>
 				</div>
 				<div className="space-y-1">
 					{colorLegend(colorMode, filteredResults).map((item, index) => (
@@ -41,11 +42,11 @@ export function ColorLegend() {
 				</div>
 			</div>
 
-			{/* Size Legend */}
+			{/* Size */}
 			{nodeSizeMode !== 'none' && (
-				<div className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-lg p-3 shadow-lg">
-					<div className="text-sm font-medium text-gray-700 mb-2">
-						Size by: {modeLabel(SIZE_MODES, nodeSizeMode)}
+				<div className="mt-3 border-t border-border pt-2.5">
+					<div className="mb-1.5 text-xs font-medium text-foreground">
+						Size <span className="text-muted-foreground">· {modeLabel(SIZE_MODES, nodeSizeMode)}</span>
 					</div>
 					<div className="space-y-1">
 						{nodeSizeMode === 'contentLength' && (

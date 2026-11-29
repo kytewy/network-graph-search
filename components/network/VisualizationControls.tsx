@@ -128,7 +128,7 @@ export function VisualizationControls({}: VisualizationControlsProps) {
 				<DropdownMenuTrigger asChild>
 					<Button variant="outline" size="sm" className="gap-2">
 						<Layers className="h-4 w-4" />
-						<span className="sr-only @5xl:not-sr-only">Layout: {getCurrentLayoutName()}</span>
+						<span className="sr-only">Layout: </span><span className="sr-only @5xl:not-sr-only">{getCurrentLayoutName()}</span>
 					</Button>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent className="w-56">
@@ -159,7 +159,7 @@ export function VisualizationControls({}: VisualizationControlsProps) {
 					<DropdownMenuTrigger asChild>
 						<Button variant="outline" size="sm" className="gap-2">
 							<Palette className="h-4 w-4" />
-							<span className="sr-only @5xl:not-sr-only">Color: {getCurrentColorByName()}</span>
+							<span className="sr-only">Color: </span><span className="sr-only @5xl:not-sr-only">{getCurrentColorByName()}</span>
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent>
@@ -186,7 +186,7 @@ export function VisualizationControls({}: VisualizationControlsProps) {
 					<DropdownMenuTrigger asChild>
 						<Button variant="outline" size="sm" className="gap-2">
 							<Maximize2 className="h-4 w-4" />
-							<span className="sr-only @5xl:not-sr-only">Size: {getCurrentSizeByName()}</span>
+							<span className="sr-only">Size: </span><span className="sr-only @5xl:not-sr-only">{getCurrentSizeByName()}</span>
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent>
@@ -224,7 +224,7 @@ export function VisualizationControls({}: VisualizationControlsProps) {
 												currentLayout !== 'forceatlas2'
 											}>
 											<Network className="h-4 w-4" />
-											<span className="sr-only @5xl:not-sr-only">Cluster: {getCurrentClusterByName()}</span>
+											<span className="sr-only">Cluster: </span><span className="sr-only @5xl:not-sr-only">{getCurrentClusterByName()}</span>
 										</Button>
 									</DropdownMenuTrigger>
 									<DropdownMenuContent>
