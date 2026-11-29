@@ -47,7 +47,8 @@ export function keepWorkstreamSaved(delayMs = 1_500): () => void {
 	const changed = () => {
 		clearTimeout(timer);
 		const id = useCurrentWorkstream.getState().current?.id;
-		if (id) timer = setTimeout(() => send(id, takeSnapshot()), delayMs);
+		// Only if it's still the open one: switching mustn't save one workstream's work into another
+		if (id) timer = setTimeout(() => useCurrentWorkstream.getState().current?.id === id && send(id, takeSnapshot()), delayMs);
 	};
 	const stops = [useAppStore.subscribe(changed), useContextStore.subscribe(changed), useWorkspaceGoal.subscribe(changed)];
 	return () => {
@@ -61,30 +62,47 @@ export async function openWorkstream(id: string): Promise<boolean> {
 	const response = await fetch(`/api/workstreams/${id}/session`).catch(() => null);
 	if (!response?.ok) return false;
 	const { name, goal, step, session } = (await response.json()) as { name: string; goal: string | null; step: StepId; session: Snapshot | null };
+	// Close the one that's open first, so clearing the screen isn't saved into it
+	useCurrentWorkstream.setState({ current: null, status: 'idle' });
 	clearWorkspace();
 	// Each workstream has its own search tabs
 	useRecentSearches.setState({ recent: session?.tabs?.recent ?? [], closed: session?.tabs?.closed ?? [] });
 	if (session?.v === 1 && Array.isArray(session.rounds) && session.rounds.length > 0) restoreSnapshot(session);
-	// The workstream's purpose (from its page) is what goes to the AI, whatever the session saved
-	useWorkspaceGoal.setState({ goal: goal ?? '' });
+	else if (session?.chats?.length) {
+		// No searches yet, but its questions are chats already (made on its page)
+		const active = session.chats.find((c) => c.id === session.activeChatId) ?? session.chats[0];
+		useContextStore.setState({ chats: session.chats, activeChatId: active.id, contextNodes: active.nodes ?? [] });
+	}
+	// An older workstream's purpose becomes its first question
+	const { chats, activeChatId, setChatGoal } = useContextStore.getState();
+	if (goal?.trim() && !chats.some((c) => c.goal)) setChatGoal(chats[0]?.id ?? activeChatId, goal);
+	// The AI hears the topic (the workstream's name) with every question, and each chat's own question
+	useWorkspaceGoal.setState({ goal: name });
 	useCurrentWorkstream.setState({ current: { id, name, step }, status: 'saved' });
 	lastSent = JSON.stringify({ session: takeSnapshot() });
 	return true;
 }
 
-/** Starts a workstream named `name` with an optional purpose: from the work on screen, or empty; then it's open */
-export async function createAndOpen(name: string, fromScreen: boolean, purpose = ''): Promise<boolean> {
-	if (fromScreen) useWorkspaceGoal.setState({ goal: purpose });
+/**
+ * Starts a workstream named `name`, with an optional first question: from the work on screen (the open
+ * chat takes the question), or empty; then it's the open one.
+ */
+export async function createAndOpen(name: string, fromScreen: boolean, question = ''): Promise<boolean> {
+	if (fromScreen) {
+		const { activeChatId, setChatGoal } = useContextStore.getState();
+		if (question.trim()) setChatGoal(activeChatId, question);
+		useWorkspaceGoal.setState({ goal: name });
+	}
 	const snapshot = takeSnapshot();
 	const response = await fetch('/api/workstreams', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ name, goal: purpose.trim() || undefined, ...(fromScreen ? { session: snapshot } : {}) }),
+		body: JSON.stringify({ name, ...(fromScreen ? { session: snapshot } : { questions: question.trim() ? [question.trim()] : [] }) }),
 	}).catch(() => null);
 	if (!response?.ok) return false;
 	const { id } = (await response.json()) as { id: string };
 	if (fromScreen) {
-		useCurrentWorkstream.setState({ current: { id, name, step: purpose.trim() ? 'collect' : 'brief' }, status: 'saved' });
+		useCurrentWorkstream.setState({ current: { id, name, step: question.trim() ? 'collect' : 'brief' }, status: 'saved' });
 		lastSent = JSON.stringify({ session: snapshot });
 		return true;
 	}

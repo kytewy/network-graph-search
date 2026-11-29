@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ChevronDown, Diamond } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { createAndOpen, hasWork, leaveWorkstream, openWorkstream, useCurrentWorkstream } from '@/lib/workstreams/current';
-import { nameFromPurpose, stepLine, type StepId } from '@/lib/workstreams/steps';
+import { stepLine, type StepId } from '@/lib/workstreams/steps';
 import { useAppStore } from '@/lib/stores/app-state';
 import { useContextStore } from '@/lib/stores/context-store';
 import { useWorkspaceGoal } from '@/lib/workspace/keep';
@@ -31,11 +31,11 @@ export function WorkstreamSwitcher({ onStartOver }: { onStartOver: () => void })
 	// Naming a new workstream: from the work on screen, or empty
 	const [naming, setNaming] = useState<'save' | 'new' | null>(null);
 	const [name, setName] = useState('');
-	const [purpose, setPurpose] = useState('');
-	// The name follows the purpose (or, saving, the search on screen) until you type one
+	const [question, setQuestion] = useState('');
+	// Saving the work on screen, the name starts from its search until you type one
 	const [ownName, setOwnName] = useState(false);
 	const query = useAppStore((s) => s.query);
-	const shownName = ownName ? name : nameFromPurpose(purpose) || (naming === 'save' ? query.trim() : '');
+	const shownName = ownName ? name : naming === 'save' ? query.trim() : '';
 	const [failed, setFailed] = useState(false);
 
 	const load = () => fetch('/api/workstreams').then((r) => (r.ok ? r.json() : [])).then(setList).catch(() => setList([]));
@@ -47,12 +47,12 @@ export function WorkstreamSwitcher({ onStartOver }: { onStartOver: () => void })
 	const pick = (to: string | 'none') => (!current && hasWork() ? setLeaving(to) : go(to));
 	const create = async () => {
 		if (!shownName.trim()) return;
-		const ok = await createAndOpen(shownName.trim(), naming === 'save', purpose);
+		const ok = await createAndOpen(shownName.trim(), naming === 'save', question);
 		setFailed(!ok);
 		if (ok) {
 			setNaming(null);
 			setName('');
-			setPurpose('');
+			setQuestion('');
 			setOwnName(false);
 			if (leaving) setLeaving(null);
 		}
@@ -62,12 +62,12 @@ export function WorkstreamSwitcher({ onStartOver }: { onStartOver: () => void })
 		return (
 			<form className="space-y-1.5 px-1 text-xs" onSubmit={(e) => { e.preventDefault(); create(); }}>
 				<p className="text-muted-foreground">{naming === 'save' ? 'Save this as a workstream' : 'New workstream'}</p>
-				<input autoFocus value={purpose} onChange={(e) => setPurpose(e.target.value)} maxLength={500} aria-label="Workstream purpose"
-					placeholder="What are you trying to answer? (optional)"
+				<input autoFocus value={shownName} onChange={(e) => { setOwnName(true); setName(e.target.value); }} maxLength={120} aria-label="Workstream name"
+					placeholder="Name: the topic, like “AI in education”"
 					className="h-7 w-full rounded-md border border-border bg-card px-2 text-xs focus:border-primary focus:outline-none" />
 				<div className="flex items-center gap-2">
-					<input value={shownName} onChange={(e) => { setOwnName(true); setName(e.target.value); }} maxLength={120} aria-label="Workstream name"
-						placeholder="Name"
+					<input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={500} aria-label="First question"
+						placeholder="First question (optional)"
 						className="h-7 min-w-0 flex-1 rounded-md border border-border bg-card px-2 text-xs focus:border-primary focus:outline-none" />
 					<button type="submit" className="font-medium text-primary hover:underline">{naming === 'save' ? 'Save' : 'Create'}</button>
 					<button type="button" onClick={() => setNaming(null)} className="text-muted-foreground hover:underline">Cancel</button>

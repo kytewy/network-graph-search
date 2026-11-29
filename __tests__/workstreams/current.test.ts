@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { keepWorkstreamSaved, leaveWorkstream, openWorkstream, useCurrentWorkstream } from '@/lib/workstreams/current';
 import { useWorkspaceGoal } from '@/lib/workspace/keep';
+import { useContextStore } from '@/lib/stores/context-store';
 
 const ID = '11111111-2222-3333-4444-555555555555';
 
@@ -20,10 +21,11 @@ describe('the open workstream', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('opens with the workstream’s goal when nothing is saved yet', async () => {
+	it('opens with its name as the topic, and an old purpose as the first question', async () => {
 		expect(await openWorkstream(ID)).toBe(true);
 		expect(useCurrentWorkstream.getState().current).toEqual({ id: ID, name: 'Canada AI rules', step: 'collect' });
-		expect(useWorkspaceGoal.getState().goal).toBe('Brief the board');
+		expect(useWorkspaceGoal.getState().goal).toBe('Canada AI rules');
+		expect(useContextStore.getState().chats[0].goal).toBe('Brief the board');
 	});
 
 	it('saves a moment after a change, and not again when nothing changed', async () => {

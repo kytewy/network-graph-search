@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
 			// Earlier turns first, so follow-ups make sense; the documents ride
 			// with the newest question, so they're always the current context
 			const messages: ChatCompletionMessageParam[] = [
-				...(goal?.trim() ? [{ role: 'system' as const, content: `The user's research goal: ${goal.trim()}\nKeep every answer aimed at this goal.` }] : []),
+				...(goal?.trim() ? [{ role: 'system' as const, content: `This research belongs to the workstream: ${goal.trim()}\nKeep every answer relevant to it.` }] : []),
 				// This chat's own question, narrower than the workstream's purpose
 				...(chatGoal?.trim() ? [{ role: 'system' as const, content: `This conversation is trying to answer: ${chatGoal.trim()}\nAim this answer at that question.` }] : []),
 				...history,
