@@ -31,7 +31,7 @@ export function QuestionPicker() {
 
 	if (adding) {
 		return (
-			<form className="ml-4 flex items-center gap-2 text-xs" onSubmit={(e) => { e.preventDefault(); add(); }}>
+			<form className="flex items-center gap-2 text-xs" onSubmit={(e) => { e.preventDefault(); add(); }}>
 				<input autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={500} aria-label="New question"
 					placeholder="What else do you need to answer?" className="h-7 min-w-0 flex-1 rounded-md border border-border bg-card px-2 focus:border-primary focus:outline-none" />
 				<button type="submit" className="font-medium text-primary hover:underline">Add</button>
@@ -42,7 +42,7 @@ export function QuestionPicker() {
 
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger className="ml-4 flex w-[calc(100%-1rem)] min-w-0 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-left text-xs hover:border-primary/50" aria-label="Question">
+			<DropdownMenuTrigger className="flex w-full min-w-0 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-left text-xs hover:border-primary/50" aria-label="Question">
 				<Target aria-hidden className="h-3.5 w-3.5 shrink-0 text-primary" />
 				<span className={`min-w-0 flex-1 truncate ${active?.goal ? '' : 'text-muted-foreground'}`}>
 					{active?.goal ?? (questions.length ? `${active?.name ?? 'This chat'} (not one of the questions)` : 'No questions yet: add one')}
