@@ -25,6 +25,13 @@ let latestSearch: { query: string; topK: number; scope: SearchScope } | null = n
 /** Only the parts of the scope with something picked */
 const pickedScope = (scope: SearchScope): SearchScope => Object.fromEntries(Object.entries(scope).filter(([, v]) => v.length > 0));
 
+// Turns "where" (this workstream, this question) into the document ids it means, at search time;
+// lib/workstreams/shelf.ts sets it (it reads the chats, which this store can't import)
+let resolveScope = (scope: SearchScope): SearchScope => scope;
+export function setScopeResolver(fn: (scope: SearchScope) => SearchScope) {
+	resolveScope = fn;
+}
+
 // Search results and filters; view settings and the hover highlight are slices
 interface SearchState {
 	// Search state
@@ -77,7 +84,7 @@ interface SearchState {
 	selectedPublishers: string[]; // e.g., ['Law firm', 'Government']
 	/** What the next search looks within, by filter id (continents, publishers, published); empty = everything */
 	searchScope: SearchScope;
-	setSearchScope: (id: 'continents' | 'publishers' | 'published', values: string[]) => void;
+	setSearchScope: (id: 'continents' | 'publishers' | 'published' | 'where', values: string[]) => void;
 	/** Published between these months, [from, to] as YYYY-MM; empty = any date */
 	selectedPublished: string[];
 	setPublishedRange: (range: string[]) => void;
@@ -240,7 +247,7 @@ export const useAppStore = create<AppState>()(
 			state.setQuery(query);
 
 			// A newer search replaces this one: stop the old one and ignore its reply
-			const scope = pickedScope(get().searchScope);
+			const scope = resolveScope(pickedScope(get().searchScope));
 			if (latestSearch && (latestSearch.query !== query || latestSearch.topK !== topK || JSON.stringify(latestSearch.scope) !== JSON.stringify(scope))) {
 				cancelSearch(latestSearch.query, latestSearch.topK, latestSearch.scope);
 			}

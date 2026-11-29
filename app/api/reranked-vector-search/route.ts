@@ -7,6 +7,9 @@ import { badRequest, rateLimit, serverError } from '@/lib/utils/api-guard';
 import { parseSearchRequest, type SearchResponse } from '@/lib/contracts/search';
 import { toApiEdges, toApiNode, type PineconeHit } from '@/lib/contracts/node';
 
+/** Most documents a search can be limited to (a workstream's shelf) */
+const MAX_SHELF = 500;
+
 export async function POST(request: NextRequest) {
 	const limited = rateLimit(request, 'search');
 	if (limited) return limited;
@@ -28,10 +31,17 @@ export async function POST(request: NextRequest) {
 		const pineconeFilter = buildPineconeFilter(filters);
 		logFilterExpression(filters, pineconeFilter);
 
+		// "This workstream" / "This question": only these documents. Their passages carry the document's id,
+		// so the search ranks the shelf's passages and the documents follow (document records have no id field)
+		const raw0 = (filters as Record<string, unknown>).documents;
+		const shelf = Array.isArray(raw0) ? raw0.filter((x): x is string => typeof x === 'string').slice(0, MAX_SHELF) : [];
+		const onShelf = { document_id: { $in: shelf } };
+		const passageFilter = shelf.length ? (pineconeFilter ? { $and: [pineconeFilter, onShelf] } : onShelf) : pineconeFilter;
+
 		// Documents and their passages, searched together; a document can be found by either
 		const [{ results }, passageHits] = await Promise.all([
-			searchPinecone(query, requestedTopK, true, pineconeFilter),
-			searchPassages(query, requestedTopK, pineconeFilter),
+			shelf.length ? Promise.resolve({ results: { result: { hits: [] } } }) : searchPinecone(query, requestedTopK, true, pineconeFilter),
+			searchPassages(query, requestedTopK, passageFilter),
 		]);
 
 		const raw = results as { result?: { hits?: PineconeHit[] }; matches?: PineconeHit[] };

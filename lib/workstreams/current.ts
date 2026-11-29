@@ -65,6 +65,8 @@ export async function openWorkstream(id: string): Promise<boolean> {
 	// Close the one that's open first, so clearing the screen isn't saved into it
 	useCurrentWorkstream.setState({ current: null, status: 'idle' });
 	clearWorkspace();
+	// "This workstream" means the one being opened, so the choice starts over
+	useAppStore.getState().setSearchScope('where', []);
 	// Each workstream has its own search tabs
 	useRecentSearches.setState({ recent: session?.tabs?.recent ?? [], closed: session?.tabs?.closed ?? [] });
 	if (session?.v === 1 && Array.isArray(session.rounds) && session.rounds.length > 0) restoreSnapshot(session);
@@ -115,4 +117,5 @@ export function leaveWorkstream() {
 	lastSent = '';
 	clearWorkspace();
 	useRecentSearches.setState({ recent: [], closed: [] });
+	useAppStore.getState().setSearchScope('where', []);
 }

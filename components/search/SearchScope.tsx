@@ -1,7 +1,10 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { CalendarRange, ChevronDown, Building2, Globe, SlidersHorizontal, Target, X, type LucideIcon } from 'lucide-react';
+import { CalendarRange, ChevronDown, Building2, Diamond, Globe, SlidersHorizontal, Target, X, type LucideIcon } from 'lucide-react';
+import { useContextStore } from '@/lib/stores/context-store';
+import { useCurrentWorkstream } from '@/lib/workstreams/current';
+import { shelfIds } from '@/lib/workstreams/shelf';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CONTROL } from '@/components/ui/control';
@@ -128,6 +131,29 @@ export function SearchScope() {
 	const continents = scope.continents ?? [];
 	const publishers = scope.publishers ?? [];
 	const [from = '', to = ''] = scope.published ?? [];
+	// Where: everything, or (in a workstream) only its documents, or only the open question's
+	const inWorkstream = useCurrentWorkstream((s) => s.current !== null);
+	useContextStore((s) => s.contextNodes.length + s.chats.length + s.activeChatId);
+	const where = inWorkstream ? scope.where?.[0] : undefined;
+	const whereOptions = [
+		{ id: '', label: 'Everything' },
+		{ id: 'workstream', label: `This workstream · ${shelfIds('workstream').length}` },
+		{ id: 'question', label: `This question · ${shelfIds('question').length}` },
+	];
+	const whereLabel = where === 'workstream' ? 'This workstream' : where === 'question' ? 'This question' : '';
+	const whereBody = (
+		<div className="flex flex-wrap gap-1.5">
+			{whereOptions.map((o) => {
+				const on = (where ?? '') === o.id;
+				return (
+					<button key={o.id} type="button" aria-pressed={on} onClick={() => setScope('where', o.id ? [o.id] : [])}
+						className={`rounded-full border px-2.5 py-1 text-xs ${on ? 'border-primary bg-primary-soft text-primary' : 'border-border hover:bg-accent/50'}`}>
+						{o.label}
+					</button>
+				);
+			})}
+		</div>
+	);
 	const setDates = (a: string, b: string) => setScope('published', a || b ? [a || '1900-01', b || '2100-12'] : []);
 	const datesLabel = from || to ? `${from && from !== '1900-01' ? periodLabel(from) : 'Any'} – ${to && to !== '2100-12' ? periodLabel(to) : 'now'}` : '';
 
@@ -168,16 +194,18 @@ export function SearchScope() {
 	);
 
 	if (!wide) {
-		const set = continents.length + publishers.length + (datesLabel ? 1 : 0);
+		const set = continents.length + publishers.length + (datesLabel ? 1 : 0) + (where ? 1 : 0);
 		return (
 			<div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Search within">
-				<ScopeButton icon={SlidersHorizontal} label="Scope" picked={set ? `Scope · ${set}` : ''} onClear={() => { setScope('continents', []); setScope('publishers', []); setScope('published', []); }}>
+				<ScopeButton icon={SlidersHorizontal} label="Scope" picked={set ? `Scope · ${set}` : ''} onClear={() => { setScope('continents', []); setScope('publishers', []); setScope('published', []); setScope('where', []); }}>
 					<div className="space-y-3">
+						{inWorkstream && <section aria-label="Where"><h5 className="mb-1.5 text-xs font-medium">Where</h5>{whereBody}</section>}
 						<section aria-label="Geography"><h5 className="mb-1.5 text-xs font-medium">Geography</h5>{geo}</section>
 						<section aria-label="Publisher"><h5 className="mb-1.5 text-xs font-medium">Publisher</h5>{pubs}</section>
 						<section aria-label="Published" className="space-y-1.5"><h5 className="text-xs font-medium">Published</h5>{dates}</section>
 					</div>
 				</ScopeButton>
+				{whereLabel && <Chip label={`◆ ${whereLabel}`} onRemove={() => setScope('where', [])} />}
 				{continents.map((c) => <Chip key={c} label={c} onRemove={() => setScope('continents', continents.filter((x) => x !== c))} />)}
 				{publishers.map((p) => <Chip key={p} label={p} onRemove={() => setScope('publishers', publishers.filter((x) => x !== p))} />)}
 				{datesLabel && <Chip label={datesLabel} onRemove={() => setScope('published', [])} />}
@@ -190,6 +218,9 @@ export function SearchScope() {
 		<div className="flex flex-wrap items-center gap-2" role="group" aria-label="Search within">
 			{/* Shapes the next search (the Filter results column narrows what's already found) */}
 			<span className="text-xs text-muted-foreground">Scope</span>
+			{inWorkstream && (
+				<ScopeButton icon={Diamond} label="Where" picked={whereLabel} onClear={() => setScope('where', [])}>{whereBody}</ScopeButton>
+			)}
 			<ScopeButton icon={Globe} label="Geography" picked={summary(continents)} onClear={() => setScope('continents', [])}>{geo}</ScopeButton>
 			<ScopeButton icon={Building2} label="Publisher" picked={summary(publishers)} onClear={() => setScope('publishers', [])}>{pubs}</ScopeButton>
 			<ScopeButton icon={CalendarRange} label="Published" picked={datesLabel} onClear={() => setScope('published', [])}>{dates}</ScopeButton>
