@@ -34,7 +34,9 @@ describe('the open workstream', () => {
 		const puts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT');
 		expect(puts()).toHaveLength(1);
 		expect(puts()[0][0]).toBe(`/api/workstreams/${ID}/session`);
-		expect(JSON.parse(puts()[0][1].body).goal).toBe('Brief the board by Friday');
+		// The purpose is edited on the workstream page, so only the session (which carries it for the AI) is sent
+		expect(JSON.parse(puts()[0][1].body)).toMatchObject({ session: { goal: 'Brief the board by Friday' } });
+		expect(JSON.parse(puts()[0][1].body).goal).toBeUndefined();
 		useWorkspaceGoal.getState().setGoal('Brief the board by Friday');
 		await vi.advanceTimersByTimeAsync(150);
 		expect(puts()).toHaveLength(1);

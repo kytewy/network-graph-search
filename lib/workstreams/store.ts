@@ -1,6 +1,8 @@
 /** Workstreams in Postgres: the list with its counts, one workstream, and creating one. Server only. */
 import { db } from '@/lib/db/client';
 import type { CreateWorkstream } from '@/lib/contracts/workstreams';
+import type { z } from 'zod';
+import type { updateWorkstreamSchema } from '@/lib/contracts/workstreams';
 import type { StepId } from './steps';
 
 export type Workstream = {
@@ -42,10 +44,24 @@ export async function getWorkstream(id: string): Promise<Workstream | null> {
 export async function createWorkstream(input: CreateWorkstream): Promise<{ id: string }> {
 	const sql = db();
 	const [row] = await sql<{ id: string }[]>`
-		INSERT INTO workstreams (name, goal, due_on, session)
-		VALUES (${input.name}, ${input.goal || null}, ${input.dueOn ?? null}, ${input.session ? sql.json(input.session as never) : null})
+		INSERT INTO workstreams (name, goal, due_on, session, step)
+		VALUES (${input.name}, ${input.goal || null}, ${input.dueOn ?? null}, ${input.session ? sql.json(input.session as never) : null},
+			${input.goal ? 'collect' : 'brief'})
 		RETURNING id`;
 	return row;
+}
+
+/**
+ * Edits the name, purpose and due date. Writing a purpose finishes the Brief step: a workstream still
+ * on Brief moves to Collect. False when there's no such workstream.
+ */
+export async function updateWorkstream(id: string, input: z.infer<typeof updateWorkstreamSchema>): Promise<boolean> {
+	if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
+	const rows = await db()`
+		UPDATE workstreams SET name = ${input.name}, goal = ${input.goal || null}, due_on = ${input.dueOn ?? null}, updated_at = now(),
+			step = CASE WHEN step = 'brief' AND ${input.goal || null}::text IS NOT NULL THEN 'collect' ELSE step END
+		WHERE id = ${id} RETURNING id`;
+	return rows.length > 0;
 }
 
 /** A workstream's saved session in Explore (null until something is saved), with its name, goal and step */

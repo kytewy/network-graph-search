@@ -10,6 +10,13 @@ export const createWorkstreamSchema = z.object({
 	session: z.record(z.string(), z.unknown()).optional(),
 });
 
+/** Editing a workstream (from its page): name, purpose and due date; empty purpose or date clears it */
+export const updateWorkstreamSchema = z.object({
+	name: z.string().trim().min(1, 'Give it a name').max(120),
+	goal: z.string().trim().max(500).optional(),
+	dueOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date like 2026-12-12').optional(),
+});
+
 /** The largest saved session accepted, in characters of JSON (results and chats included) */
 export const MAX_SESSION_CHARS = 4_000_000;
 

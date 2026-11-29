@@ -26,3 +26,12 @@ describe('creating a workstream', () => {
 		expect(createWorkstreamSchema.safeParse({ name: 'x', dueOn: 'next week' }).success).toBe(false);
 	});
 });
+
+describe('nameFromPurpose', () => {
+	it('takes the first clause, without “so I can…”, about six words', async () => {
+		const { nameFromPurpose } = await import('@/lib/workstreams/steps');
+		expect(nameFromPurpose('Which AI rules bind our bank, and when, so I can brief the board')).toBe('Which AI rules bind our bank');
+		expect(nameFromPurpose('what changes in 2027 so I can plan the budget')).toBe('What changes in 2027');
+		expect(nameFromPurpose('')).toBe('');
+	});
+});

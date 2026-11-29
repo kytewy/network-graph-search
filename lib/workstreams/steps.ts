@@ -25,3 +25,13 @@ export function dueLine(due: Date | null, now: Date = new Date()): string | null
 	if (days < 0) return `Overdue by ${-days} day${days === -1 ? '' : 's'}`;
 	return `Due ${due.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
 }
+
+/**
+ * A short name from a purpose: its first clause, without the "so I can…" part, about six words.
+ * "Which AI rules bind our bank, and when, so I can brief the board" → "Which AI rules bind our bank"
+ */
+export function nameFromPurpose(purpose: string): string {
+	const first = purpose.trim().split(/,|\bso (?:that )?(?:I|we) can\b|[.?!;:\n]/i)[0]?.trim() ?? '';
+	const words = first.split(/\s+/).filter(Boolean).slice(0, 6).join(' ');
+	return words ? words[0].toUpperCase() + words.slice(1) : '';
+}

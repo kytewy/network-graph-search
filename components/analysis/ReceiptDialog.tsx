@@ -104,7 +104,7 @@ export function ReceiptDialog({ receipt, answer, onClose, onOpenDocument }: Rece
 							<p className="text-muted-foreground">{receipt.question ?? 'The default analysis: themes, relationships, patterns and insights'}</p>
 						</div>
 						<div>
-							<h3 className="font-medium">Workstream goal</h3>
+							<h3 className="font-medium">Workstream purpose</h3>
 							<p className="text-muted-foreground">{receipt.goal ?? 'None set'}</p>
 						</div>
 						<div>

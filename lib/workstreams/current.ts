@@ -27,7 +27,8 @@ export const hasWork = () => useAppStore.getState().rounds.length > 0 || useWork
 let lastSent = '';
 
 async function send(id: string, snapshot: Snapshot): Promise<void> {
-	const body = JSON.stringify({ session: snapshot, goal: snapshot.goal });
+	// The purpose is edited on the workstream's page, so Explore never sends it back
+	const body = JSON.stringify({ session: snapshot });
 	if (body === lastSent) return;
 	useCurrentWorkstream.setState({ status: 'saving' });
 	try {
@@ -64,25 +65,27 @@ export async function openWorkstream(id: string): Promise<boolean> {
 	// Each workstream has its own search tabs
 	useRecentSearches.setState({ recent: session?.tabs?.recent ?? [], closed: session?.tabs?.closed ?? [] });
 	if (session?.v === 1 && Array.isArray(session.rounds) && session.rounds.length > 0) restoreSnapshot(session);
-	else useWorkspaceGoal.setState({ goal: session?.goal || goal || '' });
+	// The workstream's purpose (from its page) is what goes to the AI, whatever the session saved
+	useWorkspaceGoal.setState({ goal: goal ?? '' });
 	useCurrentWorkstream.setState({ current: { id, name, step }, status: 'saved' });
-	lastSent = JSON.stringify({ session: takeSnapshot(), goal: useWorkspaceGoal.getState().goal });
+	lastSent = JSON.stringify({ session: takeSnapshot() });
 	return true;
 }
 
-/** Starts a workstream named `name`: from the work on screen, or (fresh) empty; then it's the open one */
-export async function createAndOpen(name: string, fromScreen: boolean): Promise<boolean> {
+/** Starts a workstream named `name` with an optional purpose: from the work on screen, or empty; then it's open */
+export async function createAndOpen(name: string, fromScreen: boolean, purpose = ''): Promise<boolean> {
+	if (fromScreen) useWorkspaceGoal.setState({ goal: purpose });
 	const snapshot = takeSnapshot();
 	const response = await fetch('/api/workstreams', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ name, ...(fromScreen ? { goal: snapshot.goal || undefined, session: snapshot } : {}) }),
+		body: JSON.stringify({ name, goal: purpose.trim() || undefined, ...(fromScreen ? { session: snapshot } : {}) }),
 	}).catch(() => null);
 	if (!response?.ok) return false;
 	const { id } = (await response.json()) as { id: string };
 	if (fromScreen) {
-		useCurrentWorkstream.setState({ current: { id, name, step: 'brief' }, status: 'saved' });
-		lastSent = JSON.stringify({ session: snapshot, goal: snapshot.goal });
+		useCurrentWorkstream.setState({ current: { id, name, step: purpose.trim() ? 'collect' : 'brief' }, status: 'saved' });
+		lastSent = JSON.stringify({ session: snapshot });
 		return true;
 	}
 	return openWorkstream(id);

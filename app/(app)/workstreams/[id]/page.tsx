@@ -5,6 +5,7 @@ import { StepBar } from '@/components/workstreams/StepBar';
 import { dueLine } from '@/lib/workstreams/steps';
 import { documentSources, getSession, getWorkstream } from '@/lib/workstreams/store';
 import { summarise } from '@/lib/workstreams/summary';
+import { EditWorkstreamDialog } from '@/components/workstreams/EditWorkstreamDialog';
 import { SOURCE_LABELS, type Source } from '@/lib/sources/list';
 
 export const dynamic = 'force-dynamic';
@@ -31,11 +32,16 @@ export default async function WorkstreamPage({ params }: Props) {
 					<div className="min-w-0 flex-1">
 						<h1 className="text-2xl font-semibold">{w.name}</h1>
 						<p className="text-[13px] text-muted-foreground mt-1">
-							{w.goal ? `Goal: ${w.goal}` : 'No goal yet'}
+							{w.goal ? `Purpose: ${w.goal}` : 'No purpose yet: add one so the AI knows what you’re answering'}
 							{due && ` · ${due}`}
 						</p>
 					</div>
-					{/* Its searches, chats and goal come back in Explore, and save there as you work */}
+					<EditWorkstreamDialog
+						id={w.id}
+						label={w.goal ? 'Edit' : 'Add a purpose'}
+						initial={{ name: w.name, goal: w.goal ?? undefined, dueOn: w.dueOn ? new Date(w.dueOn).toISOString().slice(0, 10) : undefined }}
+					/>
+					{/* Its searches and chats come back in Explore, and save there as you work */}
 					<Link href={`/graph?ws=${w.id}`} className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
 						Open in Explore →
 					</Link>

@@ -4,8 +4,8 @@ import { useCallback, useEffect } from 'react';
 import { parseAsString, useQueryState, useQueryStates } from 'nuqs';
 import { clampTopK, searchUrlParams } from '@/lib/url/search-params';
 import { useAppStore } from '@/lib/stores/app-state';
-import { keepSaving, readSnapshot, restoreSnapshot, snapshotMatches } from '@/lib/workspace/keep';
-import { keepWorkstreamSaved, openWorkstream } from '@/lib/workstreams/current';
+import { keepSaving, readSnapshot, restoreSnapshot, snapshotMatches, useWorkspaceGoal } from '@/lib/workspace/keep';
+import { keepWorkstreamSaved, openWorkstream, useCurrentWorkstream } from '@/lib/workstreams/current';
 
 /**
  * Runs the search in the web address: when the page opens (a refresh or a
@@ -33,7 +33,12 @@ export function useSearchFromUrl() {
 		// address): bring it back instead of searching again, once per page open
 		if (useAppStore.getState().rounds.length === 0 && !ws) {
 			const saved = readSnapshot();
-			if (snapshotMatches(saved, query, topK)) return restoreSnapshot(saved!);
+			if (snapshotMatches(saved, query, topK)) {
+				restoreSnapshot(saved!);
+				// Without a workstream there's no purpose to send (it's set on a workstream)
+				if (!useCurrentWorkstream.getState().current) useWorkspaceGoal.setState({ goal: '' });
+				return;
+			}
 		}
 		if (!query) return;
 		const { setQuery, setTopK, performSearch } = useAppStore.getState();
