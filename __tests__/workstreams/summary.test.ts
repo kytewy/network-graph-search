@@ -9,7 +9,8 @@ describe('summarise a workstream’s session', () => {
 		context: [{ id: 'art9', label: 'Article 9: Risk Management System' }],
 		chats: [
 			{ id: 'main', name: 'E-23 vs Article 9', nodes: [{ id: 'e23', label: 'Guideline E-23' }, { id: 'art9', label: 'Article 9: Risk Management System' }] },
-			{ id: 'c2', name: 'Residual risk' },
+			{ id: 'c2', name: 'Residual risk', goal: 'What counts as acceptable residual risk?' },
+			{ id: 'c4', name: '2027 changes', goal: 'What changes in 2027, so I can plan the budget' },
 			{ id: 'c3', name: 'Empty chat', nodes: [{ id: 'dk', label: 'State of AI in Denmark' }] },
 		],
 		chat: [
@@ -23,10 +24,11 @@ describe('summarise a workstream’s session', () => {
 		expect(summarise(session).searches).toEqual([{ query: 'E-23', topK: 20 }, { query: 'residual model risk', topK: 50 }]);
 	});
 
-	it('lists chats with questions, newest question last, and skips failed ones and empty chats', () => {
+	it('lists chats with questions or a goal as its questions, and skips failed turns and empty chats', () => {
 		expect(summarise(session).chats).toEqual([
 			{ id: 'main', name: 'E-23 vs Article 9', questions: 1, last: 'How does E-23 compare?' },
-			{ id: 'c2', name: 'Residual risk', questions: 1, last: 'And acceptance?' },
+			{ id: 'c2', name: 'Residual risk', goal: 'What counts as acceptable residual risk?', questions: 1, last: 'And acceptance?' },
+			{ id: 'c4', name: '2027 changes', goal: 'What changes in 2027, so I can plan the budget', questions: 0 },
 		]);
 	});
 

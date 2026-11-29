@@ -57,14 +57,17 @@ export default async function WorkstreamPage({ params }: Props) {
 							</li>
 						))}
 					</Card>
-					<Card title="Chats" count={chats.length} empty="No questions asked yet">
+					{/* Each chat is one question the workstream is answering: its goal, or its first question */}
+					<Card title="Questions" count={chats.length} empty="Each chat is a question: give one a goal in Explore">
 						{chats.map((c) => (
 							<li key={c.id} className="py-1.5">
 								<div className="flex items-baseline gap-2">
 									<span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
-									<span className="text-xs text-muted-foreground">{c.questions} question{c.questions === 1 ? '' : 's'}</span>
+									<span className={`rounded px-1.5 text-[11px] ${c.questions ? 'bg-ok/10 text-ok' : 'bg-muted text-muted-foreground'}`}>
+										{c.questions ? `answered · ${c.questions}` : 'open'}
+									</span>
 								</div>
-								{c.last && <p className="truncate text-xs text-muted-foreground">“{c.last}”</p>}
+								{(c.goal || c.last) && <p className="line-clamp-2 text-xs text-muted-foreground">{c.goal ?? `“${c.last}”`}</p>}
 							</li>
 						))}
 					</Card>

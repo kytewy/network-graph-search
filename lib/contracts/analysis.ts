@@ -34,7 +34,9 @@ export const analyzeRequestSchema = z.object({
 		.max(CHAT_LIMITS.MAX_PROMPT_CHARS, { error: `Prompt must be text under ${CHAT_LIMITS.MAX_PROMPT_CHARS} characters` })
 		.optional(),
 	/** The workspace's goal ("…so I can brief the board Friday"), so answers stay aimed at it */
-	goal: z.string().max(300, { error: 'Goal must be under 300 characters' }).optional(),
+	goal: z.string().max(500, { error: 'Purpose must be under 500 characters' }).optional(),
+	/** The open chat's own question ("Which rules apply to vendor models?"), so this answer aims at it */
+	chatGoal: z.string().max(500, { error: 'Chat goal must be under 500 characters' }).optional(),
 	/** What the answer may suggest changing (see chat actions below); none = no suggestions */
 	// Suggestions are extras: options that don't fit are dropped, never a reason to refuse the question
 	actionOptions: z.lazy(() => actionOptionsSchema).optional().catch(undefined),

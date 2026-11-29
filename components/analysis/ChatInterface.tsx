@@ -19,6 +19,7 @@ import type { PassageMatch } from '@/lib/contracts/search';
 import DocumentOverlay, { nodeToReadingItem } from '@/components/network/DocumentOverlay';
 import { CoverageLink } from './CoverageLink';
 import { ChatSwitcher } from './ChatSwitcher';
+import { ChatGoal } from './ChatGoal';
 import { ReadingNow } from './ReadingNote';
 import { DocumentView } from './DocumentView';
 import { documentTitle } from '@/lib/chat/citations';
@@ -150,6 +151,7 @@ export default function ChatInterface({ rightPanelExpanded, contextSummary, docu
 					customPrompt: prompt,
 					history: memory,
 					goal: useWorkspaceGoal.getState().goal || undefined,
+					chatGoal: useContextStore.getState().chats.find((c) => c.id === useContextStore.getState().activeChatId)?.goal,
 					// What the answer may suggest changing, as buttons
 					actionOptions: SUGGESTIONS ? actionOptionsFromStore() : undefined,
 					signal: controller.signal,
@@ -272,6 +274,8 @@ export default function ChatInterface({ rightPanelExpanded, contextSummary, docu
 						setReceiptId(null);
 					}}
 				/>
+				{/* The question this chat is trying to answer */}
+				<ChatGoal />
 				<button
 					type="button"
 					onClick={() => setDocsOpen((o) => !o)}

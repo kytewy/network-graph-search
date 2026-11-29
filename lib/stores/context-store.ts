@@ -52,6 +52,8 @@ export interface Chat {
 	autoName?: boolean;
 	/** This chat's documents while another chat is open (the open chat's are contextNodes) */
 	nodes?: Node[];
+	/** The question this chat is trying to answer ("…so I can tell procurement"); goes to the AI */
+	goal?: string;
 }
 
 const NEW_CHAT_NAME = 'New chat';
@@ -105,6 +107,7 @@ interface ContextState {
 	deleteChat: (id: string) => void;
 	/** Gives a chat a better name, unless it was named by hand */
 	nameChatAuto: (id: string, name: string) => void;
+	setChatGoal: (id: string, goal: string) => void;
 }
 
 export const useContextStore = create<ContextState>((set) => ({
@@ -205,6 +208,9 @@ export const useContextStore = create<ContextState>((set) => ({
 		}));
 		return chat.id;
 	},
+
+	setChatGoal: (id, goal) =>
+		set((state) => ({ chats: state.chats.map((c) => (c.id === id ? { ...c, goal: goal.trim().slice(0, 500) || undefined } : c)) })),
 
 	nameChatAuto: (id, name) =>
 		set((state) => ({ chats: state.chats.map((c) => (c.id === id && c.autoName && name ? { ...c, name } : c)) })),

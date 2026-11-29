@@ -50,6 +50,8 @@ export interface Receipt {
 	/** The question as typed; none = the default analysis prompt */
 	question?: string;
 	goal?: string;
+	/** The chat's own goal, sent with the question */
+	chatGoal?: string;
 	/** Whether the list of suggestion options went along */
 	suggestions: boolean;
 	/** Earlier question-and-answer pairs sent for follow-ups */
@@ -76,6 +78,7 @@ export function buildReceipt(input: {
 	messages: { content: string }[];
 	question?: string;
 	goal?: string;
+	chatGoal?: string;
 	suggestions: boolean;
 	memoryTurns: number;
 	/** Documents the AI read in full: id → characters read */
@@ -103,6 +106,7 @@ export function buildReceipt(input: {
 		}),
 		question: input.question?.trim() || undefined,
 		goal: input.goal?.trim() || undefined,
+		chatGoal: input.chatGoal?.trim() || undefined,
 		suggestions: input.suggestions,
 		memoryTurns: input.memoryTurns,
 		...(input.readsRefused ? { readsRefused: input.readsRefused } : {}),

@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
 	try {
 		const parsed = analyzeRequestSchema.safeParse(await request.json().catch(() => null));
 		if (!parsed.success) return badRequest(parsed.error.issues[0]?.message ?? 'Invalid request');
-		const { nodes, customPrompt, history, goal, actionOptions, stream } = parsed.data;
+		const { nodes, customPrompt, history, goal, chatGoal, actionOptions, stream } = parsed.data;
 
 		if (nodes.length === 0 || nodes.length > LIMITS.MAX_NODES_LLM) {
 			return badRequest(`Send between 1 and ${LIMITS.MAX_NODES_LLM} nodes`);
@@ -54,6 +54,8 @@ export async function POST(request: NextRequest) {
 			// with the newest question, so they're always the current context
 			const messages: ChatCompletionMessageParam[] = [
 				...(goal?.trim() ? [{ role: 'system' as const, content: `The user's research goal: ${goal.trim()}\nKeep every answer aimed at this goal.` }] : []),
+				// This chat's own question, narrower than the workstream's purpose
+				...(chatGoal?.trim() ? [{ role: 'system' as const, content: `This conversation is trying to answer: ${chatGoal.trim()}\nAim this answer at that question.` }] : []),
 				...history,
 				// What the answer may suggest changing, as buttons the user can click
 				...(actionOptions ? [{ role: 'system' as const, content: actionsInstruction(actionOptions) }] : []),
@@ -131,6 +133,7 @@ export async function POST(request: NextRequest) {
 				messages: messages.map((m) => ({ content: typeof m.content === 'string' ? m.content : '' })),
 				question: customPrompt,
 				goal,
+				chatGoal,
 				suggestions: Boolean(actionOptions),
 				memoryTurns: history.length / 2,
 				read,

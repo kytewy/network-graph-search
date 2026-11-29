@@ -6,7 +6,8 @@ import { findCitations, matchCitation } from '@/lib/chat/citations';
 
 export interface WorkstreamSummary {
 	searches: { query: string; topK: number }[];
-	chats: { id: string; name: string; questions: number; last?: string }[];
+	/** Each chat as a question: its goal (if set), how many questions were answered, and the latest */
+	chats: { id: string; name: string; goal?: string; questions: number; last?: string }[];
 	documents: { id: string; title: string; cited: number }[];
 }
 
@@ -15,7 +16,7 @@ type Turn = { prompt?: unknown; response?: unknown; status?: unknown; chatId?: u
 type Session = {
 	tabs?: { recent?: { query?: unknown; topK?: unknown }[] };
 	rounds?: { query?: unknown; topK?: unknown }[];
-	chats?: { id?: unknown; name?: unknown; nodes?: Doc[] }[];
+	chats?: { id?: unknown; name?: unknown; nodes?: Doc[]; goal?: unknown }[];
 	activeChatId?: unknown;
 	context?: Doc[];
 	chat?: Turn[];
@@ -48,9 +49,11 @@ export function summarise(saved: unknown): WorkstreamSummary {
 	const chats = list<NonNullable<Session['chats']>[number]>(s.chats)
 		.map((c) => {
 			const mine = turns.filter((t) => (text(t.chatId) || 'main') === text(c.id));
-			return { id: text(c.id), name: text(c.name) || 'Chat', questions: mine.length, ...(mine.length && { last: text(mine.at(-1)!.prompt) }) };
+			const goal = text(c.goal).trim();
+			return { id: text(c.id), name: text(c.name) || 'Chat', ...(goal && { goal }), questions: mine.length, ...(mine.length && { last: text(mine.at(-1)!.prompt) }) };
 		})
-		.filter((c) => c.id && c.questions > 0);
+		// A chat with a goal is a question even before it's asked
+		.filter((c) => c.id && (c.questions > 0 || c.goal));
 
 	const documents = docs
 		.map((d) => ({ id: d.id, title: d.label, cited: cited.get(d.id) ?? 0 }))

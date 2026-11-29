@@ -108,6 +108,10 @@ export function ReceiptDialog({ receipt, answer, onClose, onOpenDocument }: Rece
 							<p className="text-muted-foreground">{receipt.goal ?? 'None set'}</p>
 						</div>
 						<div>
+							<h3 className="font-medium">This chat’s goal</h3>
+							<p className="text-muted-foreground">{receipt.chatGoal ?? 'None set'}</p>
+						</div>
+						<div>
 							<h3 className="font-medium">Suggestion options</h3>
 							<p className="text-muted-foreground">
 								{receipt.suggestions ? 'Sent: the filters, colours, clusters and titles the answer may suggest' : 'Not sent'}
