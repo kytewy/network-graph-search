@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { requestJson } from '@/lib/api/http';
 import { WorkstreamForm } from './WorkstreamForm';
 
-/** "+ New workstream": what it's for (its purpose), a name, and when it's due; then straight into it */
+/** "+ New workstream": a name, the questions it's answering, and when it's due; then straight into it */
 export function NewWorkstreamDialog() {
 	const router = useRouter();
 	const [open, setOpen] = useState(false);
@@ -26,7 +26,7 @@ export function NewWorkstreamDialog() {
 					submitLabel="Create"
 					busyLabel="Creating…"
 					onSubmit={async (fields) => {
-						const { id } = await requestJson<{ id: string }>('/api/workstreams', { method: 'POST', body: JSON.stringify(fields) }, 'Couldn’t create the workstream');
+						const { id } = await requestJson<{ id: string }>('/api/workstreams', { method: 'POST', body: JSON.stringify({ name: fields.name, dueOn: fields.dueOn, questions: fields.questions.map((q) => q.text) }) }, 'Couldn’t create the workstream');
 						router.push(`/workstreams/${id}`);
 					}}
 				/>

@@ -5,7 +5,7 @@ import { STEPS, type StepId } from '@/lib/workstreams/steps';
 export function StepBar({ step }: { step: StepId }) {
 	const current = STEPS.findIndex((s) => s.id === step);
 	return (
-		<ol aria-label="Steps" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+		<ol aria-label="Steps" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
 			{STEPS.map((s, i) => {
 				const state = i < current ? 'done' : i === current ? 'current' : 'todo';
 				return (

@@ -7,14 +7,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { requestJson } from '@/lib/api/http';
 import { WorkstreamForm, type WorkstreamFields } from './WorkstreamForm';
 
-/** "Edit" (or "Add a purpose") on a workstream's page: the only place its purpose changes */
-export function EditWorkstreamDialog({ id, initial, label = 'Edit' }: { id: string; initial: WorkstreamFields; label?: string }) {
+/** "Edit" (or "+ Add a question") on a workstream's page: its name, questions and due date */
+export function EditWorkstreamDialog({ id, initial, label = 'Edit', trigger }: { id: string; initial: WorkstreamFields; label?: string; trigger?: React.ReactNode }) {
 	const router = useRouter();
 	const [open, setOpen] = useState(false);
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
-				<Button variant="outline">{label}</Button>
+				{trigger ?? <Button variant="outline">{label}</Button>}
 			</DialogTrigger>
 			<DialogContent className="sm:max-w-xl">
 				<DialogHeader>

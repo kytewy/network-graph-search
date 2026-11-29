@@ -6,14 +6,17 @@ export const createWorkstreamSchema = z.object({
 	/** What the work is for: "Brief the risk committee on which rules are binding, and by when" */
 	goal: z.string().trim().max(500).optional(),
 	dueOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date like 2026-12-12').optional(),
+	/** Its questions (sub-goals): each becomes a chat in Explore */
+	questions: z.array(z.string().trim().max(500)).max(20).optional(),
 	/** Start it from the work already on screen in Explore ("Save as workstream") */
 	session: z.record(z.string(), z.unknown()).optional(),
 });
 
-/** Editing a workstream (from its page): name, purpose and due date; empty purpose or date clears it */
+/** Editing a workstream (from its page): name, questions and due date; an empty date clears it */
 export const updateWorkstreamSchema = z.object({
 	name: z.string().trim().min(1, 'Give it a name').max(120),
-	goal: z.string().trim().max(500).optional(),
+	/** The questions in their new order; an id keeps an existing question's chat and answers */
+	questions: z.array(z.object({ id: z.string().max(80).optional(), text: z.string().trim().max(500) })).max(30).optional(),
 	dueOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date like 2026-12-12').optional(),
 });
 

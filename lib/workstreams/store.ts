@@ -5,6 +5,7 @@ import type { z } from 'zod';
 import type { updateWorkstreamSchema } from '@/lib/contracts/workstreams';
 import { laterStep, stepFromWork, type StepId } from './steps';
 import { summarise } from './summary';
+import { applyQuestions, emptySession, questionsOf } from './questions';
 
 export type Workstream = {
 	id: string;
@@ -44,10 +45,13 @@ export async function getWorkstream(id: string): Promise<Workstream | null> {
 
 export async function createWorkstream(input: CreateWorkstream): Promise<{ id: string }> {
 	const sql = db();
+	const questions = (input.questions ?? []).filter(Boolean);
+	// Its questions become chats; from Explore, they join the work already on screen
+	const session = input.session ? (questions.length ? applyQuestions(input.session, questions.map((text) => ({ text }))) : input.session) : emptySession(questions);
 	const [row] = await sql<{ id: string }[]>`
 		INSERT INTO workstreams (name, goal, due_on, session, step)
-		VALUES (${input.name}, ${input.goal || null}, ${input.dueOn ?? null}, ${input.session ? sql.json(input.session as never) : null},
-			${input.goal ? 'collect' : 'brief'})
+		VALUES (${input.name}, ${input.goal || null}, ${input.dueOn ?? null}, ${sql.json(session as never)},
+			${questions.length || input.goal ? 'collect' : 'brief'})
 		RETURNING id`;
 	return row;
 }
@@ -58,11 +62,19 @@ export async function createWorkstream(input: CreateWorkstream): Promise<{ id: s
  */
 export async function updateWorkstream(id: string, input: z.infer<typeof updateWorkstreamSchema>): Promise<boolean> {
 	if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
-	const rows = await db()`
-		UPDATE workstreams SET name = ${input.name}, goal = ${input.goal || null}, due_on = ${input.dueOn ?? null}, updated_at = now(),
-			step = CASE WHEN step = 'brief' AND ${input.goal || null}::text IS NOT NULL THEN 'collect' ELSE step END
-		WHERE id = ${id} RETURNING id`;
-	return rows.length > 0;
+	const sql = db();
+	const [row] = await sql<{ session: unknown; goal: string | null }[]>`SELECT session, goal FROM workstreams WHERE id = ${id}`;
+	if (!row) return false;
+	// The questions live in the session, as chats; an old purpose has become question 1, so it's cleared
+	const session = input.questions ? applyQuestions(row.session, input.questions) : row.session;
+	const asked = questionsOf(session).length > 0;
+	await sql`
+		UPDATE workstreams SET name = ${input.name}, due_on = ${input.dueOn ?? null}, updated_at = now(),
+			session = ${session ? sql.json(session as never) : null},
+			goal = ${input.questions ? null : row.goal},
+			step = CASE WHEN step = 'brief' AND ${asked} THEN 'collect' ELSE step END
+		WHERE id = ${id}`;
+	return true;
 }
 
 /** A workstream's saved session in Explore (null until something is saved), with its name, goal and step */

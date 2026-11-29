@@ -1,15 +1,17 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CONTROL } from '@/components/ui/control';
-import { nameFromPurpose } from '@/lib/workstreams/steps';
 
-export type WorkstreamFields = { name: string; goal?: string; dueOn?: string };
+/** One question as edited: an id keeps an existing question's chat (and answers) */
+export type EditedQuestion = { id?: string; text: string; answers?: number };
+export type WorkstreamFields = { name: string; questions: EditedQuestion[]; dueOn?: string };
 
 /**
- * A workstream's purpose, name and due date. The purpose comes first; the name fills in from it
- * (marked "from your purpose") until you type a name yourself.
+ * A workstream: its name (the topic), the questions it's answering (each becomes a chat in Explore), and
+ * an optional due date. Questions with answers can be reworded or moved, not removed.
  */
 export function WorkstreamForm({ initial, submitLabel, busyLabel, onSubmit }: {
 	initial?: Partial<WorkstreamFields>;
@@ -17,22 +19,26 @@ export function WorkstreamForm({ initial, submitLabel, busyLabel, onSubmit }: {
 	busyLabel: string;
 	onSubmit: (fields: WorkstreamFields) => Promise<void>;
 }) {
-	const [purpose, setPurpose] = useState(initial?.goal ?? '');
 	const [name, setName] = useState(initial?.name ?? '');
-	// The name follows the purpose until you change it
-	const [ownName, setOwnName] = useState(Boolean(initial?.name));
+	const [questions, setQuestions] = useState<EditedQuestion[]>(initial?.questions?.length ? initial.questions : [{ text: '' }]);
 	const [dueOn, setDueOn] = useState(initial?.dueOn ?? '');
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState('');
-	const shownName = ownName ? name : nameFromPurpose(purpose) || name;
+	const change = (i: number, q: Partial<EditedQuestion>) => setQuestions((list) => list.map((x, j) => (j === i ? { ...x, ...q } : x)));
+	const move = (i: number, by: number) =>
+		setQuestions((list) => {
+			const next = [...list];
+			[next[i], next[i + by]] = [next[i + by], next[i]];
+			return next;
+		});
 
 	async function submit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
-		if (!shownName.trim()) return setError('Give it a name, or write a purpose to name it from');
+		if (!name.trim()) return setError('Give it a name');
 		setBusy(true);
 		setError('');
 		try {
-			await onSubmit({ name: shownName.trim(), goal: purpose.trim() || undefined, dueOn: dueOn || undefined });
+			await onSubmit({ name: name.trim(), questions: questions.filter((q) => q.text.trim()).map(({ id, text }) => ({ id, text: text.trim() })), dueOn: dueOn || undefined });
 		} catch (err) {
 			setError(err instanceof Error ? err.message : 'Something went wrong');
 			setBusy(false);
@@ -40,22 +46,36 @@ export function WorkstreamForm({ initial, submitLabel, busyLabel, onSubmit }: {
 	}
 
 	return (
-		<form onSubmit={submit} className="space-y-3 text-sm">
+		<form onSubmit={submit} className="space-y-4 text-sm">
 			<label className="block space-y-1">
-				<span className="text-xs font-medium">What are you trying to answer? <span className="font-normal text-muted-foreground">· optional</span></span>
-				<textarea autoFocus value={purpose} onChange={(e) => setPurpose(e.target.value)} maxLength={500} rows={3}
-					placeholder="Which AI rules bind our bank, and when, so I can brief the board on Friday"
-					className="w-full rounded-lg border border-border bg-card px-3 py-2 text-[13px] outline-none focus:border-primary" />
-				<span className="block text-xs text-muted-foreground">Try “What…? …so I can…”. The AI keeps every answer aimed at this.</span>
+				<span className="text-xs font-medium">Name</span>
+				<input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder="AI in education" className={`${CONTROL} w-full px-3`} />
 			</label>
-			<label className="block space-y-1">
-				<span className="text-xs font-medium">
-					Name
-					{!ownName && purpose.trim() && <span className="ml-1.5 rounded bg-primary-soft px-1.5 py-px text-[10px] font-normal text-primary">from your purpose</span>}
-				</span>
-				<input value={shownName} onChange={(e) => { setOwnName(true); setName(e.target.value); }} maxLength={120}
-					placeholder="EU vs Canada: AI rules in banking" className={`${CONTROL} w-full px-3`} />
-			</label>
+			<fieldset className="space-y-1.5">
+				<legend className="mb-1 text-xs font-medium">What questions are you answering? <span className="font-normal text-muted-foreground">· optional</span></legend>
+				{questions.map((q, i) => (
+					<div key={q.id ?? `new-${i}`} className="flex items-center gap-1.5">
+						<span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>
+						<input value={q.text} onChange={(e) => change(i, { text: e.target.value })} maxLength={500} aria-label={`Question ${i + 1}`}
+							placeholder={i === 0 ? 'Which AI rules apply to schools?' : 'Another question'} className={`${CONTROL} min-w-0 flex-1 px-3`} />
+						<button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move question ${i + 1} up`} className="rounded p-1 text-muted-foreground hover:text-foreground disabled:opacity-30">
+							<ArrowUp className="h-3.5 w-3.5" />
+						</button>
+						<button type="button" onClick={() => move(i, 1)} disabled={i === questions.length - 1} aria-label={`Move question ${i + 1} down`} className="rounded p-1 text-muted-foreground hover:text-foreground disabled:opacity-30">
+							<ArrowDown className="h-3.5 w-3.5" />
+						</button>
+						{q.answers ? (
+							<span className="w-16 shrink-0 text-right text-[11px] text-ok">{q.answers} answer{q.answers === 1 ? '' : 's'}</span>
+						) : (
+							<button type="button" onClick={() => setQuestions((list) => list.filter((_, j) => j !== i))} aria-label={`Remove question ${i + 1}`} className="w-16 shrink-0 text-right text-muted-foreground hover:text-foreground">
+								<X className="ml-auto h-3.5 w-3.5" />
+							</button>
+						)}
+					</div>
+				))}
+				<button type="button" onClick={() => setQuestions((list) => [...list, { text: '' }])} className="ml-5 text-xs text-primary hover:underline">+ Add a question</button>
+				<p className="ml-5 text-xs text-muted-foreground">Each becomes a chat in Explore, and the AI aims that chat’s answers at it.</p>
+			</fieldset>
 			<label className="block space-y-1">
 				<span className="text-xs font-medium">Due <span className="font-normal text-muted-foreground">· optional</span></span>
 				<input type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} className={`${CONTROL} w-full px-3`} />
