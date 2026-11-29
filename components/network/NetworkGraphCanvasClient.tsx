@@ -154,8 +154,9 @@ export function NetworkGraphCanvasClient() {
 
 	return (
 		<div className="flex flex-col h-full">
-			{/* A container: on a narrow graph the settings show icons only, so they clear the legend */}
-			<div className="@container absolute top-4 right-4 left-4 z-10 flex justify-end pointer-events-none">
+			{/* A container that starts right of the legend (top left), so the settings never run into it:
+			    when there isn't room for their names they show icons only */}
+			<div className="@container absolute top-4 right-4 left-60 z-10 flex justify-end pointer-events-none">
 				<VisualizationControls />
 			</div>
 

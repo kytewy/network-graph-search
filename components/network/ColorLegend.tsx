@@ -22,8 +22,8 @@ export function ColorLegend() {
 	}
 
 	return (
-		// One card, bottom left above the hint line, so it never runs into the toolbar along the top
-		<div className="pointer-events-none absolute bottom-12 left-4 max-h-[60%] overflow-hidden rounded-lg border border-border bg-card/95 p-3 shadow-lg backdrop-blur-sm">
+		// One card, top left; the settings bar starts to its right (NetworkGraphCanvasClient), so they never overlap
+		<div className="pointer-events-none absolute top-4 left-4 w-52 max-h-[70%] overflow-hidden rounded-lg border border-border bg-card/95 p-3 shadow-lg backdrop-blur-sm">
 			{/* Color */}
 			<div>
 				<div className="mb-1.5 text-xs font-medium text-foreground">
