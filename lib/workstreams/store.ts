@@ -3,7 +3,8 @@ import { db } from '@/lib/db/client';
 import type { CreateWorkstream } from '@/lib/contracts/workstreams';
 import type { z } from 'zod';
 import type { updateWorkstreamSchema } from '@/lib/contracts/workstreams';
-import type { StepId } from './steps';
+import { laterStep, stepFromWork, type StepId } from './steps';
+import { summarise } from './summary';
 
 export type Workstream = {
 	id: string;
@@ -84,9 +85,14 @@ export async function documentSources(ids: string[]): Promise<Map<string, string
 export async function saveSession(id: string, session: Record<string, unknown>, goal?: string): Promise<boolean> {
 	if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
 	const sql = db();
-	const rows = await sql`
-		UPDATE workstreams SET session = ${sql.json(session as never)}, updated_at = now()
+	const [row] = await sql<{ step: StepId }[]>`SELECT step FROM workstreams WHERE id = ${id}`;
+	if (!row) return false;
+	// The step follows the work: documents in a chat → Collect, an answered question → Analyze (never back)
+	const { documents, chats } = summarise(session);
+	const step = laterStep(row.step, stepFromWork({ documents: documents.length, answered: chats.reduce((n, c) => n + c.questions, 0) }));
+	await sql`
+		UPDATE workstreams SET session = ${sql.json(session as never)}, step = ${step}, updated_at = now()
 			${goal === undefined ? sql`` : sql`, goal = ${goal.trim() || null}`}
-		WHERE id = ${id} RETURNING id`;
-	return rows.length > 0;
+		WHERE id = ${id}`;
+	return true;
 }

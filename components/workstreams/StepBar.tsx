@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import { STEPS, type StepId } from '@/lib/workstreams/steps';
 
-/** The six steps across the top of a workstream: done ✓, the current one, the rest to do */
+/** The five steps across the top of a workstream: done ✓, the current one, the rest to do */
 export function StepBar({ step }: { step: StepId }) {
 	const current = STEPS.findIndex((s) => s.id === step);
 	return (

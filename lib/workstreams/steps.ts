@@ -1,8 +1,7 @@
-/** A workstream's six steps, in order. Safe to import in the browser. */
+/** A workstream's five steps, in order (reading and analysing are one step: the chat does both). Safe in the browser. */
 export const STEPS = [
 	{ id: 'brief', label: 'Brief' },
 	{ id: 'collect', label: 'Collect' },
-	{ id: 'read', label: 'Read' },
 	{ id: 'analyze', label: 'Analyze' },
 	{ id: 'report', label: 'Report' },
 	{ id: 'monitor', label: 'Monitor' },
@@ -10,7 +9,7 @@ export const STEPS = [
 
 export type StepId = (typeof STEPS)[number]['id'];
 
-/** "Collect · step 2 of 6" */
+/** "Collect · step 2 of 5" */
 export function stepLine(step: StepId): string {
 	const i = STEPS.findIndex((s) => s.id === step);
 	return `${STEPS[i].label} · step ${i + 1} of ${STEPS.length}`;
@@ -34,4 +33,12 @@ export function nameFromPurpose(purpose: string): string {
 	const first = purpose.trim().split(/,|\bso (?:that )?(?:I|we) can\b|[.?!;:\n]/i)[0]?.trim() ?? '';
 	const words = first.split(/\s+/).filter(Boolean).slice(0, 6).join(' ');
 	return words ? words[0].toUpperCase() + words.slice(1) : '';
+}
+
+/** The later of two steps: work moves a workstream on, never back */
+export const laterStep = (a: StepId, b: StepId): StepId => (STEPS.findIndex((s) => s.id === b) > STEPS.findIndex((s) => s.id === a) ? b : a);
+
+/** Where the work itself has got to: documents in a chat → Collect; an answered question → Analyze */
+export function stepFromWork(work: { documents: number; answered: number }): StepId {
+	return work.answered > 0 ? 'analyze' : work.documents > 0 ? 'collect' : 'brief';
 }

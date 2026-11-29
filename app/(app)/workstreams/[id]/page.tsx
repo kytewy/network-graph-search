@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	return { title: `${w?.name ?? 'Workstream'} · Lantern` };
 }
 
-/** One workstream: its name, goal and due date, and the six steps it moves through */
+/** One workstream: its name, goal and due date, and the five steps it moves through */
 export default async function WorkstreamPage({ params }: Props) {
 	const w = await getWorkstream((await params).id);
 	if (!w) notFound();

@@ -3,9 +3,18 @@ import { STEPS, dueLine, stepLine } from '@/lib/workstreams/steps';
 import { createWorkstreamSchema } from '@/lib/contracts/workstreams';
 
 describe('workstream steps', () => {
-	it('has the six steps in order', () => {
-		expect(STEPS.map((s) => s.label)).toEqual(['Brief', 'Collect', 'Read', 'Analyze', 'Report', 'Monitor']);
-		expect(stepLine('collect')).toBe('Collect · step 2 of 6');
+	it('has the five steps in order', () => {
+		expect(STEPS.map((s) => s.label)).toEqual(['Brief', 'Collect', 'Analyze', 'Report', 'Monitor']);
+		expect(stepLine('collect')).toBe('Collect · step 2 of 5');
+	});
+
+	it('moves on with the work, never back', async () => {
+		const { laterStep, stepFromWork } = await import('@/lib/workstreams/steps');
+		expect(stepFromWork({ documents: 0, answered: 0 })).toBe('brief');
+		expect(stepFromWork({ documents: 3, answered: 0 })).toBe('collect');
+		expect(stepFromWork({ documents: 3, answered: 1 })).toBe('analyze');
+		expect(laterStep('report', 'analyze')).toBe('report');
+		expect(laterStep('collect', 'analyze')).toBe('analyze');
 	});
 });
 
