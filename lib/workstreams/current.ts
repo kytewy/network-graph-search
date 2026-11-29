@@ -7,6 +7,7 @@ import { persist } from 'zustand/middleware';
 import { useAppStore } from '@/lib/stores/app-state';
 import { useContextStore } from '@/lib/stores/context-store';
 import { clearWorkspace, restoreSnapshot, takeSnapshot, useWorkspaceGoal, type Snapshot } from '@/lib/workspace/keep';
+import { useRecentSearches } from '@/lib/stores/recent-searches';
 import type { StepId } from './steps';
 
 export type OpenWorkstream = { id: string; name: string; step: StepId };
@@ -60,6 +61,8 @@ export async function openWorkstream(id: string): Promise<boolean> {
 	if (!response?.ok) return false;
 	const { name, goal, step, session } = (await response.json()) as { name: string; goal: string | null; step: StepId; session: Snapshot | null };
 	clearWorkspace();
+	// Each workstream has its own search tabs
+	useRecentSearches.setState({ recent: session?.tabs?.recent ?? [], closed: session?.tabs?.closed ?? [] });
 	if (session?.v === 1 && Array.isArray(session.rounds) && session.rounds.length > 0) restoreSnapshot(session);
 	else useWorkspaceGoal.setState({ goal: session?.goal || goal || '' });
 	useCurrentWorkstream.setState({ current: { id, name, step }, status: 'saved' });
@@ -90,4 +93,5 @@ export function leaveWorkstream() {
 	useCurrentWorkstream.setState({ current: null, status: 'idle' });
 	lastSent = '';
 	clearWorkspace();
+	useRecentSearches.setState({ recent: [], closed: [] });
 }

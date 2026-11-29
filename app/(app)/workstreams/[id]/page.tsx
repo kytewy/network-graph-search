@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { StepBar } from '@/components/workstreams/StepBar';
 import { dueLine } from '@/lib/workstreams/steps';
-import { getWorkstream } from '@/lib/workstreams/store';
+import { documentSources, getSession, getWorkstream } from '@/lib/workstreams/store';
+import { summarise } from '@/lib/workstreams/summary';
+import { SOURCE_LABELS, type Source } from '@/lib/sources/list';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +21,8 @@ export default async function WorkstreamPage({ params }: Props) {
 	const w = await getWorkstream((await params).id);
 	if (!w) notFound();
 	const due = dueLine(w.dueOn && new Date(w.dueOn));
+	const { searches, chats, documents } = summarise((await getSession(w.id))?.session);
+	const sources = await documentSources(documents.map((d) => d.id)).catch(() => new Map<string, string>());
 	return (
 		<main className="h-screen overflow-y-auto bg-background">
 			<div className="mx-auto max-w-5xl px-8 py-7 flex flex-col gap-5">
@@ -37,11 +41,54 @@ export default async function WorkstreamPage({ params }: Props) {
 					</Link>
 				</header>
 				<StepBar step={w.step} />
-				<section className="rounded-xl border border-border bg-card p-5 text-sm">
-					<p className="font-medium">{w.documents} documents · {w.searches} searches · {w.chats} chats</p>
-					<p className="text-muted-foreground mt-1">Open it in Explore to search and chat: everything saves here as you work. Lists of its searches, chats and documents come next.</p>
-				</section>
+				{/* What it holds, from its saved session; open it in Explore to add to it */}
+				<div className="grid gap-4 md:grid-cols-[1fr_1fr_1.2fr]">
+					<Card title="Searches" count={searches.length} empty="No searches yet">
+						{searches.map((q) => (
+							<li key={q.query} className="flex items-baseline gap-2 py-1.5">
+								<span className="min-w-0 flex-1 truncate">⌕ {q.query}</span>
+								<span className="text-xs tabular-nums text-muted-foreground">{q.topK}</span>
+							</li>
+						))}
+					</Card>
+					<Card title="Chats" count={chats.length} empty="No questions asked yet">
+						{chats.map((c) => (
+							<li key={c.id} className="py-1.5">
+								<div className="flex items-baseline gap-2">
+									<span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
+									<span className="text-xs text-muted-foreground">{c.questions} question{c.questions === 1 ? '' : 's'}</span>
+								</div>
+								{c.last && <p className="truncate text-xs text-muted-foreground">“{c.last}”</p>}
+							</li>
+						))}
+					</Card>
+					<Card title="Documents" count={documents.length} empty="Documents you add to a chat appear here">
+						{documents.map((d) => (
+							<li key={d.id} className="flex items-baseline gap-2 py-1.5">
+								<span aria-hidden className={`h-2.5 w-2.5 shrink-0 translate-y-0.5 rounded-full border ${d.cited ? 'border-lit bg-lit' : 'border-muted-foreground/50'}`} />
+								<span className="min-w-0 flex-1 truncate">{d.title}</span>
+								<span className="whitespace-nowrap text-xs text-muted-foreground">
+									{SOURCE_LABELS[sources.get(d.id) as Source] ?? ''}
+									{d.cited > 0 && ` · cited ${d.cited}×`}
+								</span>
+							</li>
+						))}
+					</Card>
+				</div>
 			</div>
 		</main>
+	);
+}
+
+/** One of the three lists: a title with its count, its rows, or a line saying what will go there */
+function Card({ title, count, empty, children }: { title: string; count: number; empty: string; children: React.ReactNode }) {
+	return (
+		<section aria-label={title} className="rounded-xl border border-border bg-card p-4 text-sm">
+			<h2 className="mb-1 flex items-baseline gap-2 font-medium">
+				{title}
+				<span className="ml-auto text-xs font-normal tabular-nums text-muted-foreground">{count}</span>
+			</h2>
+			{count === 0 ? <p className="py-1.5 text-xs text-muted-foreground">{empty}</p> : <ul className="max-h-96 divide-y divide-border overflow-y-auto">{children}</ul>}
+		</section>
 	);
 }

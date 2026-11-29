@@ -17,9 +17,13 @@ export type Workstream = {
 
 const COLUMNS = (sql: ReturnType<typeof db>) => sql`
 	w.id, w.name, w.goal, w.due_on AS "dueOn", w.step, w.updated_at AS "updatedAt",
-	(SELECT count(*)::int FROM workstream_documents d WHERE d.workstream_id = w.id) AS documents,
-	(SELECT count(*)::int FROM searches s WHERE s.workstream_id = w.id) AS searches,
-	(SELECT count(*)::int FROM chats c WHERE c.workstream_id = w.id) AS chats`;
+	(SELECT count(DISTINCT n->>'id')::int FROM (
+		SELECT jsonb_array_elements(coalesce(w.session->'context', '[]'::jsonb)) AS n
+		UNION ALL SELECT jsonb_array_elements(coalesce(c->'nodes', '[]'::jsonb)) FROM jsonb_array_elements(coalesce(w.session->'chats', '[]'::jsonb)) c
+	) docs) AS documents,
+	coalesce(jsonb_array_length(w.session->'tabs'->'recent'), jsonb_array_length(w.session->'rounds'), 0)::int AS searches,
+	(SELECT count(DISTINCT coalesce(t->>'chatId', 'main'))::int FROM jsonb_array_elements(coalesce(w.session->'chat', '[]'::jsonb)) t) AS chats`;
+// Counts come from the saved session (WS1–2): its tabs, its chats with questions, and the documents in them
 
 /** Every workstream, most recently changed first */
 export async function listWorkstreams(): Promise<Workstream[]> {
@@ -50,6 +54,14 @@ export async function getSession(id: string): Promise<{ name: string; goal: stri
 	const [row] = await db()<{ name: string; goal: string | null; step: StepId; session: unknown }[]>`
 		SELECT name, goal, step, session FROM workstreams WHERE id = ${id}`;
 	return row ?? null;
+}
+
+/** How each document arrived (index, link, upload, web), for the workstream page */
+export async function documentSources(ids: string[]): Promise<Map<string, string>> {
+	if (ids.length === 0) return new Map();
+	const sql = db();
+	const rows = await sql<{ id: string; source: string }[]>`SELECT id, source FROM documents WHERE id IN ${sql(ids)}`;
+	return new Map(rows.map((r) => [r.id, r.source]));
 }
 
 /** Saves the session (and the goal typed in Explore); false when there's no such workstream */

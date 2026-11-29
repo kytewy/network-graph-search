@@ -9,6 +9,7 @@ import { MAIN_CHAT, useContextStore, type Chat, type ChatConversation } from '@/
 import type { Link, Node } from '@/lib/config/types';
 import type { SearchRound } from './collect';
 import type { ClusterAssignments } from '@/lib/clustering/assignments';
+import { useRecentSearches, type RecentSearch } from '@/lib/stores/recent-searches';
 
 export const WORKSPACE_KEY = 'network-graph-search:workspace';
 export const MAX_GOAL = 300;
@@ -28,6 +29,8 @@ export interface Snapshot {
 	selectedSearches: string[];
 	context: Node[];
 	chat: ChatConversation[];
+	/** The search tabs, and which are closed (older saves have none: the tabs are left as they are) */
+	tabs?: { recent: RecentSearch[]; closed: string[] };
 	/** The chats and which one is open (older saves have only the main chat) */
 	chats?: Chat[];
 	activeChatId?: string;
@@ -57,6 +60,7 @@ export function takeSnapshot(): Snapshot {
 		chat: ctx.chatConversations.filter((c) => c.status !== 'thinking'),
 		chats: ctx.chats,
 		activeChatId: ctx.activeChatId,
+		tabs: { recent: useRecentSearches.getState().recent, closed: useRecentSearches.getState().closed ?? [] },
 		clusters: ctx.clusterResults
 			? { assignments: app.aiClusters, results: ctx.clusterResults, suggestions: [...ctx.clusterSuggestions], overview: ctx.clusterOverview }
 			: undefined,
@@ -86,6 +90,7 @@ export function snapshotMatches(snapshot: Snapshot | null, query: string | undef
 
 /** Puts a saved workspace back on screen */
 export function restoreSnapshot(s: Snapshot) {
+	if (s.tabs) useRecentSearches.setState({ recent: s.tabs.recent, closed: s.tabs.closed });
 	const first = s.rounds[0];
 	useWorkspaceGoal.setState({ goal: s.goal ?? '' });
 	useAppStore.setState({ rounds: s.rounds, links: s.links, selectedSearches: s.selectedSearches, query: first.query, topK: first.topK, hasSearched: true });
