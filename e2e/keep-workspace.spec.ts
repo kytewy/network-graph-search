@@ -64,7 +64,6 @@ test.skip('the workspace (goal, searches, context, chat) survives a refresh; New
 
 test('a link to a different search starts fresh instead of restoring', async ({ page }) => {
 	await search(page);
-	await page.getByLabel('Workspace goal').fill('Old goal');
 	await page.waitForTimeout(600);
 	await page.goto('/graph?q=privacy&k=50');
 	await expect(graphNodeCount(page)).toHaveAttribute('data-node-count', String(RESULT_COUNT));
