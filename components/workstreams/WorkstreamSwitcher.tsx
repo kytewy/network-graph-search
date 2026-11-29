@@ -9,7 +9,7 @@ import { stepLine, type StepId } from '@/lib/workstreams/steps';
 import { useAppStore } from '@/lib/stores/app-state';
 import { useContextStore } from '@/lib/stores/context-store';
 import { useWorkspaceGoal } from '@/lib/workspace/keep';
-import { formatAdded } from '@/lib/sources/list';
+import { formatAdded } from '@/lib/sources/format';
 
 type Item = { id: string; name: string; step: StepId; updatedAt: string; searches: number; chats: number };
 
