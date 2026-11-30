@@ -1,6 +1,6 @@
 /**
- * Web pages as search results: scored by the same reranker as the library (on the page's title and best
- * quote, so roughly comparable), shaped like library documents, and marked onWeb until someone uses one.
+ * Web pages as search results: scored by the same reranker as the library (on the page's title, best
+ * quote and opening, so roughly comparable), shaped like library documents, and marked onWeb until someone uses one.
  */
 import { Pinecone } from '@pinecone-database/pinecone';
 import type { ApiNode } from '@/lib/contracts/search';
@@ -9,8 +9,8 @@ import { RERANK } from '@/lib/services/vector_search';
 import { linkId } from '@/lib/sources/save-link';
 
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
-/** What the reranker reads for a web page */
-export const scoringText = (h: WebHit) => `${h.title}. ${h.quote || h.text.slice(0, 1_500)}`;
+/** What the reranker reads for a web page: its title, best quote and opening (about what a library passage gives it) */
+export const scoringText = (h: WebHit) => [h.title, h.quote, h.text.slice(0, 1_200)].filter(Boolean).join('\n');
 
 export function webNode(h: WebHit, score: number): ApiNode {
 	return {

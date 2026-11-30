@@ -1,10 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { CalendarRange, ChevronDown, Building2, Diamond, Globe, SlidersHorizontal, Target, X, type LucideIcon } from 'lucide-react';
-import { useContextStore } from '@/lib/stores/context-store';
-import { useCurrentWorkstream } from '@/lib/workstreams/current';
-import { shelfIds } from '@/lib/workstreams/shelf';
+import { CalendarRange, ChevronDown, Building2, Globe, SlidersHorizontal, Target, X, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CONTROL } from '@/components/ui/control';
@@ -16,7 +13,7 @@ import { SEARCH_CONFIG } from '@/lib/config/search-config';
 const CONTINENTS = ['North America', 'Europe', 'Asia', 'Africa', 'South America', 'Oceania'];
 
 /** One thing to search within: purple with what's picked once set, its choices below */
-function ScopeButton({ icon: Icon, label, picked, onClear, note = 'Applies when you search.', children }: {
+function ScopeButton({ icon: Icon, label, picked, onClear, note = 'Applies when you search.', compact = false, children }: {
 	icon: LucideIcon;
 	label: string;
 	/** When the choice takes effect */
@@ -24,6 +21,8 @@ function ScopeButton({ icon: Icon, label, picked, onClear, note = 'Applies when 
 	/** What's picked, in words; empty when nothing is */
 	picked: string;
 	onClear: () => void;
+	/** No ▾, to fit one line in the small panel */
+	compact?: boolean;
 	children: ReactNode;
 }) {
 	return (
@@ -36,7 +35,7 @@ function ScopeButton({ icon: Icon, label, picked, onClear, note = 'Applies when 
 					className={`h-9 max-w-[14rem] gap-1 rounded-lg text-xs ${picked ? 'border-primary bg-primary-soft text-primary hover:bg-primary-soft' : ''}`}>
 					<Icon className="h-3 w-3 shrink-0" />
 					<span className="truncate">{picked || label}</span>
-					<ChevronDown className="h-3 w-3 shrink-0" />
+					{!compact && <ChevronDown className="h-3 w-3 shrink-0" />}
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent className="max-h-[80vh] w-80 space-y-2 overflow-y-auto p-3" align="start">
@@ -104,19 +103,18 @@ function ScoreButton() {
 function ScoreChoices() {
 	const { picked, set, floor } = useScoreFloor();
 	return (
-			<div role="radiogroup" aria-label="Minimum score" className="space-y-0.5">
-				{[0, ...SCORE_FLOORS].map((f) => {
-					const on = f === 0 ? picked.length === 0 : floor === f;
-					return (
-						<button key={f} type="button" role="radio" aria-checked={on} onClick={() => set(f === 0 ? [] : bandsFrom(f))}
-							className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent/50 ${on ? 'text-primary' : ''}`}>
-							<span aria-hidden className={`h-3.5 w-3.5 rounded-full border ${on ? 'border-[4px] border-primary' : 'border-border'}`} />
-							{f === 0 ? 'Any' : `${f}% and up`}
-						</button>
-					);
-				})}
-				{picked.length > 0 && !floor && <p className="px-2 pt-1 text-xs text-muted-foreground">Set in the Similarity filter.</p>}
-			</div>
+		<div role="radiogroup" aria-label="Minimum score" className="flex flex-wrap gap-1.5">
+			{[0, ...SCORE_FLOORS].map((f) => {
+				const on = f === 0 ? picked.length === 0 : floor === f;
+				return (
+					<button key={f} type="button" role="radio" aria-checked={on} onClick={() => set(f === 0 ? [] : bandsFrom(f))}
+						className={`rounded-full border px-2.5 py-1 text-xs ${on ? 'border-primary bg-primary-soft text-primary' : 'border-border hover:bg-accent/50'}`}>
+						{f === 0 ? 'Any' : `${f}%+`}
+					</button>
+				);
+			})}
+			{picked.length > 0 && !floor && <p className="w-full text-xs text-muted-foreground">Set in the Similarity filter.</p>}
+		</div>
 	);
 }
 
@@ -130,7 +128,7 @@ function SourceSwitch() {
 			{SOURCES.map(([id, label]) => (
 				<button key={id} type="button" role="radio" aria-checked={picked === id} onClick={() => setScope('source', id === 'library' ? [] : [id])}
 					title={id === 'library' ? 'Your saved documents' : id === 'web' ? 'The web, via Exa' : 'Your library and the web, mixed by score'}
-					className={`h-full rounded-md px-2 text-xs ${picked === id ? 'bg-primary-soft text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
+					className={`h-full rounded-md px-1.5 text-xs ${picked === id ? 'bg-primary-soft text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
 					{label}
 				</button>
 			))}
@@ -151,8 +149,8 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
 }
 
 /**
- * The row under the search box: Library / Web / Both first. Wide: Geography, Publisher, Published, Similarity.
- * Small: "Scope ▾" holds where, location, publisher, dates and (last) Similarity; whatever is set shows as a chip.
+ * The row under the search box: Library / Web / Both, beside Scope. Wide (Scope first): Geography, Publisher, Published, Similarity.
+ * Small: "Scope" holds location, publisher, dates and (last) Similarity; whatever is set shows as a chip.
  */
 export function SearchScope() {
 	const scope = useAppStore((s) => s.searchScope);
@@ -163,29 +161,6 @@ export function SearchScope() {
 	const continents = scope.continents ?? [];
 	const publishers = scope.publishers ?? [];
 	const [from = '', to = ''] = scope.published ?? [];
-	// Where: everything, or (in a workstream) only its documents, or only the open question's
-	const inWorkstream = useCurrentWorkstream((s) => s.current !== null);
-	useContextStore((s) => s.contextNodes.length + s.chats.length + s.activeChatId);
-	const where = inWorkstream ? scope.where?.[0] : undefined;
-	const whereOptions = [
-		{ id: '', label: 'Everything' },
-		{ id: 'workstream', label: `This workstream · ${shelfIds('workstream').length}` },
-		{ id: 'question', label: `This question · ${shelfIds('question').length}` },
-	];
-	const whereLabel = where === 'workstream' ? 'This workstream' : where === 'question' ? 'This question' : '';
-	const whereBody = (
-		<div className="flex flex-wrap gap-1.5">
-			{whereOptions.map((o) => {
-				const on = (where ?? '') === o.id;
-				return (
-					<button key={o.id} type="button" aria-pressed={on} onClick={() => setScope('where', o.id ? [o.id] : [])}
-						className={`rounded-full border px-2.5 py-1 text-xs ${on ? 'border-primary bg-primary-soft text-primary' : 'border-border hover:bg-accent/50'}`}>
-						{o.label}
-					</button>
-				);
-			})}
-		</div>
-	);
 	const setDates = (a: string, b: string) => setScope('published', a || b ? [a || '1900-01', b || '2100-12'] : []);
 	const datesLabel = from || to ? `${from && from !== '1900-01' ? periodLabel(from) : 'Any'} – ${to && to !== '2100-12' ? periodLabel(to) : 'now'}` : '';
 
@@ -226,13 +201,12 @@ export function SearchScope() {
 	);
 
 	if (!wide) {
-		const set = continents.length + publishers.length + (datesLabel ? 1 : 0) + (where ? 1 : 0) + (scoreLabel ? 1 : 0);
+		const set = continents.length + publishers.length + (datesLabel ? 1 : 0) + (scoreLabel ? 1 : 0);
 		return (
 			<div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Search within">
 				<SourceSwitch />
-				<ScopeButton icon={SlidersHorizontal} label="Scope" picked={set ? `Scope · ${set}` : ''} onClear={() => { setScope('continents', []); setScope('publishers', []); setScope('published', []); setScope('where', []); setScore([]); }}>
+				<ScopeButton compact icon={SlidersHorizontal} label="Scope" picked={set ? `Scope · ${set}` : ''} onClear={() => { setScope('continents', []); setScope('publishers', []); setScope('published', []); setScore([]); }}>
 					<div className="space-y-3">
-						{inWorkstream && <section aria-label="Where"><h5 className="mb-1.5 text-xs font-medium">Where</h5>{whereBody}</section>}
 						<section aria-label="Geography"><h5 className="mb-1.5 text-xs font-medium">Geography</h5>{geo}</section>
 						<section aria-label="Publisher"><h5 className="mb-1.5 text-xs font-medium">Publisher</h5>{pubs}</section>
 						<section aria-label="Published" className="space-y-1.5"><h5 className="text-xs font-medium">Published</h5>{dates}</section>
@@ -240,7 +214,6 @@ export function SearchScope() {
 						<section aria-label="Similarity"><h5 className="mb-1 text-xs font-medium">Similarity</h5><ScoreChoices /></section>
 					</div>
 				</ScopeButton>
-				{whereLabel && <Chip label={`◆ ${whereLabel}`} onRemove={() => setScope('where', [])} />}
 				{continents.map((c) => <Chip key={c} label={c} onRemove={() => setScope('continents', continents.filter((x) => x !== c))} />)}
 				{publishers.map((p) => <Chip key={p} label={p} onRemove={() => setScope('publishers', publishers.filter((x) => x !== p))} />)}
 				{datesLabel && <Chip label={datesLabel} onRemove={() => setScope('published', [])} />}
@@ -251,12 +224,9 @@ export function SearchScope() {
 
 	return (
 		<div className="flex flex-wrap items-center gap-2" role="group" aria-label="Search within">
-			<SourceSwitch />
 			{/* Shapes the next search (the Filter results column narrows what's already found) */}
 			<span className="text-xs text-muted-foreground">Scope</span>
-			{inWorkstream && (
-				<ScopeButton icon={Diamond} label="Where" picked={whereLabel} onClear={() => setScope('where', [])}>{whereBody}</ScopeButton>
-			)}
+			<SourceSwitch />
 			<ScopeButton icon={Globe} label="Geography" picked={summary(continents)} onClear={() => setScope('continents', [])}>{geo}</ScopeButton>
 			<ScopeButton icon={Building2} label="Publisher" picked={summary(publishers)} onClear={() => setScope('publishers', [])}>{pubs}</ScopeButton>
 			<ScopeButton icon={CalendarRange} label="Published" picked={datesLabel} onClear={() => setScope('published', [])}>{dates}</ScopeButton>

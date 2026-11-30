@@ -29,8 +29,8 @@ describe('webNode', () => {
 		expect(node.id).toBe(linkId(hit.url));
 		expect(node).toMatchObject({ label: hit.title, onWeb: true, site: 'unesco.org', summary: hit.quote, score: 0.81, published: '2024-08-08' });
 	});
-	it('is scored on its title and best quote', () => {
-		expect(scoringText(hit)).toBe('AI competency framework for teachers. Sets out 15 competencies.');
+	it('is scored on its title, best quote and opening', () => {
+		expect(scoringText(hit)).toBe(`AI competency framework for teachers\nSets out 15 competencies.\n${hit.text.slice(0, 1_200)}`);
 	});
 });
 
