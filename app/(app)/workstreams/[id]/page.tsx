@@ -30,10 +30,10 @@ export default async function WorkstreamPage({ params }: Props) {
 	// Its questions are chats in Explore; an older workstream's purpose shows as question 1
 	const questions = questionsOf(session, w.goal);
 	const editing = { name: w.name, questions, dueOn: w.dueOn ? new Date(w.dueOn).toISOString().slice(0, 10) : undefined };
-	// Saved answers, grouped under their question in the questions' order (others last)
+	// Saved answers sit under their question; ones from a chat that isn't a question are listed after
 	const saved = await savedAnswers(w.id).catch(() => []);
-	const order = (q: string | null) => { const i = questions.findIndex((x) => x.text === q); return i < 0 ? questions.length : i; };
-	const report = [...saved].sort((a, b) => order(a.question) - order(b.question));
+	const savedFor = (q: { id: string; text: string }) => saved.filter((a) => a.chatId === q.id || (!a.chatId && a.question === q.text));
+	const loose = saved.filter((a) => !questions.some((q) => savedFor(q).includes(a)));
 	const docsIn = (receipt: unknown) => (receipt && typeof receipt === 'object' && Array.isArray((receipt as { documents?: unknown[] }).documents) ? (receipt as { documents: unknown[] }).documents.length : 0);
 	const sources = await documentSources(documents.map((d) => d.id)).catch(() => new Map<string, string>());
 	return (
@@ -58,45 +58,68 @@ export default async function WorkstreamPage({ params }: Props) {
 				<section aria-label="Questions" className="rounded-xl border border-border bg-card p-4 text-sm">
 					<h2 className="mb-1 flex items-baseline gap-2 font-medium">
 						Questions
-						<span className="ml-auto text-xs font-normal tabular-nums text-muted-foreground">{questions.length}</span>
+						<span className="ml-auto text-xs font-normal tabular-nums text-muted-foreground">
+							{questions.length}
+							{saved.length > 0 && ` · ${saved.length} answer${saved.length === 1 ? '' : 's'} saved`}
+						</span>
 					</h2>
 					<ol className="divide-y divide-border">
-						{questions.map((q, i) => (
-							<li key={q.id} className="flex items-baseline gap-3 py-2">
-								<span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>
-								<span className="min-w-0 flex-1">{q.text}</span>
-								<span className={`shrink-0 rounded px-1.5 text-[11px] ${q.answers ? 'bg-ok/10 text-ok' : 'bg-muted text-muted-foreground'}`}>
-									{q.answers ? `answered · ${q.answers}` : 'open'}
-								</span>
-							</li>
-						))}
+						{questions.map((q, i) => {
+							const kept = savedFor(q);
+							const row = (
+								<>
+									<span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>
+									<span className="min-w-0 flex-1">{q.text}</span>
+									{kept.length > 0 && <span className="shrink-0 rounded bg-lit-soft px-1.5 text-[11px] text-lit-foreground">★ {kept.length} saved</span>}
+									<span className={`shrink-0 rounded px-1.5 text-[11px] ${q.answers ? 'bg-ok/10 text-ok' : 'bg-muted text-muted-foreground'}`}>
+										{q.answers ? `answered · ${q.answers}` : 'open'}
+									</span>
+								</>
+							);
+							return (
+								<li key={q.id} className="py-2">
+									{kept.length === 0 ? (
+										<div className="flex items-baseline gap-3">{row}</div>
+									) : (
+										// Its saved answers fold out underneath, with the amber edge of what's kept
+										<details>
+											<summary className="flex cursor-pointer list-none items-baseline gap-3 [&::-webkit-details-marker]:hidden">{row}</summary>
+											<ul className="ml-7 mt-2 space-y-2 border-l-2 border-lit pl-3">
+												{kept.map((a) => (
+													<li key={a.turnId}>
+														<p className="text-[13px] font-medium">{a.title}</p>
+														<p className="line-clamp-2 text-[13px] text-muted-foreground">{a.body.replace(/[*#_`>]/g, '')}</p>
+														<p className="text-xs text-muted-foreground">{formatAdded(new Date(a.createdAt))} · {docsIn(a.receipt)} documents sent</p>
+													</li>
+												))}
+											</ul>
+										</details>
+									)}
+								</li>
+							);
+						})}
 					</ol>
+					{loose.length > 0 && (
+						<details className="border-t border-border py-2">
+							<summary className="cursor-pointer text-[13px] text-muted-foreground">★ {loose.length} saved from chats that aren’t questions</summary>
+							<ul className="ml-7 mt-2 space-y-2 border-l-2 border-lit pl-3">
+								{loose.map((a) => (
+									<li key={a.turnId}>
+										<p className="text-[13px] font-medium">{a.title}</p>
+										<p className="line-clamp-2 text-[13px] text-muted-foreground">{a.body.replace(/[*#_`>]/g, '')}</p>
+									</li>
+								))}
+							</ul>
+						</details>
+					)}
 					<EditWorkstreamDialog id={w.id} initial={{ ...editing, questions: [...questions, { text: '' }] }}
 						trigger={<button type="button" className="mt-2 text-[13px] text-primary hover:underline">+ Add a question</button>} />
 				</section>
-				{/* Answers saved with "Save to report" in Explore, under their question */}
-				<section aria-label="Report" className="rounded-xl border border-border bg-card p-4 text-sm">
-					<h2 className="mb-1 flex items-baseline gap-2 font-medium">
-						Report
-						<span className="ml-auto text-xs font-normal tabular-nums text-muted-foreground">{report.length} saved</span>
-					</h2>
-					{report.length === 0 ? (
-						<p className="py-1.5 text-xs text-muted-foreground">Answers you save with ☆ Save to report in Explore are kept here, by question, with what they were based on.</p>
-					) : (
-						<ul className="divide-y divide-border">
-							{report.map((a) => {
-								const i = order(a.question);
-								return (
-									<li key={a.turnId} className="py-2">
-										<p className="text-xs text-muted-foreground">{a.question ? `${i < questions.length ? `${i + 1} · ` : ''}${a.question}` : 'No question'}</p>
-										<p className="text-[13px] font-medium">{a.title}</p>
-										<p className="line-clamp-2 text-[13px] text-muted-foreground">{a.body.replace(/[*#_`>]/g, "")}</p>
-										<p className="mt-0.5 text-xs text-muted-foreground">{formatAdded(new Date(a.createdAt))} · {docsIn(a.receipt)} documents sent</p>
-									</li>
-								);
-							})}
-						</ul>
-					)}
+				{/* The written report comes at the Report step: drafted from the saved answers above */}
+				<section aria-label="Report" className="flex flex-wrap items-baseline gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-sm">
+					<span className="font-medium">Report</span>
+					<span className="text-muted-foreground">Write it up from your saved answers</span>
+					<span className="ml-auto text-xs text-muted-foreground">coming at the Report step</span>
 				</section>
 				{/* What it has collected, from its saved session */}
 				<div className="grid gap-4 md:grid-cols-2">

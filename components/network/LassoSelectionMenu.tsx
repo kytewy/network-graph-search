@@ -57,7 +57,7 @@ export function LassoSelectionMenu({ className }: LassoSelectionMenuProps) {
 			role="dialog"
 			aria-label="Lasso selection"
 			className={`absolute z-50 flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1.5 pl-4 pr-1.5 text-sm shadow-lg ${className || ''}`}
-			style={{ top: 72, left: '50%', transform: 'translateX(-50%)', maxWidth: 'calc(100% - 2rem)' }}>
+			style={{ bottom: 12, left: '50%', transform: 'translateX(-50%)', maxWidth: 'calc(100% - 2rem)' }}>
 			<h3 className="whitespace-nowrap font-medium text-foreground">{selectedNodes.length} selected</h3>
 			<Button variant="outline" size="sm" className="h-7 rounded-full px-3 text-xs" onClick={() => { analyzeInNewChat(`Selection: ${selectedNodes.length} documents`, selectedNodes); onClose(); }}>
 				Analyze in new chat

@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { LassoSelectionMenu } from './LassoSelectionMenu';
+import { GraphTips } from './GraphTips';
 import { VisualizationControls } from '@/components/network/VisualizationControls';
 import { useNetworkGraph } from '@/lib/contexts/network-graph-context';
 import { useGraphView } from '@/hooks/use-graph-view';
@@ -9,7 +10,6 @@ import { NodeContextMenu } from './NodeContextMenu';
 import { ClusterMenu, type ClusterMenuState } from './ClusterMenu';
 import type { Node as DocNode } from '@/lib/config/types';
 import { PERFORMANCE_CONFIG, NODE_SIZE } from '@/lib/config/graph-config';
-import { Z_INDEX } from '@/lib/config/graph-config';
 import { useAppStore } from '@/lib/stores/app-state';
 import { useLayoutOverrides } from '@/hooks/use-layout-overrides';
 import { useToggleContextOnClick } from '@/hooks/use-toggle-context-on-click';
@@ -165,22 +165,8 @@ export function NetworkGraphCanvasClient() {
 				data-testid="graph"
 				data-node-count={safeGraphNodes.length}
 				className="flex-1 w-full border rounded bg-gray-50 overflow-hidden relative">
-				{/* Instruction for lasso selection */}
-				<div
-					style={{
-						zIndex: Z_INDEX.graphOverlay,
-						userSelect: 'none',
-						position: 'absolute',
-						bottom: 10,
-						left: 10,
-						background: 'rgba(0, 0, 0, .5)',
-						color: 'white',
-						padding: '5px 10px',
-						borderRadius: '4px',
-						fontSize: '12px',
-					}}>
-					<span>Click a node to add or remove it from this chat · Click a cluster or right-click a node for more · Shift + drag to lasso</span>
-				</div>
+				{/* Tips (bottom left), until you know them; then a "?" */}
+				<GraphTips />
 
 				{safeGraphNodes.length > 0 ? (
 					<GraphCanvas
