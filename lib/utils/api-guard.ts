@@ -46,6 +46,8 @@ export const RATE_LIMITS = {
 	sources: { limit: 10, windowMs: 60_000 },
 	/** Explore saves the open workstream a moment after each change */
 	workstreams: { limit: 120, windowMs: 60_000 },
+	/** Find sources runs a paid web agent */
+	exa: { limit: 6, windowMs: 60_000 },
 } as const;
 
 type Bucket = { count: number; resetAt: number };

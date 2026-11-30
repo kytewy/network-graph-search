@@ -40,3 +40,12 @@ export const saveAnswerSchema = z.object({
 	body: z.string().min(1).max(60_000),
 	receipt: z.record(z.string(), z.unknown()).nullable(),
 });
+
+/** "✦ Find sources" for one of its questions */
+export const findSourcesSchema = z.object({
+	question: z.string().trim().min(1).max(500),
+	effort: z.enum(['quick', 'deep']).default('quick'),
+});
+
+/** Add or Dismiss a found link */
+export const foundStatusSchema = z.object({ url: z.string().max(2000), status: z.enum(['added', 'dismissed']) });
