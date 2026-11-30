@@ -1,7 +1,7 @@
 /** Exa's quick web search (about two seconds), with each page's text and best quote. Server only. */
 import { exaConfigured } from './client';
 
-export const EXA_SEARCH = { url: 'https://api.exa.ai/search', timeoutMs: 20_000, textChars: 8_000, max: 25 } as const;
+export const EXA_SEARCH = { url: 'https://api.exa.ai/search', timeoutMs: 20_000, textChars: 20_000, max: 25 } as const;
 
 export type WebHit = { url: string; title: string; published: string | null; text: string; quote: string };
 

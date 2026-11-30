@@ -1,10 +1,10 @@
 import type { Node } from '@/lib/config/types';
 
-/** A web result's score: dashed and "~", since it's scored on the page's best quote, not its passages */
+/** A web result's score: scored like the library (by passages), dashed while the page isn't saved */
 export function WebScore({ score }: { score: number }) {
 	return (
-		<span title="Scored on the page’s title, best quote and opening; exact once saved" className="inline-block rounded border border-dashed border-muted-foreground/60 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
-			~{Math.round(score * 100)}
+		<span title="Scored on its best passage, like the library. Not saved yet" className="inline-block rounded border border-dashed border-muted-foreground/60 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
+			{Math.round(score * 100)}
 		</span>
 	);
 }
