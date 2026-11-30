@@ -38,3 +38,12 @@ describe('filter registry', () => {
 		});
 	});
 });
+
+describe('origins (Library or Web)', () => {
+	it('counts a web page as Web whether it is only found or already saved', async () => {
+		const { originOf } = await import('@/lib/config/filters');
+		expect(originOf({ onWeb: true } as never)).toBe('Web');
+		expect(originOf({ fromWeb: true } as never)).toBe('Web');
+		expect(originOf({} as never)).toBe('Library');
+	});
+});

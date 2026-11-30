@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Filter, Target, Globe, Building2, Info, Search, CalendarRange, CalendarPlus, type LucideIcon } from 'lucide-react';
+import { Filter, Target, Globe, Building2, Info, Search, CalendarRange, CalendarPlus, Library, type LucideIcon } from 'lucide-react';
+import { SourceFilter } from './SourceFilter';
 import { SearchesFilter } from './SearchesFilter';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAppStore } from '@/lib/stores/app-state';
@@ -132,7 +133,7 @@ const FilterPanel = () => {
 	};
 
 	const clearAllFilters = () => {
-		useAppStore.setState({ selectedSearches: [] });
+		useAppStore.setState({ selectedSearches: [], selectedOrigins: [] });
 		clearLocationFilters();
 		clearTagFilters();
 		clearSimilarityRanges();
@@ -152,6 +153,7 @@ const FilterPanel = () => {
 		selectedPublishers.length +
 		selectedSimilarityRanges.length +
 		selectedSearches.length +
+		useAppStore.getState().selectedOrigins.length +
 		datesSet;
 
 	return (
@@ -181,6 +183,12 @@ const FilterPanel = () => {
 			{rounds > 1 && (
 				<FilterSection icon={Search} title="Searches" about="Which searches in the workspace found each document. Tick to show only theirs; “Found by 2+ searches” shows the overlap; ✕ removes a search.">
 					<SearchesFilter />
+				</FilterSection>
+			)}
+			{/* Library or Web, once the results have both */}
+			{searchResults.some((n) => n.onWeb || n.fromWeb) && (
+				<FilterSection icon={Library} title="Source" about="Library: documents saved in Lantern. Web: pages found on the web (via Exa), and ones saved from there.">
+					<SourceFilter />
 				</FilterSection>
 			)}
 			<FilterSection icon={Target} title="Similarity Score" about="How closely each result matches your search. Tick a band to keep only those results.">

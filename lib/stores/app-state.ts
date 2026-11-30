@@ -90,6 +90,8 @@ interface SearchState {
 	setPublishedRange: (range: string[]) => void;
 	/** Added between these dates, [from, to]; empty = any */
 	selectedAdded: string[];
+	/** Library or Web (see ORIGINS in lib/config/filters) */
+	selectedOrigins: string[];
 	setAddedRange: (range: string[]) => void;
 
 	// Location filtering actions
@@ -169,6 +171,7 @@ export const useAppStore = create<AppState>()(
 		selectedPublishers: [],
 		selectedPublished: [],
 		selectedAdded: [],
+		selectedOrigins: [],
 		searchScope: {},
 		setSearchScope: (id, values) => set((state) => ({ searchScope: { ...state.searchScope, [id]: values } })),
 

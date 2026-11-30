@@ -37,6 +37,10 @@ export const FOUND_BY_MANY = '2+';
 
 const percentOf = (node: Node) => Math.round((node.score || 0) * 100);
 
+/** Where a result came from: the web (found there, or saved from there) or the library */
+export const ORIGINS = ['Library', 'Web'] as const;
+export const originOf = (node: Node) => (node.onWeb || node.fromWeb ? 'Web' : 'Library');
+
 export const FILTERS = [
 	{
 		id: 'continents',
@@ -108,6 +112,17 @@ export const FILTERS = [
 		group: 'added',
 		matches: (n, s) => inDateRange(n.added, s),
 		inPinecone: false,
+	},
+	{
+		// Library or Web: only the page knows (web pages aren't in Pinecone until saved)
+		id: 'origins',
+		urlKey: 'source',
+		storeKey: 'selectedOrigins',
+		group: 'origins',
+		matches: (n, s) => s.includes(originOf(n)),
+		inPinecone: false,
+		knownValues: () => ORIGINS,
+		inUrl: false,
 	},
 	{
 		// Which searches in the workspace found it; "2+" = found by more than one

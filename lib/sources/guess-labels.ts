@@ -17,12 +17,34 @@ export function cleanLabels(raw: Record<string, unknown>): Labels {
 	};
 }
 
+/** The three labels and the values each may take */
+const LABEL_RULES = [
+	`publisher: who published it, one of ${PUBLISHERS.map((p) => p.value).join(', ')}.`,
+	`documentType: one of ${DOCUMENT_TYPES.map((d) => `${d.value} (${d.description})`).join('; ')}.`,
+	`country: the country it is about, one of ${Object.keys(COUNTRY_CONTINENT_MAP).join(', ')}; null if none fits or it is international.`,
+];
+
+/** Labels for several pages in one AI call (web search results), in the same order; unknown ones left empty */
+export async function guessLabelsMany(pages: { url: string; title: string; excerpt: string }[]): Promise<Labels[]> {
+	if (pages.length === 0) return [];
+	const prompt = [
+		'Label each document for a library of AI regulation sources. Answer JSON {"labels":[{"i","publisher","documentType","country"}]}, one per document, i its number.',
+		...LABEL_RULES,
+		...pages.map((p, i) => `${i}. ${p.title} | ${p.url} | ${p.excerpt.slice(0, 300)}`),
+	].join('\n');
+	try {
+		const raw = (await getJSONCompletion(prompt)).labels;
+		const byIndex = new Map((Array.isArray(raw) ? raw : []).map((l: Record<string, unknown>) => [Number(l.i), cleanLabels(l)]));
+		return pages.map((_, i) => byIndex.get(i) ?? NONE);
+	} catch {
+		return pages.map(() => NONE);
+	}
+}
+
 export async function guessLabels(page: { url: string; title: string; excerpt: string }): Promise<Labels> {
 	const prompt = [
 		'Label this document for a library of AI regulation sources. Answer JSON {"publisher","documentType","country"}.',
-		`publisher: who published it, one of ${PUBLISHERS.map((p) => p.value).join(', ')}.`,
-		`documentType: one of ${DOCUMENT_TYPES.map((d) => `${d.value} (${d.description})`).join('; ')}.`,
-		`country: the country it is about, one of ${Object.keys(COUNTRY_CONTINENT_MAP).join(', ')}; null if none fits or it is international.`,
+		...LABEL_RULES,
 		`URL: ${page.url}`, `Title: ${page.title}`, `Opening: ${page.excerpt.slice(0, 600)}`,
 	].join('\n');
 	try {

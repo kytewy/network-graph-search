@@ -74,7 +74,7 @@ export function ColorLegend() {
 			{filteredResults.some((n) => n.fromWeb || n.unchecked || n.onWeb) && (
 				<div className="mt-3 space-y-1 border-t border-border pt-2.5">
 					<div className="mb-1.5 text-xs font-medium text-foreground">Outer ring</div>
-					{([['fromWeb', 'From the web'], ['unchecked', 'Unchecked']] as const).map(([k, label]) => (
+					{([['fromWeb', 'From the web'], ['unchecked', 'AI-labelled']] as const).map(([k, label]) => (
 						<div key={k} className="flex items-center gap-2">
 							<div className="h-3 w-3 rounded-full" style={{ boxShadow: `0 0 0 2px ${ORIGIN_RING[k].color}`, backgroundColor: nodeColors.neutral }} />
 							<span className="text-xs text-muted-foreground">{label}</span>

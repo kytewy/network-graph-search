@@ -7,7 +7,7 @@ import { badRequest, rateLimit, serverError } from '@/lib/utils/api-guard';
 import { parseSearchRequest, type SearchResponse } from '@/lib/contracts/search';
 import { toApiEdges, toApiNode, type PineconeHit } from '@/lib/contracts/node';
 import { searchWeb } from '@/lib/exa/search';
-import { scoreWebHits } from '@/lib/search/web-results';
+import { labelWebPages, scoreWebHits } from '@/lib/search/web-results';
 
 /** Web results added to a Both search (each costs an Exa result) */
 const WEB_IN_BOTH = 10;
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
 		// Web pages, scored like the library; a page already saved is left out (the library has it)
 		const webPages = await scoreWebHits(query, await webSearch);
 		const saved = await documentDates(webPages.map((n) => n.id));
-		const fresh = webPages.filter((n) => !saved.has(n.id) && !libraryNodes.some((l) => l.id === n.id));
+		const fresh = await labelWebPages(webPages.filter((n) => !saved.has(n.id) && !libraryNodes.some((l) => l.id === n.id)));
 		const reply: SearchResponse = {
 			nodes: [...libraryNodes, ...fresh].sort((a, b) => b.score - a.score),
 			edges: toApiEdges(hits),

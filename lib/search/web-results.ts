@@ -7,6 +7,8 @@ import type { ApiNode } from '@/lib/contracts/search';
 import type { WebHit } from '@/lib/exa/search';
 import { RERANK } from '@/lib/services/vector_search';
 import { linkId } from '@/lib/sources/save-link';
+import { guessLabelsMany } from '@/lib/sources/guess-labels';
+import { COUNTRY_CONTINENT_MAP } from '@/lib/stores/country_map';
 
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 /** What the reranker reads for a web page: its title, best quote and opening (about what a library passage gives it) */
@@ -46,4 +48,14 @@ export async function scoreWebHits(query: string, hits: WebHit[]): Promise<ApiNo
 		// Keep Exa's order
 	}
 	return hits.map((h, i) => webNode(h, scores[i])).sort((a, b) => b.score - a.score);
+}
+
+/** Gives web pages the library's labels (AI guesses, one call for all), so the same filters sort both */
+export async function labelWebPages(nodes: ApiNode[]): Promise<ApiNode[]> {
+	const labels = await guessLabelsMany(nodes.map((n) => ({ url: n.url ?? '', title: n.label, excerpt: n.summary })));
+	return nodes.map((n, i) => {
+		const l = labels[i];
+		const country = l.country ?? '';
+		return { ...n, publisher: l.publisher ?? n.publisher, documentType: l.documentType ?? n.documentType, country, continent: (COUNTRY_CONTINENT_MAP as Record<string, string>)[country] ?? '' };
+	});
 }

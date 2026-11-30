@@ -23,6 +23,8 @@ interface ResultsTableProps {
 	onOpen: (node: Node) => void;
 }
 
+/** Library; Web (found, not saved); or Web · AI-labelled (saved from the web, labels not reviewed yet) */
+const sourceLabel = (node: Node) => (node.onWeb ? 'Web' : node.unchecked ? 'Web · AI-labelled' : node.fromWeb ? 'Web · saved' : 'Library');
 const summaryOf = (node: Node) => node.summary || contentPreview(node.content, 100);
 
 /**
@@ -77,7 +79,7 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 					{header('score', 'Score', 'w-14')}
 					{header('title', wide ? 'Title · summary' : 'Title')}
 					{wide && found.collected && <th className="px-2 py-1.5 font-medium w-24 whitespace-nowrap">Found by</th>}
-					{wide && header('cluster', 'Cluster', 'w-36')}
+					{wide && <th className="px-2 py-1.5 font-medium w-28 whitespace-nowrap">Source</th>}
 					<th className="px-2 py-1.5 font-medium whitespace-nowrap w-14 text-center" aria-sort={sort.key === 'context' ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}>
 						<span className="inline-flex items-center gap-1.5">
 							<button type="button" onClick={() => setSort(nextSort(sort, 'context'))} className="hover:text-foreground">
@@ -138,7 +140,8 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 								</span>
 							</td>
 						)}
-						{wide && <td className="px-2 py-2 text-xs">{cluster ?? <span className="text-muted-foreground">—</span>}</td>}
+						{/* Where it came from (the cluster shows on the graph, and on hover in the small panel) */}
+						{wide && <td className="px-2 py-2 text-xs" title={cluster ?? undefined}>{sourceLabel(node)}</td>}
 						<td className="px-2 py-2 text-center">
 							<button
 								type="button"
