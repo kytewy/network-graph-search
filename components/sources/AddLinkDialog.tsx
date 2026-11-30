@@ -25,10 +25,16 @@ export function AddLinkDialog({ trigger, onAdded, initialUrl }: { trigger: React
 	const [error, setError] = useState('');
 	const [added, setAdded] = useState<AddedLink | null>(null);
 
+	/** Shows what was read, with the guessed labels filled in (each can still be changed) */
+	function show(p: LinkPreview) {
+		setPreview(p); setTitle(p.title);
+		setPublisher(p.suggested?.publisher ?? ''); setDocumentType(p.suggested?.documentType ?? ''); setCountry(p.suggested?.country ?? '');
+	}
+
 	function reset(next: boolean) {
 		setOpen(next);
 		if (next) {
-			if (initialUrl) { setUrl(initialUrl); run(() => previewLink(initialUrl), (p) => { setPreview(p); setTitle(p.title); }); }
+			if (initialUrl) { setUrl(initialUrl); run(() => previewLink(initialUrl), show); }
 			return;
 		}
 		setUrl(''); setPreview(null); setTitle(''); setPublisher(''); setDocumentType(''); setCountry(''); setError(''); setAdded(null);
@@ -48,7 +54,7 @@ export function AddLinkDialog({ trigger, onAdded, initialUrl }: { trigger: React
 
 	function onPreview(e: FormEvent) {
 		e.preventDefault();
-		run(() => previewLink(url), (p) => { setPreview(p); setTitle(p.title); });
+		run(() => previewLink(url), show);
 	}
 
 	function onAdd(e: FormEvent) {
@@ -93,9 +99,12 @@ export function AddLinkDialog({ trigger, onAdded, initialUrl }: { trigger: React
 							<>
 								<div className="rounded-lg border border-border bg-muted/50 p-3 space-y-1.5" data-testid="link-preview">
 									<input aria-label="Title" value={title} onChange={(e) => setTitle(e.target.value)} className={`${FIELD} font-medium`} />
-									<p className="text-xs text-muted-foreground">{preview.siteName ?? new URL(preview.url).hostname} · {preview.length.toLocaleString('en-US')} characters</p>
+									<p className="text-xs text-muted-foreground">{preview.siteName ?? new URL(preview.url).hostname} · {preview.length.toLocaleString('en-US')} characters
+										{preview.via === 'exa' && <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 text-primary" title="Lantern couldn’t read this page itself, so Exa read it">via Exa</span>}
+									</p>
 									<p className="text-xs text-muted-foreground line-clamp-3">{preview.excerpt}</p>
 								</div>
+								{preview.suggested?.publisher && <p className="text-xs text-muted-foreground">✦ Labels guessed by AI: check them before adding</p>}
 								<div className="grid grid-cols-3 gap-2">
 									<Choice label="Publisher" value={publisher} onChange={setPublisher} options={PUBLISHERS.map((p) => p.value)} required />
 									<Choice label="Type" value={documentType} onChange={setDocumentType} options={DOCUMENT_TYPES.map((d) => d.value)} required />

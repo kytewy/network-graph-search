@@ -2,7 +2,13 @@
 import type { AddLinkRequest } from '@/lib/contracts/sources';
 import { requestJson } from './http';
 
-export type LinkPreview = { url: string; title: string; siteName: string | null; length: number; excerpt: string };
+export type LinkPreview = {
+	url: string; title: string; siteName: string | null; length: number; excerpt: string;
+	/** Who read the page: Lantern itself, or Exa when Lantern couldn't (PDFs, sites that block it) */
+	via?: 'lantern' | 'exa';
+	/** A first guess at its labels */
+	suggested?: { publisher: string | null; documentType: string | null; country: string | null };
+};
 export type AddedLink = { id: string; title: string; created: boolean; length: number };
 
 export function previewLink(url: string) {
