@@ -23,6 +23,20 @@ export const NODE_RING = {
 	inContext: { color: PALETTE.lit, strokeWidth: 4 },
 } as const;
 
+/**
+ * A second, outer ring for where a document came from: purple while it's unchecked (saved from the web,
+ * labels not confirmed), light purple once checked. Documents from the original library have none.
+ */
+export const ORIGIN_RING = {
+	unchecked: { color: PALETTE.primary, strokeWidth: 3 },
+	fromWeb: { color: '#b9adf2', strokeWidth: 2 },
+} as const;
+
+export function originRingStyle(doc: { fromWeb?: boolean; unchecked?: boolean } | undefined) {
+	if (doc?.unchecked) return ORIGIN_RING.unchecked;
+	return doc?.fromWeb ? ORIGIN_RING.fromWeb : null;
+}
+
 export function nodeRingStyle(inContext: boolean) {
 	return inContext ? NODE_RING.inContext : NODE_RING.notInContext;
 }

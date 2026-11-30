@@ -1,4 +1,4 @@
-import { HIGHLIGHT_COLOR, NODE_RING, nodeFill, nodeRingStyle, purpleNodeIds } from '@/lib/config/graph-colors';
+import { HIGHLIGHT_COLOR, NODE_RING, ORIGIN_RING, nodeFill, nodeRingStyle, originRingStyle, purpleNodeIds } from '@/lib/config/graph-colors';
 
 describe('nodeRingStyle', () => {
 	it('is a thin grey ring for a document not in context', () => {
@@ -35,5 +35,16 @@ describe('purpleNodeIds', () => {
 
 	it('keeps lassoed nodes purple while nothing is hovered', () => {
 		expect([...purpleNodeIds([], ['b'])]).toEqual(['b']);
+	});
+});
+
+describe('originRingStyle', () => {
+	it('has no outer ring for the original library', () => {
+		expect(originRingStyle({})).toBeNull();
+		expect(originRingStyle(undefined)).toBeNull();
+	});
+	it('is light purple from the web, purple while unchecked', () => {
+		expect(originRingStyle({ fromWeb: true })).toEqual(ORIGIN_RING.fromWeb);
+		expect(originRingStyle({ fromWeb: true, unchecked: true })).toEqual(ORIGIN_RING.unchecked);
 	});
 });

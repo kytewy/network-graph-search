@@ -10,9 +10,7 @@ import { savedAnswers } from '@/lib/workstreams/reports';
 import { formatAdded } from '@/lib/sources/format';
 import { EditWorkstreamDialog } from '@/components/workstreams/EditWorkstreamDialog';
 import { SOURCE_LABELS, type Source } from '@/lib/sources/list';
-import { FoundSources } from '@/components/workstreams/FoundSources';
 import { foundSources } from '@/lib/workstreams/found';
-import { exaConfigured } from '@/lib/exa/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -119,8 +117,12 @@ export default async function WorkstreamPage({ params }: Props) {
 					<EditWorkstreamDialog id={w.id} initial={{ ...editing, questions: [...questions, { text: '' }] }}
 						trigger={<button type="button" className="mt-2 text-[13px] text-primary hover:underline">+ Add a question</button>} />
 				</section>
-				{/* Sources from the web for those questions (Exa), waiting to be added or dismissed */}
-				<FoundSources id={w.id} questions={questions.map((q) => q.text).filter(Boolean)} initial={found} enabled={exaConfigured()} />
+				{/* Sources from the web wait in Explore's search panel (the Found tab), where you collect */}
+				<section aria-label="Found sources" className="flex flex-wrap items-baseline gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+					<span className="font-medium">Found sources</span>
+					<span className="text-muted-foreground">{found.length ? `${found.length} from the web, waiting for you` : 'Find sources on the web for your questions'}</span>
+					<Link href={`/graph?ws=${w.id}`} className="ml-auto text-[13px] text-primary hover:underline">Open the Found tab in Explore →</Link>
+				</section>
 				{/* The written report comes at the Report step: drafted from the saved answers above */}
 				<section aria-label="Report" className="flex flex-wrap items-baseline gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-sm">
 					<span className="font-medium">Report</span>

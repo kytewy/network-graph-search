@@ -45,7 +45,8 @@ export function searchRecord(id: string, url: string, title: string, article: Ar
 
 export type SavedLink = { id: string; title: string; created: boolean };
 
-export async function saveLink(url: string, article: Article, labels: AddLinkRequest): Promise<SavedLink> {
+/** checked: false saves it as unchecked (labels guessed by AI, not yet confirmed) */
+export async function saveLink(url: string, article: Article, labels: AddLinkRequest, checked = true): Promise<SavedLink> {
 	const id = linkId(url);
 	const title = labels.title ?? article.title;
 	const sql = db();
@@ -54,9 +55,9 @@ export async function saveLink(url: string, article: Article, labels: AddLinkReq
 	const published = article.published ?? fromAi;
 	const by = article.published ? 'page' : 'ai';
 	const inserted = await sql`
-		INSERT INTO documents (id, title, url, source, publisher, document_type, country, continent, summary, body, published_at, published_by)
+		INSERT INTO documents (id, title, url, source, publisher, document_type, country, continent, summary, body, published_at, published_by, checked)
 		VALUES (${id}, ${title}, ${url}, 'link', ${labels.publisher}, ${labels.documentType}, ${labels.country ?? null},
-			${labels.continent ?? null}, ${article.excerpt}, ${article.text}, ${published}, ${by})
+			${labels.continent ?? null}, ${article.excerpt}, ${article.text}, ${published}, ${by}, ${checked})
 		ON CONFLICT (id) DO NOTHING RETURNING id`;
 	if (inserted.length === 0) {
 		const [existing] = await sql<{ title: string }[]>`SELECT title FROM documents WHERE id = ${id}`;

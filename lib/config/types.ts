@@ -33,6 +33,9 @@ export interface Node {
   published?: string;
   /** When it was added to Lantern, YYYY-MM-DD */
   added?: string;
+  /** Added from the web (by link); unchecked: its AI-guessed labels aren't confirmed yet */
+  fromWeb?: boolean;
+  unchecked?: boolean;
   /** Which searches in the workspace found it (#1, #2, …), set when results merge */
   foundBy?: number[];
   

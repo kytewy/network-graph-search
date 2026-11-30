@@ -72,6 +72,10 @@ export const apiNodeSchema = z.object({
 	published: z.string().optional(),
 	/** When it was added to Lantern, YYYY-MM-DD */
 	added: z.string().optional(),
+	/** Added from the web (by link), not part of the original library */
+	fromWeb: z.boolean().optional(),
+	/** Saved from the web with AI-guessed labels nobody has checked yet */
+	unchecked: z.boolean().optional(),
 });
 
 /** A link between two documents in the results. */

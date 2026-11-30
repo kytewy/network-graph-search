@@ -6,6 +6,7 @@ import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CONTROL } from '@/components/ui/control';
 import { AddLinkDialog } from '@/components/sources/AddLinkDialog';
+import type { Node } from '@/lib/config/types';
 
 export type Found = { url: string; title: string; publisher: string | null; published: string | null; why: string; question: string | null; inLibrary: boolean };
 type Run = { startedAt: number; steps: number; stop: AbortController };
@@ -17,10 +18,18 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
  * "Found sources": ask Exa's agent for sources on one of the workstream's questions; what it finds waits
  * here until you add it to the library or dismiss it. Each link only ever shows once per workstream.
  */
-export function FoundSources({ id, questions, initial, enabled }: { id: string; questions: string[]; initial: Found[]; enabled: boolean }) {
+export function FoundSources({ id, questions, initial, enabled = true, defaultQuestion, onChat, onCount }: {
+	id: string; questions: string[]; initial?: Found[]; enabled?: boolean;
+	/** The question picked to start with (in Explore: the open chat's) */
+	defaultQuestion?: string;
+	/** In Explore: "+ Chat" saves the source as unchecked and puts it in the open chat */
+	onChat?: (node: Node) => void;
+	onCount?: (n: number) => void;
+}) {
 	const router = useRouter();
-	const [found, setFound] = useState(initial);
-	const [question, setQuestion] = useState(questions[0] ?? '');
+	const [found, setFound] = useState(initial ?? []);
+	const [question, setQuestion] = useState(defaultQuestion && questions.includes(defaultQuestion) ? defaultQuestion : questions[0] ?? '');
+	const [using, setUsing] = useState<string | null>(null);
 	const [effort, setEffort] = useState<'quick' | 'deep'>('quick');
 	const [run, setRun] = useState<Run | null>(null);
 	const [now, setNow] = useState(Date.now());
@@ -34,6 +43,9 @@ export function FoundSources({ id, questions, initial, enabled }: { id: string; 
 	}, [run]);
 	// Leaving the page stops a run that's still going
 	useEffect(() => () => live.current?.stop.abort(), []);
+	// In Explore the inbox loads itself
+	useEffect(() => { if (!initial) void reload(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+	useEffect(() => onCount?.(found.length), [found.length, onCount]);
 
 	async function reload() {
 		const r = await fetch(`/api/workstreams/${id}/found`, { cache: 'no-store' });
@@ -79,6 +91,23 @@ export function FoundSources({ id, questions, initial, enabled }: { id: string; 
 		setFound((all) => all.filter((f) => f.url !== url));
 		await fetch(`/api/workstreams/${id}/found`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, status: to }) });
 		if (to === 'added') router.refresh();
+	}
+
+	/** "+ Chat": saved as unchecked (AI labels), then into the open chat */
+	async function chat(f: Found) {
+		setUsing(f.url); setStatus('');
+		try {
+			const r = await fetch(`/api/workstreams/${id}/found/use`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: f.url, title: f.title }) });
+			const body = await r.json().catch(() => null);
+			if (!r.ok) throw new Error(body?.error ?? 'Couldn’t add that source');
+			onChat?.(body.node);
+			setFound((all) => all.filter((x) => x.url !== f.url));
+			setStatus(`Saved as unchecked and added to the chat: ${f.title}`);
+		} catch (e) {
+			setStatus(e instanceof Error ? e.message : 'Couldn’t add that source');
+		} finally {
+			setUsing(null);
+		}
 	}
 
 	const number = (q: string | null) => (q ? questions.indexOf(q) + 1 : 0);
@@ -128,6 +157,11 @@ export function FoundSources({ id, questions, initial, enabled }: { id: string; 
 								</p>
 								{f.why && <p className="mt-0.5 text-[13px] text-muted-foreground">{f.why}</p>}
 							</div>
+							{onChat && (
+								<Button size="sm" variant="outline" disabled={using !== null} onClick={() => chat(f)}>
+									{using === f.url ? 'Saving…' : '+ Chat'}
+								</Button>
+							)}
 							{f.inLibrary ? (
 								<span className="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">In library</span>
 							) : (
