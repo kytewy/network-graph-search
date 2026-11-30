@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { StepBar } from '@/components/workstreams/StepBar';
-import { dueLine } from '@/lib/workstreams/steps';
+import { STEPS, dueLine, type StepId } from '@/lib/workstreams/steps';
 import { documentSources, getSession, getWorkstream } from '@/lib/workstreams/store';
 import { summarise } from '@/lib/workstreams/summary';
 import { questionsOf } from '@/lib/workstreams/questions';
@@ -16,17 +16,23 @@ import { exaConfigured } from '@/lib/exa/client';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const w = await getWorkstream((await params).id).catch(() => null);
 	return { title: `${w?.name ?? 'Workstream'} · Lantern` };
 }
 
-/** One workstream: its name (the topic), its questions, what it has collected, and the five steps it moves through */
-export default async function WorkstreamPage({ params }: Props) {
+/**
+ * One workstream: its name (the topic) and the five steps as tabs. Each tab shows only its step: Brief (the
+ * questions), Collect (sources and searches), Analyze (each question's chat), Report (saved answers), Monitor.
+ * It opens on the step the work is at; ?tab= opens another.
+ */
+export default async function WorkstreamPage({ params, searchParams }: Props) {
 	const w = await getWorkstream((await params).id);
 	if (!w) notFound();
+	const asked = (await searchParams).tab;
+	const tab: StepId = STEPS.some((s) => s.id === asked) ? (asked as StepId) : w.step;
 	const due = dueLine(w.dueOn && new Date(w.dueOn));
 	const session = (await getSession(w.id))?.session;
 	const { searches, documents } = summarise(session);
@@ -40,6 +46,14 @@ export default async function WorkstreamPage({ params }: Props) {
 	const docsIn = (receipt: unknown) => (receipt && typeof receipt === 'object' && Array.isArray((receipt as { documents?: unknown[] }).documents) ? (receipt as { documents: unknown[] }).documents.length : 0);
 	const found = await foundSources(w.id).catch(() => []);
 	const sources = await documentSources(documents.map((d) => d.id)).catch(() => new Map<string, string>());
+	const fromWeb = documents.filter((d) => ['link', 'web'].includes(sources.get(d.id) ?? '')).length;
+	const status = (q: { answers: number }) => (
+		<span className={`shrink-0 rounded px-1.5 text-[11px] ${q.answers ? 'bg-ok/10 text-ok' : 'bg-muted text-muted-foreground'}`}>{q.answers ? `answered · ${q.answers}` : 'open'}</span>
+	);
+	const addQuestion = (
+		<EditWorkstreamDialog id={w.id} initial={{ ...editing, questions: [...questions, { text: '' }] }}
+			trigger={<button type="button" className="mt-2 text-[13px] text-primary hover:underline">+ Add a question</button>} />
+	);
 	return (
 		<main className="h-screen overflow-y-auto bg-background">
 			<div className="mx-auto max-w-5xl px-8 py-7 flex flex-col gap-5">
@@ -57,14 +71,51 @@ export default async function WorkstreamPage({ params }: Props) {
 						Open in Explore →
 					</Link>
 				</header>
-				<StepBar step={w.step} />
-				{/* The questions it's answering come first: each is a chat in Explore */}
-				<section aria-label="Questions" className="rounded-xl border border-border bg-card p-4 text-sm">
+				<StepBar id={w.id} step={w.step} open={tab} />
+				{/* Brief: the topic's questions, each a chat in Explore */}
+				{tab === 'brief' && (
+					<section aria-label="Questions" className="rounded-xl border border-border bg-card p-4 text-sm">
+						<h2 className="mb-1 flex items-baseline gap-2 font-medium">
+							Questions
+							<span className="ml-auto text-xs font-normal text-muted-foreground">{due ?? 'No due date'}</span>
+						</h2>
+						<ol className="divide-y divide-border">
+							{questions.map((q, i) => (
+								<li key={q.id} className="flex items-baseline gap-3 py-2">
+									<span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>
+									<span className="min-w-0 flex-1">{q.text}</span>
+								</li>
+							))}
+						</ol>
+						{addQuestion}
+					</section>
+				)}
+				{/* Analyze: each question's chat, and how much came from the web */}
+				{tab === 'analyze' && (
+					<section aria-label="Analyze" className="rounded-xl border border-border bg-card p-4 text-sm">
+						<h2 className="mb-1 flex items-baseline gap-2 font-medium">
+							Questions and their chats
+							<span className="ml-auto text-xs font-normal text-muted-foreground">{documents.length} documents in chats · {fromWeb} from the web</span>
+						</h2>
+						<ol className="divide-y divide-border">
+							{questions.map((q, i) => (
+								<li key={q.id} className="flex items-baseline gap-3 py-2">
+									<span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>
+									<span className="min-w-0 flex-1">{q.text}</span>
+									{status(q)}
+									<Link href={`/graph?ws=${w.id}`} className="shrink-0 text-[13px] text-primary hover:underline">Open →</Link>
+								</li>
+							))}
+						</ol>
+					</section>
+				)}
+				{/* Report: saved answers under their question */}
+				{tab === 'report' && (
+				<section aria-label="Saved answers" className="rounded-xl border border-border bg-card p-4 text-sm">
 					<h2 className="mb-1 flex items-baseline gap-2 font-medium">
-						Questions
+						Saved answers
 						<span className="ml-auto text-xs font-normal tabular-nums text-muted-foreground">
-							{questions.length}
-							{saved.length > 0 && ` · ${saved.length} answer${saved.length === 1 ? '' : 's'} saved`}
+							{saved.length} saved, by question
 						</span>
 					</h2>
 					<ol className="divide-y divide-border">
@@ -75,9 +126,7 @@ export default async function WorkstreamPage({ params }: Props) {
 									<span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>
 									<span className="min-w-0 flex-1">{q.text}</span>
 									{kept.length > 0 && <span className="shrink-0 rounded bg-lit-soft px-1.5 text-[11px] text-lit-foreground">★ {kept.length} saved</span>}
-									<span className={`shrink-0 rounded px-1.5 text-[11px] ${q.answers ? 'bg-ok/10 text-ok' : 'bg-muted text-muted-foreground'}`}>
-										{q.answers ? `answered · ${q.answers}` : 'open'}
-									</span>
+									{status(q)}
 								</>
 							);
 							return (
@@ -116,18 +165,27 @@ export default async function WorkstreamPage({ params }: Props) {
 							</ul>
 						</details>
 					)}
-					<EditWorkstreamDialog id={w.id} initial={{ ...editing, questions: [...questions, { text: '' }] }}
-						trigger={<button type="button" className="mt-2 text-[13px] text-primary hover:underline">+ Add a question</button>} />
 				</section>
-				{/* Sources from the web for those questions (Exa), waiting to be added or dismissed */}
-				<FoundSources id={w.id} questions={questions.map((q) => q.text).filter(Boolean)} initial={found} enabled={exaConfigured()} />
-				{/* The written report comes at the Report step: drafted from the saved answers above */}
-				<section aria-label="Report" className="flex flex-wrap items-baseline gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-sm">
-					<span className="font-medium">Report</span>
-					<span className="text-muted-foreground">Write it up from your saved answers</span>
-					<span className="ml-auto text-xs text-muted-foreground">coming at the Report step</span>
-				</section>
-				{/* What it has collected, from its saved session */}
+				)}
+				{/* The written report: drafted from the saved answers above */}
+				{tab === 'report' && (
+					<section aria-label="Report" className="flex flex-wrap items-baseline gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-sm">
+						<span className="font-medium">Report draft</span>
+						<span className="text-muted-foreground">Write it up from your saved answers</span>
+						<span className="ml-auto text-xs text-muted-foreground">coming next</span>
+					</section>
+				)}
+				{/* Collect: sources from the web (Exa), then its searches and documents */}
+				{tab === 'collect' && <FoundSources id={w.id} questions={questions.map((q) => q.text).filter(Boolean)} initial={found} enabled={exaConfigured()} />}
+				{/* Monitor: the pages its answers cite, checked for changes (page versions, coming) */}
+				{tab === 'monitor' && (
+					<section aria-label="Monitor" className="space-y-1 rounded-xl border border-dashed border-border px-4 py-3 text-sm">
+						<p><span className="font-medium">Cited pages</span> <span className="text-muted-foreground">· check the pages your answers cite for changes</span></p>
+						<p><span className="font-medium">Watch the web</span> <span className="text-muted-foreground">· new sources for your questions, on a schedule</span></p>
+						<p className="text-xs text-muted-foreground">Coming with page versions</p>
+					</section>
+				)}
+				{tab === 'collect' && (
 				<div className="grid gap-4 md:grid-cols-2">
 					<Card title="Searches" count={searches.length} empty="No searches yet">
 						{searches.map((q) => (
@@ -150,6 +208,7 @@ export default async function WorkstreamPage({ params }: Props) {
 						))}
 					</Card>
 				</div>
+				)}
 			</div>
 		</main>
 	);
