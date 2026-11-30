@@ -21,6 +21,8 @@ export type Workstream = {
 	chats: number;
 	/** Its questions (chats with a goal) and saved answers, for the delete confirmation */
 	questions: number;
+	/** Questions whose chat has at least one answer */
+	answered: number;
 	saved: number;
 };
 
@@ -33,6 +35,9 @@ const COLUMNS = (sql: ReturnType<typeof db>) => sql`
 	coalesce(jsonb_array_length(w.session->'tabs'->'recent'), jsonb_array_length(w.session->'rounds'), 0)::int AS searches,
 	(SELECT count(DISTINCT coalesce(t->>'chatId', 'main'))::int FROM jsonb_array_elements(coalesce(w.session->'chat', '[]'::jsonb)) t) AS chats,
 	(SELECT count(*)::int FROM jsonb_array_elements(coalesce(w.session->'chats', '[]'::jsonb)) c WHERE coalesce(c->>'goal', '') <> '') AS questions,
+	(SELECT count(*)::int FROM jsonb_array_elements(coalesce(w.session->'chats', '[]'::jsonb)) c WHERE coalesce(c->>'goal', '') <> ''
+		AND EXISTS (SELECT 1 FROM jsonb_array_elements(coalesce(w.session->'chat', '[]'::jsonb)) t
+			WHERE coalesce(t->>'chatId', 'main') = c->>'id' AND coalesce(t->>'status', '') NOT IN ('failed', 'stopped'))) AS answered,
 	(SELECT count(*)::int FROM reports r WHERE r.workstream_id = w.id) AS saved`;
 // Counts come from the saved session (WS1–2): its tabs, its chats with questions, and the documents in them
 

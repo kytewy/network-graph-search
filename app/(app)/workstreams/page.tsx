@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { NewWorkstreamDialog } from '@/components/workstreams/NewWorkstreamDialog';
-import { dueLine, stepLine } from '@/lib/workstreams/steps';
+import { dueLine } from '@/lib/workstreams/steps';
+import { WorkstreamTable, type Row } from '@/components/workstreams/WorkstreamTable';
 import { listWorkstreams } from '@/lib/workstreams/store';
 import { formatAdded } from '@/lib/sources/list';
 import { Notice, UndoArchive, WorkstreamMenu } from '@/components/workstreams/WorkstreamMenu';
@@ -48,24 +49,7 @@ export default async function WorkstreamsPage({ searchParams }: Props) {
 						<p className="text-muted-foreground mt-1">Start one for each question you're researching, like "Which AI rules bind our bank, and when?"</p>
 					</div>
 				) : (
-					<ul className="grid gap-3 md:grid-cols-2">
-						{list.map((w) => (
-							<li key={w.id} className="relative">
-								{/* The ⋯ sits over the card's corner, outside its link */}
-								<div className="absolute right-2 top-2 z-10"><WorkstreamMenu ws={summaryOf(w)} /></div>
-								<Link href={`/workstreams/${w.id}`} className="flex h-full flex-col gap-2 rounded-xl border border-border bg-card p-4 pr-11 hover:border-primary/40">
-									<div className="flex items-start gap-2">
-										<span className="flex-1 font-medium">{w.name}</span>
-										{w.dueOn && <span className="text-xs text-muted-foreground whitespace-nowrap">{dueLine(new Date(w.dueOn))}</span>}
-									</div>
-									{w.goal && <p className="text-[13px] text-muted-foreground line-clamp-2">{w.goal}</p>}
-									<p className="mt-auto text-xs text-muted-foreground tabular-nums">
-										{stepLine(w.step)} · {w.documents} docs · {w.chats} chats · Updated {formatAdded(new Date(w.updatedAt)).toLowerCase()}
-									</p>
-								</Link>
-							</li>
-						))}
-					</ul>
+					<WorkstreamTable rows={list.map(rowOf)} />
 				)}
 				{archived.length > 0 && (
 					<details className="text-sm">
@@ -83,6 +67,23 @@ export default async function WorkstreamsPage({ searchParams }: Props) {
 			</div>
 		</main>
 	);
+}
+
+const DAY = 86_400_000;
+/** One row of the table: its summary for the ⋯ menu, plus what the columns show */
+function rowOf(w: Workstream): Row {
+	const due = w.dueOn ? new Date(w.dueOn) : null;
+	return {
+		...summaryOf(w),
+		goal: w.goal,
+		answered: w.answered,
+		due: dueLine(due)?.replace(/^Due /, '') ?? null,
+		dueSoon: Boolean(due && due.getTime() - Date.now() < 7 * DAY),
+		dueOn: due ? due.toISOString().slice(0, 10) : null,
+		documents: w.documents,
+		updated: formatAdded(new Date(w.updatedAt)),
+		updatedAt: new Date(w.updatedAt).toISOString(),
+	};
 }
 
 const summaryOf = (w: Workstream) => ({ id: w.id, name: w.name, archived: Boolean(w.archivedAt), questions: w.questions, chats: w.chats, saved: w.saved, searches: w.searches });
