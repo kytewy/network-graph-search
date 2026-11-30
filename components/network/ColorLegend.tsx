@@ -12,7 +12,7 @@ const SIZE_ROWS: Record<string, [string, string][]> = {
 	similarity: [['w-5 h-5', '81–100'], ['w-4 h-4', '61–80'], ['w-3 h-3', '41–60'], ['w-2 h-2', '20–40'], ['w-1 h-1', '0–19']],
 };
 /** The size legend's title carries the unit, so the rows can be just numbers */
-const SIZE_TITLES: Record<string, string> = { contentLength: 'Length (characters)', summaryLength: 'Summary (characters)', similarity: 'Similarity %' };
+const SIZE_TITLES: Record<string, string> = { contentLength: 'Characters', summaryLength: 'Summary characters', similarity: 'Similarity %' };
 
 export function ColorLegend() {
 	const [isClient, setIsClient] = useState(false);
@@ -32,7 +32,7 @@ export function ColorLegend() {
 
 	return (
 		// One card, top left; the settings bar starts to its right (NetworkGraphCanvasClient), so they never overlap
-		<div className="pointer-events-none absolute top-4 left-4 w-52 max-h-[70%] overflow-hidden rounded-lg border border-border bg-card/95 p-3 shadow-lg backdrop-blur-sm">
+		<div className="pointer-events-none absolute top-4 left-4 w-fit max-w-52 max-h-[70%] overflow-hidden rounded-lg border border-border bg-card/95 p-3 shadow-lg backdrop-blur-sm">
 			{/* Color */}
 			<div>
 				<div className="mb-1.5 text-xs font-medium text-foreground">
