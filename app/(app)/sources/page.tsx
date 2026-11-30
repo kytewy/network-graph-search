@@ -6,7 +6,7 @@ import { undatedCounts } from '@/lib/sources/dates';
 import { CONTROL } from '@/components/ui/control';
 import { PAGE_SIZE, SOURCES, SOURCE_LABELS, formatAdded, formatAddedExact, formatPublished, listSources, parseFilters, sourceCounts, type Source, type SourceFilters, type SortKey } from '@/lib/sources/list';
 
-export const metadata: Metadata = { title: 'Sources · Lantern' };
+export const metadata: Metadata = { title: 'Library · Lantern' };
 export const dynamic = 'force-dynamic';
 
 const COLUMNS = ['Document', 'Source', 'Publisher', 'Country', 'Characters'];
@@ -52,7 +52,7 @@ export default async function SourcesPage({ searchParams }: Props) {
 			<div className="mx-auto max-w-6xl px-8 py-7 flex flex-col gap-5">
 				<header className="flex flex-wrap items-center gap-3">
 					<div className="flex-1">
-						<h1 className="text-2xl font-semibold">Sources</h1>
+						<h1 className="text-2xl font-semibold">Library</h1>
 						<p className="text-[13px] text-muted-foreground mt-0.5">Every document Lantern can search, and how it got here</p>
 					</div>
 					{data && <FindDatesButton unchecked={data.dates.unchecked} />}

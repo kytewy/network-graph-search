@@ -78,9 +78,9 @@ export function AddLinkDialog({ trigger, onAdded, initialUrl }: { trigger: React
 
 				{added ? (
 					<div role="status" className="space-y-3 text-sm">
-						<p><span className="font-medium">{added.created ? 'Added' : 'Already in Sources'}</span> · {added.title}</p>
+						<p><span className="font-medium">{added.created ? 'Added' : 'Already in the Library'}</span> · {added.title}</p>
 						<div className="flex gap-2">
-							<Button asChild variant="outline" size="sm"><Link href="/sources?source=link" onClick={() => reset(false)}>Open in Sources</Link></Button>
+							<Button asChild variant="outline" size="sm"><Link href="/sources?source=link" onClick={() => reset(false)}>Open in the Library</Link></Button>
 							<Button size="sm" onClick={() => { reset(false); setOpen(true); }}>Add another</Button>
 						</div>
 					</div>

@@ -44,7 +44,7 @@ describe('AddLinkDialog', () => {
 		});
 	});
 
-	it('says so when the link is already in Sources', async () => {
+	it('says so when the link is already in the Library', async () => {
 		previewLink.mockResolvedValue(PREVIEW);
 		addLink.mockResolvedValue({ id: 'link-1', title: 'AIDA companion document', created: false, length: 1 });
 		openAndPreview();
@@ -52,7 +52,7 @@ describe('AddLinkDialog', () => {
 		fireEvent.change(screen.getByLabelText('Publisher'), { target: { value: 'Government' } });
 		fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'Guidance' } });
 		fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-		await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Already in Sources'));
+		await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Already in the Library'));
 	});
 
 	it('shows the server’s reason when a link can’t be previewed', async () => {
