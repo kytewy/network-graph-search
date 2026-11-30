@@ -144,8 +144,8 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 								{!wide && (found.byDoc[node.id]?.length ?? 0) > 1 && <OverlapIcon label={`Found by ${foundByLabel(found.byDoc[node.id])}`} />}
 							</div>
 							<p className="text-xs text-muted-foreground line-clamp-1">
-								<OriginTag node={node} inContext={inContext} />
-								{(node.onWeb || node.webError) && ' '}{summaryOf(node)}
+								<OriginTag node={node} />
+								{node.onWeb && ' '}{summaryOf(node)}
 							</p>
 							{/* One quiet line about the passages that matched */}
 							{node.passages?.[0] && <p className="text-[11.5px] text-muted-foreground/80 line-clamp-1" data-match-line>{matchLine(node.matches ?? 1, node.passages[0].heading, node.passages[0].text)}</p>}
@@ -160,7 +160,7 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 						)}
 						{/* Where it came from (the cluster shows on the graph, and on hover in the small panel) */}
 						{wide && <td className="px-2 py-2 text-xs" title={cluster ?? undefined}>{originOf(node)}</td>}
-						{hasWeb && <td className="px-1 py-2 text-center"><LibraryMark node={node} onSave={() => void saveToLibrary([node])} /></td>}
+						{hasWeb && <td className="px-1 py-2 text-center"><LibraryMark node={node} inContext={inContext} onSave={() => void saveToLibrary([node])} /></td>}
 						<td className="px-2 py-2 text-center">
 							<button
 								type="button"
