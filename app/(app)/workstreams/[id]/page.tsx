@@ -11,9 +11,6 @@ import { EditWorkstreamDialog } from '@/components/workstreams/EditWorkstreamDia
 import { WorkstreamMenu } from '@/components/workstreams/WorkstreamMenu';
 import { BriefEditor } from '@/components/workstreams/BriefEditor';
 import { SuggestQuestions } from '@/components/workstreams/SuggestQuestions';
-import { FoundSources } from '@/components/workstreams/FoundSources';
-import { foundSources } from '@/lib/workstreams/found';
-import { exaConfigured } from '@/lib/exa/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * One workstream's Brief (?tab=brief, the default: its questions and sources found for them) or Report
+ * One workstream's Brief (?tab=brief, the default: what it's for and its questions) or Report
  * (?tab=report: saved answers by question). Explore is the graph page; the sidebar moves between the three.
  */
 export default async function WorkstreamPage({ params, searchParams }: Props) {
@@ -43,7 +40,6 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 	const savedFor = (q: { id: string; text: string }) => saved.filter((a) => a.chatId === q.id || (!a.chatId && a.question === q.text));
 	const loose = saved.filter((a) => !questions.some((q) => savedFor(q).includes(a)));
 	const docsIn = (receipt: unknown) => (receipt && typeof receipt === 'object' && Array.isArray((receipt as { documents?: unknown[] }).documents) ? (receipt as { documents: unknown[] }).documents.length : 0);
-	const found = await foundSources(w.id).catch(() => []);
 	const status = (q: { answers: number }) => (
 		<span className={`shrink-0 rounded px-1.5 text-[11px] ${q.answers ? 'bg-ok/10 text-ok' : 'bg-muted text-muted-foreground'}`}>{q.answers ? `answered · ${q.answers}` : 'open'}</span>
 	);
@@ -157,8 +153,6 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 						<span className="ml-auto text-xs text-muted-foreground">coming next</span>
 					</section>
 				)}
-				{/* Brief: sources found on the web for its questions (Exa), to add or dismiss */}
-				{tab === 'brief' && <FoundSources id={w.id} questions={questions.map((q) => q.text).filter(Boolean)} initial={found} enabled={exaConfigured()} />}
 			</div>
 		</main>
 	);
