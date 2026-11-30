@@ -13,6 +13,7 @@ import {
 	legendEntries,
 	publisherColor,
 } from '@/lib/config/document-taxonomy';
+import { originOf } from '@/lib/config/filters';
 
 type LegendEntry = { label: string; color: string };
 const fixed = (entries: LegendEntry[], other: string): LegendEntry[] => [...entries, { label: other, color: UNKNOWN_COLOR }];
@@ -38,6 +39,12 @@ const SIMILARITY: (LegendEntry & { min: number })[] = [
 	{ min: 41, label: '41–60', color: '#eab308' },
 	{ min: 20, label: '20–40', color: '#f97316' },
 	{ min: 0, label: '0–19', color: '#ef4444' },
+];
+
+/** Where a document came from: the library, or the web (found there or saved from there) */
+const SOURCES: LegendEntry[] = [
+	{ label: 'Library', color: '#475569' },
+	{ label: 'Web', color: '#7c3aed' },
 ];
 
 /** One colour per search in the workspace (#1, #2, …), and one for documents more than one found */
@@ -90,6 +97,12 @@ export const COLOR_MODES = [
 			return (SIMILARITY.find((b) => percent >= b.min) ?? SIMILARITY[SIMILARITY.length - 1]).color;
 		},
 		legend: () => SIMILARITY.map(({ label, color }) => ({ label, color })),
+	},
+	{
+		id: 'source',
+		label: 'Source',
+		colorOf: (n) => lookup(SOURCES)(originOf(n)),
+		legend: () => SOURCES,
 	},
 	{
 		id: 'search',

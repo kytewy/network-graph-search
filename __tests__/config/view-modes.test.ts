@@ -59,3 +59,12 @@ describe('view mode registry', () => {
 		expect(modeLabel(COLOR_MODES, 'nope' as any)).toBe('');
 	});
 });
+
+describe('colour by Source', () => {
+	it('colours web pages (found or saved) one way and library documents another', async () => {
+		const { colorOfNode } = await import('@/lib/config/view-modes');
+		const web = colorOfNode({ onWeb: true } as never, 'source');
+		expect(colorOfNode({ fromWeb: true } as never, 'source')).toBe(web);
+		expect(colorOfNode({} as never, 'source')).not.toBe(web);
+	});
+});

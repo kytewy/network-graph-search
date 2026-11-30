@@ -77,8 +77,9 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 		</th>
 	);
 
+	// Fixed layout: the columns keep their widths and the title takes what is left (long titles cut off, not the Lib column)
 	return (
-		<table className="w-full text-sm" data-testid="results-table">
+		<table className="w-full table-fixed text-sm" data-testid="results-table">
 			<thead className="sticky top-0 z-10 bg-card text-xs text-muted-foreground text-left shadow-[inset_0_-1px_0_var(--border)]">
 				<tr>
 					{header('score', 'Score', 'w-14')}
