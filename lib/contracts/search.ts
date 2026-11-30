@@ -76,6 +76,10 @@ export const apiNodeSchema = z.object({
 	fromWeb: z.boolean().optional(),
 	/** Saved from the web with AI-guessed labels nobody has checked yet */
 	unchecked: z.boolean().optional(),
+	/** A web page from a Library + Web search, not saved yet (saved when it goes into a chat) */
+	onWeb: z.boolean().optional(),
+	/** A web page's site, shown where a library document shows its publisher */
+	site: z.string().optional(),
 });
 
 /** A link between two documents in the results. */

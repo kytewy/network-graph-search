@@ -36,6 +36,11 @@ export interface Node {
   /** Added from the web (by link); unchecked: its AI-guessed labels aren't confirmed yet */
   fromWeb?: boolean;
   unchecked?: boolean;
+  /** A web page from a Web or Both search, not saved yet; site is its website */
+  onWeb?: boolean;
+  site?: string;
+  /** Set in the browser when saving a web page failed */
+  webError?: string;
   /** Which searches in the workspace found it (#1, #2, …), set when results merge */
   foundBy?: number[];
   

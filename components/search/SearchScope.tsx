@@ -78,8 +78,8 @@ const summary = (picked: string[]) => (picked.length <= 1 ? (picked[0] ?? '') : 
 const SCORE_FLOORS = [40, 60, 80] as const;
 const bandsFrom = (floor: number) => SEARCH_CONFIG.SIMILARITY_RANGES.filter((r) => r.min >= floor - 1).map((r) => r.range);
 
-/** A minimum score: narrows the results on screen (scores only exist once a search has run) */
-function ScoreButton() {
+/** The minimum score picked: its floor (40, 60, 80), a label, and a setter that narrows the results now */
+function useScoreFloor() {
 	const picked = useAppStore((s) => s.selectedSimilarityRanges);
 	const set = (ranges: string[]) => {
 		useAppStore.setState({ selectedSimilarityRanges: ranges });
@@ -88,8 +88,22 @@ function ScoreButton() {
 	const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x));
 	const floor = SCORE_FLOORS.find((f) => same(picked, bandsFrom(f)));
 	const label = picked.length === 0 ? '' : floor ? `${floor}%+` : 'some scores';
+	return { picked, set, floor, label };
+}
+
+/** A minimum score: narrows the results on screen (scores only exist once a search has run) */
+function ScoreButton() {
+	const { set, label } = useScoreFloor();
 	return (
 		<ScopeButton icon={Target} label="Similarity" picked={label && `Similarity ${label}`} onClear={() => set([])} note="Narrows these results now.">
+			<ScoreChoices />
+		</ScopeButton>
+	);
+}
+
+function ScoreChoices() {
+	const { picked, set, floor } = useScoreFloor();
+	return (
 			<div role="radiogroup" aria-label="Minimum score" className="space-y-0.5">
 				{[0, ...SCORE_FLOORS].map((f) => {
 					const on = f === 0 ? picked.length === 0 : floor === f;
@@ -103,7 +117,24 @@ function ScoreButton() {
 				})}
 				{picked.length > 0 && !floor && <p className="px-2 pt-1 text-xs text-muted-foreground">Set in the Similarity filter.</p>}
 			</div>
-		</ScopeButton>
+	);
+}
+
+const SOURCES = [['library', 'Library'], ['web', 'Web'], ['both', 'Both']] as const;
+/** Search in: your library (default), the web (via Exa), or both mixed by score. Decided before you search */
+function SourceSwitch() {
+	const picked = useAppStore((s) => s.searchScope.source?.[0] ?? 'library');
+	const setScope = useAppStore((s) => s.setSearchScope);
+	return (
+		<div role="radiogroup" aria-label="Search in" className="flex h-9 items-center rounded-lg border border-border p-0.5">
+			{SOURCES.map(([id, label]) => (
+				<button key={id} type="button" role="radio" aria-checked={picked === id} onClick={() => setScope('source', id === 'library' ? [] : [id])}
+					title={id === 'library' ? 'Your saved documents' : id === 'web' ? 'The web, via Exa' : 'Your library and the web, mixed by score'}
+					className={`h-full rounded-md px-2 text-xs ${picked === id ? 'bg-primary-soft text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
+					{label}
+				</button>
+			))}
+		</div>
 	);
 }
 
@@ -120,13 +151,14 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
 }
 
 /**
- * The row under the search box. Wide: Geography, Similarity, Publisher, Published. Small: "Scope ▾" holds
- * location, publisher and dates; whatever is set shows as a chip; Similarity stays one click away.
+ * The row under the search box: Library / Web / Both first. Wide: Geography, Publisher, Published, Similarity.
+ * Small: "Scope ▾" holds where, location, publisher, dates and (last) Similarity; whatever is set shows as a chip.
  */
 export function SearchScope() {
 	const scope = useAppStore((s) => s.searchScope);
 	const setScope = useAppStore((s) => s.setSearchScope);
 	const wide = useAppStore((s) => s.searchPanelExpanded);
+	const { label: scoreLabel, set: setScore } = useScoreFloor();
 	const [customDates, setCustomDates] = useState(false);
 	const continents = scope.continents ?? [];
 	const publishers = scope.publishers ?? [];
@@ -194,28 +226,32 @@ export function SearchScope() {
 	);
 
 	if (!wide) {
-		const set = continents.length + publishers.length + (datesLabel ? 1 : 0) + (where ? 1 : 0);
+		const set = continents.length + publishers.length + (datesLabel ? 1 : 0) + (where ? 1 : 0) + (scoreLabel ? 1 : 0);
 		return (
 			<div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Search within">
-				<ScopeButton icon={SlidersHorizontal} label="Scope" picked={set ? `Scope · ${set}` : ''} onClear={() => { setScope('continents', []); setScope('publishers', []); setScope('published', []); setScope('where', []); }}>
+				<SourceSwitch />
+				<ScopeButton icon={SlidersHorizontal} label="Scope" picked={set ? `Scope · ${set}` : ''} onClear={() => { setScope('continents', []); setScope('publishers', []); setScope('published', []); setScope('where', []); setScore([]); }}>
 					<div className="space-y-3">
 						{inWorkstream && <section aria-label="Where"><h5 className="mb-1.5 text-xs font-medium">Where</h5>{whereBody}</section>}
 						<section aria-label="Geography"><h5 className="mb-1.5 text-xs font-medium">Geography</h5>{geo}</section>
 						<section aria-label="Publisher"><h5 className="mb-1.5 text-xs font-medium">Publisher</h5>{pubs}</section>
 						<section aria-label="Published" className="space-y-1.5"><h5 className="text-xs font-medium">Published</h5>{dates}</section>
+						{/* Last: it narrows the results now, the rest shape the next search */}
+						<section aria-label="Similarity"><h5 className="mb-1 text-xs font-medium">Similarity</h5><ScoreChoices /></section>
 					</div>
 				</ScopeButton>
 				{whereLabel && <Chip label={`◆ ${whereLabel}`} onRemove={() => setScope('where', [])} />}
 				{continents.map((c) => <Chip key={c} label={c} onRemove={() => setScope('continents', continents.filter((x) => x !== c))} />)}
 				{publishers.map((p) => <Chip key={p} label={p} onRemove={() => setScope('publishers', publishers.filter((x) => x !== p))} />)}
 				{datesLabel && <Chip label={datesLabel} onRemove={() => setScope('published', [])} />}
-				<ScoreButton />
+				{scoreLabel && <Chip label={`Similarity ${scoreLabel}`} onRemove={() => setScore([])} />}
 			</div>
 		);
 	}
 
 	return (
 		<div className="flex flex-wrap items-center gap-2" role="group" aria-label="Search within">
+			<SourceSwitch />
 			{/* Shapes the next search (the Filter results column narrows what's already found) */}
 			<span className="text-xs text-muted-foreground">Scope</span>
 			{inWorkstream && (

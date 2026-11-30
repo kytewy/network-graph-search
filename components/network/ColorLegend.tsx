@@ -71,7 +71,7 @@ export function ColorLegend() {
 			)}
 
 			{/* Outer rings, only when the graph has documents from the web */}
-			{filteredResults.some((n) => n.fromWeb || n.unchecked) && (
+			{filteredResults.some((n) => n.fromWeb || n.unchecked || n.onWeb) && (
 				<div className="mt-3 space-y-1 border-t border-border pt-2.5">
 					<div className="mb-1.5 text-xs font-medium text-foreground">Outer ring</div>
 					{([['fromWeb', 'From the web'], ['unchecked', 'Unchecked']] as const).map(([k, label]) => (

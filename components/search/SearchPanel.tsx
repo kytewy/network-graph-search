@@ -9,9 +9,8 @@ import { SearchResults } from './SearchResults';
 import FilterPanel from '@/components/filters/FilterPanel';
 import { useAppStore } from '@/lib/stores/app-state';
 import { Badge } from '@/components/ui/badge';
-import { Search, Filter, Sparkles } from 'lucide-react';
-import { FoundTab } from './FoundTab';
-import { useCurrentWorkstream } from '@/lib/workstreams/current';
+import { Search, Filter } from 'lucide-react';
+import { useSaveWebPages } from '@/hooks/use-save-web-pages';
 import { PANEL_HEADER, PANEL_TAB, PanelMaximizeButton, PanelRail, widenOnDoubleClick } from '@/components/layout/PanelChrome';
 
 /**
@@ -31,10 +30,9 @@ import { PANEL_HEADER, PANEL_TAB, PanelMaximizeButton, PanelRail, widenOnDoubleC
  */
 export function SearchPanel() {
 	const [isClient, setIsClient] = useState(false);
-	const [activeTab, setActiveTab] = useState<'results' | 'filters' | 'found'>('results');
-	// The Found tab (sources from the web) belongs to a workstream
-	const inWorkstream = useCurrentWorkstream((s) => s.current !== null);
-	const [foundCount, setFoundCount] = useState(0);
+	const [activeTab, setActiveTab] = useState<'results' | 'filters'>('results');
+	// Web pages put in a chat get saved (as unchecked) so the chat can read them
+	useSaveWebPages();
 
 	// Get counts for badges
 	const searchResults = useAppStore((state) => state.searchResults);
@@ -136,7 +134,7 @@ export function SearchPanel() {
 					{/* Tab Headers */}
 					{/* Divider under the tabs, with the same 16px gap as the line above them */}
 					<div data-panel-header="left" className={`${PANEL_HEADER} bg-card`} {...widen}>
-						<TabsList className={`grid flex-1 ${inWorkstream ? 'grid-cols-3' : 'grid-cols-2'} bg-transparent p-0 h-auto gap-0`}>
+						<TabsList className="grid flex-1 grid-cols-2 bg-transparent p-0 h-auto gap-0">
 							<TabsTrigger
 								value="results"
 								className={PANEL_TAB}>
@@ -160,13 +158,6 @@ export function SearchPanel() {
 									</Badge>
 								)}
 							</TabsTrigger>
-							{inWorkstream && (
-								<TabsTrigger value="found" className={PANEL_TAB}>
-									<Sparkles className="h-3 w-3" />
-									<span>Found</span>
-									{foundCount > 0 && <Badge variant="secondary" className="ml-1 text-xs">{foundCount}</Badge>}
-								</TabsTrigger>
-							)}
 						</TabsList>
 						{closeButton}
 					</div>
@@ -198,13 +189,6 @@ export function SearchPanel() {
 							)}
 						</div>
 					</TabsContent>
-
-					{/* Found tab: the workstream's sources from the web; kept mounted so its count shows on the tab */}
-					{inWorkstream && (
-						<TabsContent value="found" forceMount className="flex-1 overflow-y-auto p-4 data-[state=inactive]:hidden">
-							<FoundTab onCount={setFoundCount} />
-						</TabsContent>
-					)}
 
 					{/* Filters Tab */}
 					<TabsContent

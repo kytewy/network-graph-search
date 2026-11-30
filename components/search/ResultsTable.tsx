@@ -10,6 +10,7 @@ import { clusterDisplayName, namesFromSuggestions } from '@/lib/clustering/clust
 import { contentPreview } from '@/lib/utils/text-preview';
 import { foundByLabel, useFoundBy } from '@/hooks/use-found-by';
 import { OverlapIcon } from './OverlapIcon';
+import { OriginTag, WebScore } from './OriginTag';
 import { matchLine } from './Highlighted';
 import { nextSort, sortRows, type ResultRow, type TableSortKey } from '@/lib/search/results-table';
 
@@ -107,9 +108,11 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 						onClick={() => onOpen(node)}
 						className="cursor-pointer border-b last:border-0 hover:bg-accent/50 align-top">
 						<td className="px-2 py-2">
-							<Badge className="text-xs font-semibold px-2 py-0.5 text-white border-none" style={{ backgroundColor: scoreColor(node.score) }}>
-								{Math.round(node.score * 100)}
-							</Badge>
+							{node.onWeb ? <WebScore score={node.score} /> : (
+								<Badge className="text-xs font-semibold px-2 py-0.5 text-white border-none" style={{ backgroundColor: scoreColor(node.score) }}>
+									{Math.round(node.score * 100)}
+								</Badge>
+							)}
 						</td>
 						<td className="px-2 py-2 min-w-0">
 							<div className="flex items-start gap-1">
@@ -120,7 +123,10 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 								{/* Narrow: the overlap icon when more than one search found it */}
 								{!wide && (found.byDoc[node.id]?.length ?? 0) > 1 && <OverlapIcon label={`Found by ${foundByLabel(found.byDoc[node.id])}`} />}
 							</div>
-							<p className="text-xs text-muted-foreground line-clamp-1">{summaryOf(node)}</p>
+							<p className="text-xs text-muted-foreground line-clamp-1">
+								<OriginTag node={node} inContext={inContext} />
+								{(node.onWeb || node.unchecked || node.webError) && ' '}{summaryOf(node)}
+							</p>
 							{/* One quiet line about the passages that matched */}
 							{node.passages?.[0] && <p className="text-[11.5px] text-muted-foreground/80 line-clamp-1" data-match-line>{matchLine(node.matches ?? 1, node.passages[0].heading, node.passages[0].text)}</p>}
 						</td>

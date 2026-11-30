@@ -84,7 +84,7 @@ interface SearchState {
 	selectedPublishers: string[]; // e.g., ['Law firm', 'Government']
 	/** What the next search looks within, by filter id (continents, publishers, published); empty = everything */
 	searchScope: SearchScope;
-	setSearchScope: (id: 'continents' | 'publishers' | 'published' | 'where', values: string[]) => void;
+	setSearchScope: (id: 'continents' | 'publishers' | 'published' | 'where' | 'source', values: string[]) => void;
 	/** Published between these months, [from, to] as YYYY-MM; empty = any date */
 	selectedPublished: string[];
 	setPublishedRange: (range: string[]) => void;

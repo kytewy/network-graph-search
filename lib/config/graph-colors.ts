@@ -32,9 +32,9 @@ export const ORIGIN_RING = {
 	fromWeb: { color: '#b9adf2', strokeWidth: 2 },
 } as const;
 
-export function originRingStyle(doc: { fromWeb?: boolean; unchecked?: boolean } | undefined) {
+export function originRingStyle(doc: { fromWeb?: boolean; unchecked?: boolean; onWeb?: boolean } | undefined) {
 	if (doc?.unchecked) return ORIGIN_RING.unchecked;
-	return doc?.fromWeb ? ORIGIN_RING.fromWeb : null;
+	return doc?.fromWeb || doc?.onWeb ? ORIGIN_RING.fromWeb : null;
 }
 
 export function nodeRingStyle(inContext: boolean) {

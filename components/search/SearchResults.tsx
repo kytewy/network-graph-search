@@ -12,6 +12,7 @@ import { ArrowUpDown, LayoutGrid, Rows3 } from 'lucide-react';
 import { ResultsTable } from './ResultsTable';
 import { AddLinkButton } from '@/components/sources/AddLinkButton';
 import { foundByLabel, useFoundBy } from '@/hooks/use-found-by';
+import { OriginTag, WebScore } from './OriginTag';
 import { OverlapIcon } from './OverlapIcon';
 import DocumentOverlay, { nodeToReadingItem } from '@/components/network/DocumentOverlay';
 import { useContextStore } from '@/lib/stores/context-store';
@@ -205,8 +206,8 @@ export function SearchResults() {
 							<div className="flex items-start justify-between gap-3">
 								<div className="flex-1 min-w-0">
 									<div className="flex items-center gap-2">
-										{/* Score Badge with Color */}
-										<Badge
+										{/* Score Badge with Color (a web page's is dashed) */}
+										{result.onWeb ? <WebScore score={result.score} /> : <Badge
 											className="text-xs font-semibold px-2 py-0.5 shrink-0"
 											style={{
 												backgroundColor: scoreColor,
@@ -214,7 +215,7 @@ export function SearchResults() {
 												border: 'none',
 											}}>
 											{scorePercent}
-										</Badge>
+										</Badge>}
 										{found.collected && (
 											<span className="text-xs text-muted-foreground whitespace-nowrap" title="Searches that found it" data-found-by>
 												{foundByLabel(found.byDoc[result.id])}
@@ -226,6 +227,7 @@ export function SearchResults() {
 												{result.label}
 											</button>
 										</h4>
+										<OriginTag node={result as Node} />
 									</div>
 								</div>
 
