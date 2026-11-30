@@ -12,8 +12,8 @@ import { COUNTRY_CONTINENT_MAP } from '@/lib/stores/country_map';
 const COUNTRIES = Object.keys(COUNTRY_CONTINENT_MAP).sort();
 const FIELD = `${CONTROL} w-full px-3`;
 
-/** Paste a link, check what Lantern found, label it, add it. Two steps in one window. */
-export function AddLinkDialog({ trigger, onAdded }: { trigger: ReactNode; onAdded?: (added: AddedLink) => void }) {
+/** Paste a link, check what Lantern found, label it, add it. Two steps in one window. initialUrl opens it already checked. */
+export function AddLinkDialog({ trigger, onAdded, initialUrl }: { trigger: ReactNode; onAdded?: (added: AddedLink) => void; initialUrl?: string }) {
 	const [open, setOpen] = useState(false);
 	const [url, setUrl] = useState('');
 	const [preview, setPreview] = useState<LinkPreview | null>(null);
@@ -27,7 +27,10 @@ export function AddLinkDialog({ trigger, onAdded }: { trigger: ReactNode; onAdde
 
 	function reset(next: boolean) {
 		setOpen(next);
-		if (next) return;
+		if (next) {
+			if (initialUrl) { setUrl(initialUrl); run(() => previewLink(initialUrl), (p) => { setPreview(p); setTitle(p.title); }); }
+			return;
+		}
 		setUrl(''); setPreview(null); setTitle(''); setPublisher(''); setDocumentType(''); setCountry(''); setError(''); setAdded(null);
 	}
 

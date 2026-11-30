@@ -10,6 +10,9 @@ import { savedAnswers } from '@/lib/workstreams/reports';
 import { formatAdded } from '@/lib/sources/format';
 import { EditWorkstreamDialog } from '@/components/workstreams/EditWorkstreamDialog';
 import { SOURCE_LABELS, type Source } from '@/lib/sources/list';
+import { FoundSources } from '@/components/workstreams/FoundSources';
+import { foundSources } from '@/lib/workstreams/found';
+import { exaConfigured } from '@/lib/exa/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +38,7 @@ export default async function WorkstreamPage({ params }: Props) {
 	const savedFor = (q: { id: string; text: string }) => saved.filter((a) => a.chatId === q.id || (!a.chatId && a.question === q.text));
 	const loose = saved.filter((a) => !questions.some((q) => savedFor(q).includes(a)));
 	const docsIn = (receipt: unknown) => (receipt && typeof receipt === 'object' && Array.isArray((receipt as { documents?: unknown[] }).documents) ? (receipt as { documents: unknown[] }).documents.length : 0);
+	const found = await foundSources(w.id).catch(() => []);
 	const sources = await documentSources(documents.map((d) => d.id)).catch(() => new Map<string, string>());
 	return (
 		<main className="h-screen overflow-y-auto bg-background">
@@ -115,6 +119,8 @@ export default async function WorkstreamPage({ params }: Props) {
 					<EditWorkstreamDialog id={w.id} initial={{ ...editing, questions: [...questions, { text: '' }] }}
 						trigger={<button type="button" className="mt-2 text-[13px] text-primary hover:underline">+ Add a question</button>} />
 				</section>
+				{/* Sources from the web for those questions (Exa), waiting to be added or dismissed */}
+				<FoundSources id={w.id} questions={questions.map((q) => q.text).filter(Boolean)} initial={found} enabled={exaConfigured()} />
 				{/* The written report comes at the Report step: drafted from the saved answers above */}
 				<section aria-label="Report" className="flex flex-wrap items-baseline gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-sm">
 					<span className="font-medium">Report</span>
