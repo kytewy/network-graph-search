@@ -12,7 +12,7 @@ export function useLayoutOverrides(clustered: boolean) {
 		() => ({
 			clusterStrength: clustered ? GRAPH_LAYOUT_CONFIG.clusterStrength : 0,
 			linkDistance: GRAPH_LAYOUT_CONFIG.linkDistance,
-			nodeStrength: GRAPH_LAYOUT_CONFIG.nodeStrength,
+			nodeStrength: clustered ? GRAPH_LAYOUT_CONFIG.clusteredNodeStrength : GRAPH_LAYOUT_CONFIG.nodeStrength,
 		}),
 		[clustered]
 	);

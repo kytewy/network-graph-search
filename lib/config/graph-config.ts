@@ -12,8 +12,11 @@ export const GRAPH_LAYOUT_CONFIG = {
 	linkDistance: 120,
 	/** Strength of node repulsion - negative values push nodes apart (default: -250) */
 	nodeStrength: -300,
-	/** Cluster cohesion strength - how tightly clustered nodes group together (0 = disabled, 1 = maximum) */
-	clusterStrength: 0.8,
+	/** Cluster cohesion strength - how tightly clustered nodes group together (0 = disabled, 1 = maximum).
+	 * 0.5 keeps each cluster together without packing its nodes on top of each other */
+	clusterStrength: 0.5,
+	/** Node repulsion while clustered: stronger, so nodes inside a cluster spread out a little */
+	clusteredNodeStrength: -450,
 } as const;
 
 /**

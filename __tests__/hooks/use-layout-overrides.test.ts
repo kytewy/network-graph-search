@@ -29,7 +29,7 @@ describe('useLayoutOverrides', () => {
 		expect(result.current).toEqual({
 			clusterStrength: GRAPH_LAYOUT_CONFIG.clusterStrength,
 			linkDistance: GRAPH_LAYOUT_CONFIG.linkDistance,
-			nodeStrength: GRAPH_LAYOUT_CONFIG.nodeStrength,
+			nodeStrength: GRAPH_LAYOUT_CONFIG.clusteredNodeStrength,
 		});
 	});
 });
