@@ -18,6 +18,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 		const raw = await getJSONCompletion(suggestPrompt(ws.name, ws, questions));
 		return NextResponse.json({ questions: cleanSuggestions(raw, questions) });
 	} catch (error) {
-		return llmError('workstreams/suggest', error, 'Couldn’t suggest questions');
+		// In development, say what went wrong, so it can be fixed from the message on screen
+		const detail = process.env.NODE_ENV !== 'production' && error instanceof Error ? `: ${error.message}` : '';
+		return llmError('workstreams/suggest', error, `Couldn’t suggest questions${detail}`);
 	}
 }
