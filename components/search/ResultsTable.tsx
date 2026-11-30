@@ -30,7 +30,7 @@ const summaryOf = (node: Node) => node.summary || contentPreview(node.content, 1
 
 /**
  * The search results as a table: one row per document, sortable by any column.
- * The ● in the last column adds the document to the context or takes it out.
+ * The ● in the last column (wide only) adds the document to the context or takes it out.
  */
 export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpen }: ResultsTableProps) {
 	const [sort, setSort] = useState<{ key: TableSortKey; direction: 'asc' | 'desc' }>({ key: 'score', direction: 'desc' });
@@ -98,6 +98,7 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 							</span>
 						</th>
 					)}
+					{wide && (
 					<th className="px-2 py-1.5 font-medium whitespace-nowrap w-14 text-center" aria-sort={sort.key === 'context' ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}>
 						<span className="inline-flex items-center gap-1.5">
 							<button type="button" onClick={() => setSort(nextSort(sort, 'context'))} className="hover:text-foreground">
@@ -114,6 +115,7 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 							/>
 						</span>
 					</th>
+					)}
 				</tr>
 			</thead>
 			<tbody>
@@ -161,6 +163,8 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 						{/* Where it came from (the cluster shows on the graph, and on hover in the small panel) */}
 						{wide && <td className="px-2 py-2 text-xs" title={cluster ?? undefined}>{originOf(node)}</td>}
 						{hasWeb && <td className="px-1 py-2 text-center"><LibraryMark node={node} inContext={inContext} onSave={() => void saveToLibrary([node])} /></td>}
+						{/* The small panel has no room for Ctx: add to a chat from the graph, the selection bar or reading mode */}
+						{wide && (
 						<td className="px-2 py-2 text-center">
 							<button
 								type="button"
@@ -174,6 +178,7 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 								className={`inline-block h-3 w-3 rounded-full border-2 ${inContext ? 'bg-lit border-lit' : 'border-gray-400 hover:border-lit'}`}
 							/>
 						</td>
+						)}
 					</tr>
 				))}
 			</tbody>
