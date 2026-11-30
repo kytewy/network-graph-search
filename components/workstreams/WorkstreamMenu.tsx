@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -63,7 +63,8 @@ export function WorkstreamMenu({ ws, onPage = false }: { ws: WorkstreamSummary; 
 
 	return (
 		<>
-			<DropdownMenu>
+			{/* Not modal: a modal menu that opens a dialog can leave the page unclickable after the dialog closes */}
+			<DropdownMenu modal={false}>
 				<DropdownMenuTrigger asChild>
 					<Button variant={onPage ? 'outline' : 'ghost'} size="icon" aria-label={`More for ${ws.name}`} className={onPage ? '' : 'h-7 w-7'}>
 						<MoreHorizontal className="h-4 w-4" aria-hidden />
@@ -71,7 +72,7 @@ export function WorkstreamMenu({ ws, onPage = false }: { ws: WorkstreamSummary; 
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" className="w-44">
 					<DropdownMenuItem onSelect={() => void archive(!ws.archived)}>{ws.archived ? 'Restore' : 'Archive'}</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => setConfirming(true)} className="text-destructive focus:text-destructive">Delete…</DropdownMenuItem>
+					<DropdownMenuItem onSelect={() => requestAnimationFrame(() => setConfirming(true))} className="text-destructive focus:text-destructive">Delete…</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>
 			{error && !confirming && <span role="alert" className="text-xs text-destructive">{error}</span>}
@@ -105,4 +106,18 @@ export function UndoArchive({ id }: { id: string }) {
 			Undo
 		</button>
 	);
+}
+
+/** The message after archiving or deleting: clears itself (and its ?archived= / ?deleted= from the address) */
+export function useClearNoticeLater(ms = 6_000) {
+	const router = useRouter();
+	useEffect(() => {
+		const t = setTimeout(() => router.replace('/workstreams', { scroll: false }), ms);
+		return () => clearTimeout(t);
+	}, [router, ms]);
+}
+
+export function Notice({ children }: { children: React.ReactNode }) {
+	useClearNoticeLater();
+	return <p role="status" className="flex gap-2 rounded-lg bg-foreground px-4 py-2 text-sm text-background">{children}</p>;
 }

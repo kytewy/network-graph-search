@@ -4,7 +4,7 @@ import { NewWorkstreamDialog } from '@/components/workstreams/NewWorkstreamDialo
 import { dueLine, stepLine } from '@/lib/workstreams/steps';
 import { listWorkstreams } from '@/lib/workstreams/store';
 import { formatAdded } from '@/lib/sources/list';
-import { UndoArchive, WorkstreamMenu } from '@/components/workstreams/WorkstreamMenu';
+import { Notice, UndoArchive, WorkstreamMenu } from '@/components/workstreams/WorkstreamMenu';
 import type { Workstream } from '@/lib/workstreams/store';
 
 export const metadata: Metadata = { title: 'Workstreams · Lantern' };
@@ -31,12 +31,12 @@ export default async function WorkstreamsPage({ searchParams }: Props) {
 				</header>
 				{/* What just happened: archived (with Undo) or deleted */}
 				{archivedName && (
-					<p role="status" className="flex gap-2 rounded-lg bg-foreground px-4 py-2 text-sm text-background">
+					<Notice>
 						<span className="flex-1">Archived “{archivedName}”</span>
 						<UndoArchive id={justArchived!} />
-					</p>
+					</Notice>
 				)}
-				{deleted && <p role="status" className="rounded-lg bg-foreground px-4 py-2 text-sm text-background">Deleted “{deleted}”</p>}
+				{deleted && <Notice>Deleted “{deleted}”</Notice>}
 				{list === null ? (
 					<div role="alert" className="rounded-xl border border-border bg-card p-5 text-sm">
 						<p className="font-medium">Can't reach the database</p>
