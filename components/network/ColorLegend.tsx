@@ -5,6 +5,15 @@ import { useAppStore } from '@/lib/stores/app-state';
 import { nodeColors } from '@/lib/theme/colors';
 import { COLOR_MODES, SIZE_MODES, colorLegend, modeLabel } from '@/lib/config/view-modes';
 
+/** Size legend rows (dot size, label), biggest first, matching lib/utils/node-sizing.ts thresholds */
+const SIZE_ROWS: Record<string, [string, string][]> = {
+	contentLength: [['w-4 h-4', '3k+'], ['w-3 h-3', '1k–3k'], ['w-2 h-2', 'Under 1k']],
+	summaryLength: [['w-4 h-4', '1k+'], ['w-3 h-3', '500–1k'], ['w-2 h-2', 'Under 500']],
+	similarity: [['w-5 h-5', '81–100'], ['w-4 h-4', '61–80'], ['w-3 h-3', '41–60'], ['w-2 h-2', '20–40'], ['w-1 h-1', '0–19']],
+};
+/** The size legend's title carries the unit, so the rows can be just numbers */
+const SIZE_TITLES: Record<string, string> = { contentLength: 'Length (characters)', summaryLength: 'Summary (characters)', similarity: 'Similarity %' };
+
 export function ColorLegend() {
 	const [isClient, setIsClient] = useState(false);
 
@@ -27,7 +36,7 @@ export function ColorLegend() {
 			{/* Color */}
 			<div>
 				<div className="mb-1.5 text-xs font-medium text-foreground">
-					Color <span className="text-muted-foreground">· {modeLabel(COLOR_MODES, colorMode)}</span>
+					Color <span className="text-muted-foreground">· {modeLabel(COLOR_MODES, colorMode)}{colorMode === 'similarityRange' ? ' %' : ''}</span>
 				</div>
 				<div className="space-y-1">
 					{colorLegend(colorMode, filteredResults).map((item, index) => (
@@ -46,62 +55,16 @@ export function ColorLegend() {
 			{nodeSizeMode !== 'none' && (
 				<div className="mt-3 border-t border-border pt-2.5">
 					<div className="mb-1.5 text-xs font-medium text-foreground">
-						Size <span className="text-muted-foreground">· {modeLabel(SIZE_MODES, nodeSizeMode)}</span>
+						Size <span className="text-muted-foreground">· {SIZE_TITLES[nodeSizeMode] ?? modeLabel(SIZE_MODES, nodeSizeMode)}</span>
 					</div>
 					<div className="space-y-1">
-						{nodeSizeMode === 'contentLength' && (
-							<>
-								{/* Biggest on top, like the colour legend */}
-								{([['w-4 h-4', 'Long (over 3k characters)'], ['w-3 h-3', 'Medium (1k–3k)'], ['w-2 h-2', 'Short (under 1k)']] as const).map(([size, label]) => (
-									<div key={label} className="flex items-center gap-2">
-										<div className={`${size} rounded-full`} style={{ backgroundColor: nodeColors.neutral }} />
-										<span className="text-xs text-gray-600">{label}</span>
-									</div>
-								))}
-							</>
-						)}
-						{nodeSizeMode === 'summaryLength' && (
-							<>
-								<div className="flex items-center gap-2">
-									<div
-										className="w-2 h-2 rounded-full"
-										style={{ backgroundColor: nodeColors.neutral }}
-									/>
-									<span className="text-xs text-gray-600">
-										Small (0-15 chars)
-									</span>
-								</div>
-								<div className="flex items-center gap-2">
-									<div
-										className="w-3 h-3 rounded-full"
-										style={{ backgroundColor: nodeColors.neutral }}
-									/>
-									<span className="text-xs text-gray-600">
-										Medium (15-25 chars)
-									</span>
-								</div>
-								<div className="flex items-center gap-2">
-									<div
-										className="w-4 h-4 rounded-full"
-										style={{ backgroundColor: nodeColors.neutral }}
-									/>
-									<span className="text-xs text-gray-600">
-										Large (25+ chars)
-									</span>
-								</div>
-							</>
-						)}
-						{nodeSizeMode === 'similarity' && (
-							<>
-								{/* Biggest (highest scores) on top, like the colour legend */}
-								{([['w-5 h-5', 'Very High (81-100%)'], ['w-4 h-4', 'High (61-80%)'], ['w-3 h-3', 'Medium (41-60%)'], ['w-2 h-2', 'Low (20-40%)'], ['w-1 h-1', 'Very Low (0-19%)']] as const).map(([size, label]) => (
-									<div key={label} className="flex items-center gap-2">
-										<div className={`${size} rounded-full`} style={{ backgroundColor: nodeColors.neutral }} />
-										<span className="text-xs text-gray-600">{label}</span>
-									</div>
-								))}
-							</>
-						)}
+						{/* Biggest on top, like the colour legend; the unit is in the title */}
+						{(SIZE_ROWS[nodeSizeMode] ?? []).map(([size, label]) => (
+							<div key={label} className="flex items-center gap-2">
+								<div className={`${size} rounded-full`} style={{ backgroundColor: nodeColors.neutral }} />
+								<span className="text-xs text-muted-foreground tabular-nums">{label}</span>
+							</div>
+						))}
 					</div>
 				</div>
 			)}

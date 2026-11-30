@@ -31,13 +31,13 @@ const COUNTRIES: LegendEntry[] = [
 	{ label: 'Canada', color: '#ef4444' },
 	{ label: 'European Union', color: '#60a5fa' },
 ];
-/** Highest first; a score falls in the first bucket whose minimum it reaches. */
+/** Highest first; a score falls in the first bucket whose minimum it reaches. Labels are percentages (the legend's title says %). */
 const SIMILARITY: (LegendEntry & { min: number })[] = [
-	{ min: 81, label: 'Very high (81-100%)', color: '#22c55e' },
-	{ min: 61, label: 'High (61-80%)', color: '#84cc16' },
-	{ min: 41, label: 'Medium (41-60%)', color: '#eab308' },
-	{ min: 20, label: 'Low (20-40%)', color: '#f97316' },
-	{ min: 0, label: 'Very low (0-19%)', color: '#ef4444' },
+	{ min: 81, label: '81–100', color: '#22c55e' },
+	{ min: 61, label: '61–80', color: '#84cc16' },
+	{ min: 41, label: '41–60', color: '#eab308' },
+	{ min: 20, label: '20–40', color: '#f97316' },
+	{ min: 0, label: '0–19', color: '#ef4444' },
 ];
 
 /** One colour per search in the workspace (#1, #2, …), and one for documents more than one found */
