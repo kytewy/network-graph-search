@@ -39,7 +39,8 @@ export interface Node {
   /** A web page from a Web or Both search, not saved yet; site is its website */
   onWeb?: boolean;
   site?: string;
-  /** Set in the browser when saving a web page failed */
+  /** Set in the browser while a web page is being saved, and when saving failed */
+  webSaving?: boolean;
   webError?: string;
   /** Which searches in the workspace found it (#1, #2, …), set when results merge */
   foundBy?: number[];

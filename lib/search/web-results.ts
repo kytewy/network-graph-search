@@ -5,7 +5,7 @@
  */
 import { Pinecone } from '@pinecone-database/pinecone';
 import type { ApiNode, PassageMatch } from '@/lib/contracts/search';
-import type { WebHit } from '@/lib/exa/search';
+import type { WebHit, WebOptions } from '@/lib/exa/search';
 import { splitPassages } from '@/lib/passages/passages.mjs';
 import { RERANK } from '@/lib/services/vector_search';
 import { linkId } from '@/lib/sources/save-link';
@@ -90,4 +90,36 @@ export async function labelWebPages(nodes: ApiNode[]): Promise<ApiNode[]> {
 		const country = l.country ?? '';
 		return { ...n, publisher: l.publisher ?? n.publisher, documentType: l.documentType ?? n.documentType, country, continent: (COUNTRY_CONTINENT_MAP as Record<string, string>)[country] ?? '' };
 	});
+}
+
+/** Publishers Exa has a category for; the others go into the question as words */
+const EXA_CATEGORY: Record<string, string> = { 'News outlet': 'news', Academic: 'research paper' };
+const lastDay = (month: string) => { const [y, m] = month.split('-').map(Number); return `${month}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`; };
+
+/**
+ * The Scope choices as a web search: dates go to Exa exactly; one news or academic publisher becomes Exa's
+ * category; continents and other publishers become words in the question. Asks for twice as many when
+ * anything is set, since the labelled results are checked against the same choices afterwards.
+ */
+export function webRequest(query: string, n: number, filters: Record<string, unknown>): { query: string; n: number; options: WebOptions } {
+	const list = (k: string) => (Array.isArray(filters[k]) ? (filters[k] as unknown[]).filter((v): v is string => typeof v === 'string') : []);
+	const continents = list('continents');
+	const publishers = list('publishers');
+	const [from, to] = list('published');
+	const options: WebOptions = {};
+	if (from && from !== '1900-01') options.startPublishedDate = `${from}-01`;
+	if (to && to !== '2100-12') options.endPublishedDate = lastDay(to);
+	const category = publishers.length === 1 ? EXA_CATEGORY[publishers[0]] : undefined;
+	if (category) options.category = category;
+	const words = [...(continents.length ? [`in ${continents.join(' or ')}`] : []), ...(publishers.length && !category ? [`from ${publishers.join(' or ').toLowerCase()} sources`] : [])];
+	const set = continents.length + publishers.length + (from ? 1 : 0) > 0;
+	return { query: words.length ? `${query} ${words.join(' ')}` : query, n: set ? n * 2 : n, options };
+}
+
+/** Does a labelled web page fit the Scope's continents and publishers? (Exa already applied the dates) */
+export function inScope(node: ApiNode, filters: Record<string, unknown>): boolean {
+	const list = (k: string) => (Array.isArray(filters[k]) ? (filters[k] as string[]) : []);
+	const continents = list('continents');
+	const publishers = list('publishers');
+	return (continents.length === 0 || continents.includes(node.continent)) && (publishers.length === 0 || publishers.includes(node.publisher));
 }

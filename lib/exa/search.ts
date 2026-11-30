@@ -21,8 +21,11 @@ export function webHits(data: { results?: Array<Record<string, unknown>> } | nul
 	return out;
 }
 
+/** Exa's own filters: exact published dates, and a category hint (news, research paper) */
+export type WebOptions = { startPublishedDate?: string; endPublishedDate?: string; category?: string };
+
 /** Up to n pages from the web for the query; none when Exa isn't set up or doesn't answer */
-export async function searchWeb(query: string, n: number): Promise<WebHit[]> {
+export async function searchWeb(query: string, n: number, options: WebOptions = {}): Promise<WebHit[]> {
 	if (!exaConfigured()) return [];
 	const res = await fetch(EXA_SEARCH.url, {
 		method: 'POST',
@@ -31,6 +34,7 @@ export async function searchWeb(query: string, n: number): Promise<WebHit[]> {
 			query,
 			numResults: Math.min(n, EXA_SEARCH.max),
 			type: 'auto',
+			...options,
 			contents: { text: { maxCharacters: EXA_SEARCH.textChars }, highlights: { numSentences: 3, highlightsPerUrl: 1 } },
 		}),
 		signal: AbortSignal.timeout(EXA_SEARCH.timeoutMs),

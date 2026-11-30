@@ -7,7 +7,7 @@ import { badRequest, rateLimit, serverError } from '@/lib/utils/api-guard';
 import { parseSearchRequest, type SearchResponse } from '@/lib/contracts/search';
 import { toApiEdges, toApiNode, type PineconeHit } from '@/lib/contracts/node';
 import { searchWeb } from '@/lib/exa/search';
-import { labelWebPages, scoreWebHits } from '@/lib/search/web-results';
+import { inScope, labelWebPages, scoreWebHits, webRequest } from '@/lib/search/web-results';
 
 /** Web results added to a Both search (each costs an Exa result) */
 const WEB_IN_BOTH = 10;
@@ -45,7 +45,10 @@ export async function POST(request: NextRequest) {
 		const source = String((filters as { source?: unknown[] }).source?.[0] ?? 'library');
 		const library = source !== 'web';
 		const web = source === 'web' || source === 'both';
-		const webSearch = web ? searchWeb(query, source === 'web' ? requestedTopK : Math.min(WEB_IN_BOTH, requestedTopK)) : Promise.resolve([]);
+		// The Scope goes to the web too (dates exactly, the rest as hints), and is checked again after labelling
+		const webWanted = source === 'web' ? requestedTopK : Math.min(WEB_IN_BOTH, requestedTopK);
+		const asked = webRequest(query, webWanted, filters as Record<string, unknown>);
+		const webSearch = web ? searchWeb(asked.query, asked.n, asked.options) : Promise.resolve([]);
 		const passageFilter = shelf.length ? (pineconeFilter ? { $and: [pineconeFilter, onShelf] } : onShelf) : pineconeFilter;
 
 		// Documents and their passages, searched together; a document can be found by either
@@ -74,7 +77,8 @@ export async function POST(request: NextRequest) {
 		// Web pages, scored like the library; a page already saved is left out (the library has it)
 		const webPages = await scoreWebHits(query, await webSearch);
 		const saved = await documentDates(webPages.map((n) => n.id));
-		const fresh = await labelWebPages(webPages.filter((n) => !saved.has(n.id) && !libraryNodes.some((l) => l.id === n.id)));
+		const labelled = await labelWebPages(webPages.filter((n) => !saved.has(n.id) && !libraryNodes.some((l) => l.id === n.id)));
+		const fresh = labelled.filter((n) => inScope(n, filters as Record<string, unknown>)).slice(0, webWanted);
 		const reply: SearchResponse = {
 			nodes: [...libraryNodes, ...fresh].sort((a, b) => b.score - a.score),
 			edges: toApiEdges(hits),

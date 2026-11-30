@@ -13,6 +13,8 @@ import { X, Tag, Plus, Check, Search, Sparkles } from 'lucide-react';
 import { Z_INDEX } from '@/lib/config/graph-config';
 import { Node } from '@/lib/config/types';
 import { originOf } from '@/lib/config/filters';
+import { useAppStore } from '@/lib/stores/app-state';
+import { saveToLibrary } from '@/hooks/use-save-web-pages';
 import { reportError } from '@/lib/observability/capture-client';
 
 /**
@@ -129,6 +131,8 @@ export default function DocumentOverlay({
 }: DocumentOverlayProps) {
 	// State to track if we're in the browser environment
 	const [mounted, setMounted] = useState(false);
+	// A web result that isn't in the library yet gets "Save to library"
+	const webPage = useAppStore((s) => s.searchResults.find((n) => n.id === documentItem.id && n.onWeb));
 	
 	// Tag management state; tags load and refresh through the shared helper
 	const { data: loadedTags, error: tagsLoadError } = useDocumentTags(documentItem.id);
@@ -293,6 +297,12 @@ export default function DocumentOverlay({
 						)}
 					</div>
 					<div className="flex gap-2">
+						{/* A web page not in the library yet: keep it (it's saved with AI labels, reviewable on Sources) */}
+						{webPage && (
+							<Button variant="outline" size="sm" className="h-8 text-xs" disabled={webPage.webSaving} onClick={() => void saveToLibrary([webPage])}>
+								{webPage.webSaving ? 'Saving…' : 'Save to library'}
+							</Button>
+						)}
 						<Button
 							variant="outline"
 							size="sm"

@@ -10,7 +10,9 @@ import { clusterDisplayName, namesFromSuggestions } from '@/lib/clustering/clust
 import { contentPreview } from '@/lib/utils/text-preview';
 import { foundByLabel, useFoundBy } from '@/hooks/use-found-by';
 import { OverlapIcon } from './OverlapIcon';
-import { OriginTag, WebScore } from './OriginTag';
+import { LibraryMark, OriginTag, WebScore } from './OriginTag';
+import { saveToLibrary } from '@/hooks/use-save-web-pages';
+import { BookmarkPlus } from 'lucide-react';
 import { originOf } from '@/lib/config/filters';
 import { matchLine } from './Highlighted';
 import { nextSort, sortRows, type ResultRow, type TableSortKey } from '@/lib/search/results-table';
@@ -60,6 +62,10 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 	const toggleAll = () =>
 		allIn ? rows.forEach((r) => removeNodeFromContext(r.node.id)) : addNodesToContext(rows.filter((r) => !r.inContext).map((r) => r.node));
 
+	// The Lib column, once web pages are in the results: a bookmark per row, and "save all" in its header
+	const hasWeb = results.some((n) => n.onWeb || n.fromWeb);
+	const unsaved = rows.map((r) => r.node).filter((n) => n.onWeb && !n.webSaving);
+
 	const header = (key: TableSortKey, label: string, className = '') => (
 		<th
 			className={`px-2 py-1.5 font-medium whitespace-nowrap ${className}`}
@@ -79,6 +85,19 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 					{header('title', wide ? 'Title · summary' : 'Title')}
 					{wide && found.collected && <th className="px-2 py-1.5 font-medium w-24 whitespace-nowrap">Found by</th>}
 					{wide && <th className="px-2 py-1.5 font-medium w-28 whitespace-nowrap">Source</th>}
+					{hasWeb && (
+						<th className="px-1 py-1.5 font-medium whitespace-nowrap w-12 text-center">
+							<span className="inline-flex items-center gap-1">
+								Lib
+								{unsaved.length > 0 && (
+									<button type="button" onClick={() => void saveToLibrary(unsaved)} aria-label={`Save all ${unsaved.length} web pages to library`}
+										title={`Save all ${unsaved.length} to library`} className="rounded p-0.5 hover:bg-accent hover:text-primary">
+										<BookmarkPlus aria-hidden className="h-3.5 w-3.5" />
+									</button>
+								)}
+							</span>
+						</th>
+					)}
 					<th className="px-2 py-1.5 font-medium whitespace-nowrap w-14 text-center" aria-sort={sort.key === 'context' ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}>
 						<span className="inline-flex items-center gap-1.5">
 							<button type="button" onClick={() => setSort(nextSort(sort, 'context'))} className="hover:text-foreground">
@@ -141,6 +160,7 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 						)}
 						{/* Where it came from (the cluster shows on the graph, and on hover in the small panel) */}
 						{wide && <td className="px-2 py-2 text-xs" title={cluster ?? undefined}>{originOf(node)}</td>}
+						{hasWeb && <td className="px-1 py-2 text-center"><LibraryMark node={node} onSave={() => void saveToLibrary([node])} /></td>}
 						<td className="px-2 py-2 text-center">
 							<button
 								type="button"

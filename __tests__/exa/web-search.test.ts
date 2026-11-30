@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { webHits } from '@/lib/exa/search';
-import { keySections, piecesToScore, scoreWebHits, webNode } from '@/lib/search/web-results';
+import { inScope, keySections, piecesToScore, scoreWebHits, webNode, webRequest } from '@/lib/search/web-results';
 import { linkId } from '@/lib/sources/save-link';
 
 const hit = { url: 'https://www.unesco.org/en/ai-teachers', title: 'AI competency framework for teachers', published: '2024-08-08', text: 'Full text '.repeat(50), quote: 'Sets out 15 competencies.' };
@@ -58,5 +58,29 @@ describe('scoreWebHits', () => {
 		expect(out[0].score).toBeGreaterThan(out[1].score);
 		expect(out[0].score).toBeLessThanOrEqual(0.5);
 		vi.unstubAllEnvs();
+	});
+});
+
+describe('the Scope on a web search', () => {
+	it('sends nothing extra when nothing is set', () => {
+		expect(webRequest('AI and teachers', 10, {})).toEqual({ query: 'AI and teachers', n: 10, options: {} });
+	});
+	it('sends dates exactly, a news publisher as a category, continents as words, and asks for twice as many', () => {
+		expect(webRequest('AI and teachers', 10, { published: ['2024-01', '2025-02'], publishers: ['News outlet'], continents: ['North America'] })).toEqual({
+			query: 'AI and teachers in North America',
+			n: 20,
+			options: { startPublishedDate: '2024-01-01', endPublishedDate: '2025-02-28', category: 'news' },
+		});
+	});
+	it('puts publishers without a category into the question, and leaves open-ended dates open', () => {
+		const r = webRequest('AI', 5, { publishers: ['Government', 'Regulator'], published: ['2023-01', '2100-12'] });
+		expect(r.query).toBe('AI from government or regulator sources');
+		expect(r.options).toEqual({ startPublishedDate: '2023-01-01' });
+	});
+	it('checks labelled pages against the continents and publishers', () => {
+		const node = { ...webNode(hit, 0.5), continent: 'North America', publisher: 'Government' };
+		expect(inScope(node, { continents: ['North America'] })).toBe(true);
+		expect(inScope(node, { continents: ['Europe'] })).toBe(false);
+		expect(inScope(node, { publishers: ['News outlet'] })).toBe(false);
 	});
 });
