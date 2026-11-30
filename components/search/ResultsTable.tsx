@@ -11,6 +11,7 @@ import { contentPreview } from '@/lib/utils/text-preview';
 import { foundByLabel, useFoundBy } from '@/hooks/use-found-by';
 import { OverlapIcon } from './OverlapIcon';
 import { OriginTag, WebScore } from './OriginTag';
+import { originOf } from '@/lib/config/filters';
 import { matchLine } from './Highlighted';
 import { nextSort, sortRows, type ResultRow, type TableSortKey } from '@/lib/search/results-table';
 
@@ -23,8 +24,6 @@ interface ResultsTableProps {
 	onOpen: (node: Node) => void;
 }
 
-/** Library; Web (found, not saved); or Web · AI-labelled (saved from the web, labels not reviewed yet) */
-const sourceLabel = (node: Node) => (node.onWeb ? 'Web' : node.unchecked ? 'Web · AI-labelled' : node.fromWeb ? 'Web · saved' : 'Library');
 const summaryOf = (node: Node) => node.summary || contentPreview(node.content, 100);
 
 /**
@@ -127,7 +126,7 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 							</div>
 							<p className="text-xs text-muted-foreground line-clamp-1">
 								<OriginTag node={node} inContext={inContext} />
-								{(node.onWeb || node.unchecked || node.webError) && ' '}{summaryOf(node)}
+								{(node.onWeb || node.webError) && ' '}{summaryOf(node)}
 							</p>
 							{/* One quiet line about the passages that matched */}
 							{node.passages?.[0] && <p className="text-[11.5px] text-muted-foreground/80 line-clamp-1" data-match-line>{matchLine(node.matches ?? 1, node.passages[0].heading, node.passages[0].text)}</p>}
@@ -141,7 +140,7 @@ export function ResultsTable({ results, wide, scoreColor, onToggleContext, onOpe
 							</td>
 						)}
 						{/* Where it came from (the cluster shows on the graph, and on hover in the small panel) */}
-						{wide && <td className="px-2 py-2 text-xs" title={cluster ?? undefined}>{sourceLabel(node)}</td>}
+						{wide && <td className="px-2 py-2 text-xs" title={cluster ?? undefined}>{originOf(node)}</td>}
 						<td className="px-2 py-2 text-center">
 							<button
 								type="button"

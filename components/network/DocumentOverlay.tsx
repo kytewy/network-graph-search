@@ -12,6 +12,7 @@ import { Card, CardHeader } from '@/components/ui/card';
 import { X, Tag, Plus, Check, Search, Sparkles } from 'lucide-react';
 import { Z_INDEX } from '@/lib/config/graph-config';
 import { Node } from '@/lib/config/types';
+import { originOf } from '@/lib/config/filters';
 import { reportError } from '@/lib/observability/capture-client';
 
 /**
@@ -31,6 +32,8 @@ interface ReadingItem {
 	/** The search's best matching passages, shown on the right; clicking one scrolls the article there */
 	passages?: PassageMatch[];
 	matches?: number;
+	/** Its labels, the same ones the filters use: source, similarity, published, publisher, type, country, added */
+	facts?: { label: string; value: string }[];
 }
 
 interface DocumentOverlayProps {
@@ -55,7 +58,24 @@ export function nodeToReadingItem(node: Node): ReadingItem {
 		passages: node.passages,
 		matches: node.matches,
 		status: 'unread' as const,
+		facts: factsOf(node),
 	};
+}
+
+const day = (iso?: string) => (iso ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: iso.length > 7 ? 'numeric' : undefined }) : '');
+
+/** The labels shown under the title in reading mode, in the order of the filters; empty ones left out */
+export function factsOf(node: Node): { label: string; value: string }[] {
+	const facts: [string, string][] = [
+		['Source', originOf(node)],
+		['Similarity', node.score ? `${Math.round(node.score * 100)}%` : ''],
+		['Published', day(node.published) || 'Undated'],
+		['Publisher', node.publisher],
+		['Type', node.documentType],
+		['Country', node.country || node.continent || ''],
+		['Added', day(node.added)],
+	];
+	return facts.filter(([, v]) => v).map(([label, value]) => ({ label, value }));
 }
 
 // Memoized component to prevent re-splitting content on every render
@@ -260,6 +280,17 @@ export default function DocumentOverlay({
 								{documentItem.title}
 							</h1>
 						</div>
+						{/* Its labels, as the filters see them */}
+						{!!documentItem.facts?.length && (
+							<dl className="ml-10 mt-1.5 flex flex-wrap gap-1.5 text-xs" data-testid="reading-facts">
+								{documentItem.facts.map((f) => (
+									<div key={f.label} className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5">
+										<dt className="text-muted-foreground">{f.label}</dt>
+										<dd className="font-medium">{f.value}</dd>
+									</div>
+								))}
+							</dl>
+						)}
 					</div>
 					<div className="flex gap-2">
 						<Button
