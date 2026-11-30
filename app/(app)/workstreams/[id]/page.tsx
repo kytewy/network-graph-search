@@ -9,6 +9,7 @@ import { questionsOf } from '@/lib/workstreams/questions';
 import { savedAnswers } from '@/lib/workstreams/reports';
 import { formatAdded } from '@/lib/sources/format';
 import { EditWorkstreamDialog } from '@/components/workstreams/EditWorkstreamDialog';
+import { WorkstreamMenu } from '@/components/workstreams/WorkstreamMenu';
 import { SOURCE_LABELS, type Source } from '@/lib/sources/list';
 import { FoundSources } from '@/components/workstreams/FoundSources';
 import { foundSources } from '@/lib/workstreams/found';
@@ -66,11 +67,17 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 						</p>
 					</div>
 					<EditWorkstreamDialog id={w.id} initial={editing} />
+					<WorkstreamMenu onPage ws={{ id: w.id, name: w.name, archived: Boolean(w.archivedAt), questions: questions.length, chats: w.chats, saved: saved.length, searches: searches.length }} />
 					{/* Its searches and chats come back in Explore, and save there as you work */}
 					<Link href={`/graph?ws=${w.id}`} className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
 						Open in Explore →
 					</Link>
 				</header>
+				{w.archivedAt && (
+					<p role="status" className="rounded-lg border border-border bg-muted px-4 py-2 text-[13px] text-muted-foreground">
+						Archived: hidden from the list and from Explore’s switcher. Restore it from the ⋯ menu.
+					</p>
+				)}
 				<StepBar id={w.id} step={w.step} open={tab} />
 				{/* Brief: the topic's questions, each a chat in Explore */}
 				{tab === 'brief' && (

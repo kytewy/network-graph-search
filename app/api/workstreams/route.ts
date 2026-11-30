@@ -5,10 +5,10 @@ import { badRequest, rateLimit, serverError, tagWritesAllowed } from '@/lib/util
 
 export const runtime = 'nodejs';
 
-/** Every workstream, most recently changed first (for the switcher in Explore) */
+/** Every workstream that isn't archived, most recently changed first (for the switcher in Explore) */
 export async function GET() {
 	try {
-		const list = await listWorkstreams();
+		const list = (await listWorkstreams()).filter((w) => !w.archivedAt);
 		return NextResponse.json(list.map(({ id, name, step, updatedAt, searches, chats }) => ({ id, name, step, updatedAt, searches, chats })));
 	} catch (error) {
 		return serverError('workstreams/list', error, 'Couldn’t load workstreams');

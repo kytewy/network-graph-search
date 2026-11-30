@@ -14,25 +14,46 @@ export type Workstream = {
 	dueOn: Date | null;
 	step: StepId;
 	updatedAt: Date;
+	/** Set when archived: hidden from the list and the switcher, restorable */
+	archivedAt: Date | null;
 	documents: number;
 	searches: number;
 	chats: number;
+	/** Its questions (chats with a goal) and saved answers, for the delete confirmation */
+	questions: number;
+	saved: number;
 };
 
 const COLUMNS = (sql: ReturnType<typeof db>) => sql`
-	w.id, w.name, w.goal, w.due_on AS "dueOn", w.step, w.updated_at AS "updatedAt",
+	w.id, w.name, w.goal, w.due_on AS "dueOn", w.step, w.updated_at AS "updatedAt", w.archived_at AS "archivedAt",
 	(SELECT count(DISTINCT n->>'id')::int FROM (
 		SELECT jsonb_array_elements(coalesce(w.session->'context', '[]'::jsonb)) AS n
 		UNION ALL SELECT jsonb_array_elements(coalesce(c->'nodes', '[]'::jsonb)) FROM jsonb_array_elements(coalesce(w.session->'chats', '[]'::jsonb)) c
 	) docs) AS documents,
 	coalesce(jsonb_array_length(w.session->'tabs'->'recent'), jsonb_array_length(w.session->'rounds'), 0)::int AS searches,
-	(SELECT count(DISTINCT coalesce(t->>'chatId', 'main'))::int FROM jsonb_array_elements(coalesce(w.session->'chat', '[]'::jsonb)) t) AS chats`;
+	(SELECT count(DISTINCT coalesce(t->>'chatId', 'main'))::int FROM jsonb_array_elements(coalesce(w.session->'chat', '[]'::jsonb)) t) AS chats,
+	(SELECT count(*)::int FROM jsonb_array_elements(coalesce(w.session->'chats', '[]'::jsonb)) c WHERE coalesce(c->>'goal', '') <> '') AS questions,
+	(SELECT count(*)::int FROM reports r WHERE r.workstream_id = w.id) AS saved`;
 // Counts come from the saved session (WS1–2): its tabs, its chats with questions, and the documents in them
 
 /** Every workstream, most recently changed first */
 export async function listWorkstreams(): Promise<Workstream[]> {
 	const sql = db();
 	return sql<Workstream[]>`SELECT ${COLUMNS(sql)} FROM workstreams w ORDER BY w.updated_at DESC`;
+}
+
+/** Archives it (true) or brings it back (false); false when there's no such workstream */
+export async function setArchived(id: string, archived: boolean): Promise<boolean> {
+	if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
+	const rows = await db()`UPDATE workstreams SET archived_at = ${archived ? new Date() : null} WHERE id = ${id} RETURNING id`;
+	return rows.length > 0;
+}
+
+/** Deletes it for good, with its searches, chats, saved answers and found sources (its documents stay) */
+export async function deleteWorkstream(id: string): Promise<boolean> {
+	if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
+	const rows = await db()`DELETE FROM workstreams WHERE id = ${id} RETURNING id`;
+	return rows.length > 0;
 }
 
 /** One workstream, or null (also for an id that isn't a uuid) */
