@@ -9,6 +9,8 @@ import { savedAnswers } from '@/lib/workstreams/reports';
 import { formatAdded } from '@/lib/sources/format';
 import { EditWorkstreamDialog } from '@/components/workstreams/EditWorkstreamDialog';
 import { WorkstreamMenu } from '@/components/workstreams/WorkstreamMenu';
+import { BriefEditor } from '@/components/workstreams/BriefEditor';
+import { SuggestQuestions } from '@/components/workstreams/SuggestQuestions';
 import { FoundSources } from '@/components/workstreams/FoundSources';
 import { foundSources } from '@/lib/workstreams/found';
 import { exaConfigured } from '@/lib/exa/client';
@@ -68,6 +70,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 					</p>
 				)}
 				{/* Brief: the topic's questions, each a chat in Explore */}
+				{tab === 'brief' && <BriefEditor id={w.id} initial={{ aim: w.aim, useCase: w.useCase, scope: w.scope }} />}
 				{tab === 'brief' && (
 					<section aria-label="Questions" className="rounded-xl border border-border bg-card p-4 text-sm">
 						<h2 className="mb-1 flex items-baseline gap-2 font-medium">
@@ -85,6 +88,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 							))}
 						</ol>
 						{addQuestion}
+						<SuggestQuestions id={w.id} name={w.name} dueOn={editing.dueOn} questions={questions.map((q) => ({ id: q.id, text: q.text }))} />
 					</section>
 				)}
 				{/* Report: saved answers under their question */}

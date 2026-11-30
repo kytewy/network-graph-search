@@ -9,6 +9,7 @@ import { useContextStore } from '@/lib/stores/context-store';
 import { clearWorkspace, restoreSnapshot, takeSnapshot, useWorkspaceGoal, type Snapshot } from '@/lib/workspace/keep';
 import { useRecentSearches } from '@/lib/stores/recent-searches';
 import type { StepId } from './steps';
+import { topicLine, type Brief } from './brief';
 
 export type OpenWorkstream = { id: string; name: string; step: StepId };
 type Status = 'idle' | 'saving' | 'saved' | 'error';
@@ -61,7 +62,7 @@ export function keepWorkstreamSaved(delayMs = 1_500): () => void {
 export async function openWorkstream(id: string): Promise<boolean> {
 	const response = await fetch(`/api/workstreams/${id}/session`).catch(() => null);
 	if (!response?.ok) return false;
-	const { name, goal, step, session } = (await response.json()) as { name: string; goal: string | null; step: StepId; session: Snapshot | null };
+	const { name, goal, step, session, ...brief } = (await response.json()) as { name: string; goal: string | null; step: StepId; session: Snapshot | null } & Brief;
 	// Close the one that's open first, so clearing the screen isn't saved into it
 	useCurrentWorkstream.setState({ current: null, status: 'idle' });
 	clearWorkspace();
@@ -78,8 +79,12 @@ export async function openWorkstream(id: string): Promise<boolean> {
 	// An older workstream's purpose becomes its first question
 	const { chats, activeChatId, setChatGoal } = useContextStore.getState();
 	if (goal?.trim() && !chats.some((c) => c.goal)) setChatGoal(chats[0]?.id ?? activeChatId, goal);
-	// The AI hears the topic (the workstream's name) with every question, and each chat's own question
-	useWorkspaceGoal.setState({ goal: name });
+	// The AI hears the topic (its name, and from the Brief what it's trying to answer and what for) with every
+	// question, and each chat's own question
+	useWorkspaceGoal.setState({ goal: topicLine(name, brief) });
+	// Searches start from the Brief's scope
+	useAppStore.getState().setSearchScope('continents', brief.scope?.continents ?? []);
+	useAppStore.getState().setSearchScope('published', brief.scope?.published ?? []);
 	useCurrentWorkstream.setState({ current: { id, name, step }, status: 'saved' });
 	lastSent = JSON.stringify({ session: takeSnapshot() });
 	return true;

@@ -1,5 +1,6 @@
 /** Workstreams in Postgres: the list with its counts, one workstream, and creating one. Server only. */
 import { db } from '@/lib/db/client';
+import type { BriefScope } from './brief';
 import type { CreateWorkstream } from '@/lib/contracts/workstreams';
 import type { z } from 'zod';
 import type { updateWorkstreamSchema } from '@/lib/contracts/workstreams';
@@ -11,6 +12,10 @@ export type Workstream = {
 	id: string;
 	name: string;
 	goal: string | null;
+	/** The Brief: what it's trying to answer, what it's for, the scope its searches start from */
+	aim: string | null;
+	useCase: string | null;
+	scope: BriefScope | null;
 	dueOn: Date | null;
 	step: StepId;
 	updatedAt: Date;
@@ -27,7 +32,7 @@ export type Workstream = {
 };
 
 const COLUMNS = (sql: ReturnType<typeof db>) => sql`
-	w.id, w.name, w.goal, w.due_on AS "dueOn", w.step, w.updated_at AS "updatedAt", w.archived_at AS "archivedAt",
+	w.id, w.name, w.goal, w.aim, w.use_case AS "useCase", w.scope, w.due_on AS "dueOn", w.step, w.updated_at AS "updatedAt", w.archived_at AS "archivedAt",
 	(SELECT count(DISTINCT n->>'id')::int FROM (
 		SELECT jsonb_array_elements(coalesce(w.session->'context', '[]'::jsonb)) AS n
 		UNION ALL SELECT jsonb_array_elements(coalesce(c->'nodes', '[]'::jsonb)) FROM jsonb_array_elements(coalesce(w.session->'chats', '[]'::jsonb)) c
@@ -103,11 +108,24 @@ export async function updateWorkstream(id: string, input: z.infer<typeof updateW
 	return true;
 }
 
-/** A workstream's saved session in Explore (null until something is saved), with its name, goal and step */
-export async function getSession(id: string): Promise<{ name: string; goal: string | null; step: StepId; session: unknown } | null> {
+/** Saves the Brief (only the parts given); false when there's no such workstream */
+export async function updateBrief(id: string, brief: { aim?: string; useCase?: string; scope?: BriefScope }): Promise<boolean> {
+	if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
+	const sql = db();
+	const rows = await sql`
+		UPDATE workstreams SET updated_at = now()
+			${brief.aim === undefined ? sql`` : sql`, aim = ${brief.aim || null}`}
+			${brief.useCase === undefined ? sql`` : sql`, use_case = ${brief.useCase || null}`}
+			${brief.scope === undefined ? sql`` : sql`, scope = ${sql.json(brief.scope as never)}`}
+		WHERE id = ${id} RETURNING id`;
+	return rows.length > 0;
+}
+
+/** A workstream's saved session in Explore (null until something is saved), with its name, goal, step and Brief */
+export async function getSession(id: string): Promise<{ name: string; goal: string | null; step: StepId; session: unknown; aim: string | null; useCase: string | null; scope: BriefScope | null } | null> {
 	if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-	const [row] = await db()<{ name: string; goal: string | null; step: StepId; session: unknown }[]>`
-		SELECT name, goal, step, session FROM workstreams WHERE id = ${id}`;
+	const [row] = await db()<{ name: string; goal: string | null; step: StepId; session: unknown; aim: string | null; useCase: string | null; scope: BriefScope | null }[]>`
+		SELECT name, goal, step, session, aim, use_case AS "useCase", scope FROM workstreams WHERE id = ${id}`;
 	return row ?? null;
 }
 
