@@ -12,6 +12,8 @@ import { WorkstreamMenu } from '@/components/workstreams/WorkstreamMenu';
 import { BriefEditor } from '@/components/workstreams/BriefEditor';
 import { SuggestQuestions } from '@/components/workstreams/SuggestQuestions';
 import { RemoveQuestion } from '@/components/workstreams/RemoveQuestion';
+import { ReportAnswer } from '@/components/workstreams/ReportAnswer';
+import { questionAnswers } from '@/lib/workstreams/answers';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +41,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 	// Saved answers sit under their question; ones from a chat that isn't a question are listed after
 	const saved = await savedAnswers(w.id).catch(() => []);
 	const savedFor = (q: { id: string; text: string }) => saved.filter((a) => a.chatId === q.id || (!a.chatId && a.question === q.text));
+	const answers = tab === 'report' ? await questionAnswers(w.id).catch(() => new Map()) : new Map();
 	const loose = saved.filter((a) => !questions.some((q) => savedFor(q).includes(a)));
 	const docsIn = (receipt: unknown) => (receipt && typeof receipt === 'object' && Array.isArray((receipt as { documents?: unknown[] }).documents) ? (receipt as { documents: unknown[] }).documents.length : 0);
 	const status = (q: { answers: number }) => (
@@ -93,10 +96,18 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 					</section>
 				)}
 				{/* Report: saved answers under their question */}
+				{/* Report: a written answer per question, then the saved answers they come from */}
+				{tab === 'report' && questions.map((q, i) => {
+					const a = answers.get(q.id);
+					return (
+						<ReportAnswer key={q.id} wsId={w.id} questionId={q.id} question={q.text} number={i + 1} savedCount={savedFor(q).length} exploreHref={`/graph?ws=${w.id}`}
+							initial={a ? { short: a.short, points: a.points, gap: a.gap, sources: a.sources, editedText: a.editedText } : null} />
+					);
+				})}
 				{tab === 'report' && (
 				<section aria-label="Saved answers" className="rounded-xl border border-border bg-card p-4 text-sm">
 					<h2 className="mb-1 flex items-baseline gap-2 font-medium">
-						Saved answers
+						Saved answers <span className="font-normal text-muted-foreground">· what the answers above are written from</span>
 						<span className="ml-auto text-xs font-normal tabular-nums text-muted-foreground">
 							{saved.length} saved, by question
 						</span>
@@ -149,14 +160,6 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 						</details>
 					)}
 				</section>
-				)}
-				{/* The written report: drafted from the saved answers above */}
-				{tab === 'report' && (
-					<section aria-label="Report" className="flex flex-wrap items-baseline gap-2 rounded-xl border border-dashed border-border px-4 py-3 text-sm">
-						<span className="font-medium">Report draft</span>
-						<span className="text-muted-foreground">Write it up from your saved answers</span>
-						<span className="ml-auto text-xs text-muted-foreground">coming next</span>
-					</section>
 				)}
 			</div>
 		</main>
