@@ -53,6 +53,22 @@ The goal is a product people can **trust**: every claim cites a passage, gaps ar
 - **The Brief** holds the aim, use case and scope, a "Suggest questions" button, and a way to remove empty questions.
 - **The Report** shows one answer card per question: source tags show the passage, gaps are linked, and answers can be edited or rewritten with a confirmation. Clicking a question opens Explore with that chat (`/graph?ws=…&chat=…`).
 
+**Answer model (decided Dec 1)**
+- **Stay on OpenAI `gpt-4o-mini`** for writing Report answers through the Dec 10 sessions. `ANSWER_MODEL` can switch it (a `vendor/model` id runs on OpenRouter), but don't change the default without asking.
+- Citation evals, same 20 questions, judge `gpt-4o` (results in `evals/results/`):
+
+  | Writer | Supported | Partial | Note |
+  |---|---|---|---|
+  | gpt-4o-mini, old prompt (baseline) | 92.0% | 8.0% | |
+  | gpt-4o-mini, new prompt | 90.4% | 9.6% | Same as baseline within noise |
+  | gpt-4.1-mini | 84.6% | 14.1% | Longer, denser points |
+  | gpt-4o | 96.8% | 3.2% | Judged by itself, so not a fair score |
+  | claude-haiku-5.5 (OpenRouter) | 96.1% | 3.9% | Best fair score; revisit after the sessions |
+
+- The Sonnet 5.5 run did not finish because the OpenRouter key ran out of credit.
+- Answers are capped at 1,200 output tokens (`ANSWER_MAX_TOKENS`).
+- Missed by every OpenAI writer: "deep fake" disclosure widened to all AI content.
+
 ## 4. How Wyatt likes to work
 
 - **Mock-up first** for anything visible: an inline sketch or a before/after picture. Wait for "go".
@@ -95,8 +111,19 @@ The goal is a product people can **trust**: every claim cites a passage, gaps ar
 
 ## 6. Where things stand
 
-- **main** has everything up to the Report and question→chat work.
-- **`p7/evals` is not merged yet** (commit 1fcf748). It contains:
+- **Dec 1:** tasks 1, 2, 5 and 6 below are done and merged:
+  - evals run;
+  - answer-model setting;
+  - `render.yaml` deploy fix;
+  - password, Sign out and $5 daily spend cap.
+- Wyatt is setting up Render by hand on the old `network-graph-search` service. It needs:
+  - `SITE_PASSWORD`;
+  - `DATABASE_URL` from Render Postgres;
+  - `PINECONE_HOST` renamed to `PINECONE_INDEX_HOST`;
+  - the pre-deploy command `node scripts/migrate.mjs`;
+  - the health check `/api/db-health`.
+- To run evals locally with a password in `.env`, start with `SITE_PASSWORD= docker compose up -d app`.
+- **`p7/evals` is merged.** It contains:
   - `evals/questions.json`: 20 questions, each with the title prefixes it should find;
   - `lib/evals/scoring.ts`: recall@10, MRR, the judge prompt and the verdict parser;
   - `app/api/dev/evals/route.ts` (dev only): `?kind=retrieval|citations&limit=N`. It writes answers with gpt-4o-mini from the top 6 results, judges each point with gpt-4o, and saves results to `evals/results/<date>-<kind>.json`;
