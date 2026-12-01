@@ -34,6 +34,10 @@ services:
         sync: false
       - key: SITE_PASSWORD
         sync: false # the shared password testers enter
+      - key: ANSWER_MODEL
+        value: gpt-4o-mini # a vendor/model id (anthropic/...) runs on OpenRouter
+      - key: OPENROUTER_API_KEY
+        sync: false # only needed for an OpenRouter ANSWER_MODEL
       - key: DAILY_SPEND_CAP_USD
         value: "5" # OpenAI and Exa spend per day, estimated
 

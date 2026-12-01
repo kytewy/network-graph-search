@@ -3,12 +3,12 @@ import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
 import { citationScore, firstHit, judgePrompt, parseVerdict, retrievalScore, type EvalQuestion, type Verdict } from '@/lib/evals/scoring';
 import { answerPrompt, cleanAnswer, type AnswerSource } from '@/lib/workstreams/answer-writing';
-import { getJSONCompletion, openai, parseJSONObject } from '@/lib/utils/openai-client';
+import { answerModel, getAnswerCompletion, openai, parseJSONObject } from '@/lib/utils/openai-client';
 
 export const runtime = 'nodejs';
 export const maxDuration = 900;
 
-/** The judge: a stronger model than the writer (gpt-4o-mini), so it isn't grading its own work */
+/** The judge: fixed, and stronger than the writer, so it isn't grading its own work and runs stay comparable */
 const JUDGE_MODEL = 'gpt-4o';
 const TOPIC = 'Research on AI regulation: the EU AI Act, and AI rules in Canada and the US';
 type Node = { label: string; content: string; passages?: { text: string }[] };
@@ -17,12 +17,13 @@ type Node = { label: string; content: string; passages?: { text: string }[] };
  * Dev only: runs Lantern's evals against the running app and saves the results in evals/results/.
  * ?kind=retrieval: does search put the right document in the top 10? ?kind=citations: write each question's
  * answer with the Report's own prompt, then a judge checks every point against the passage it cites.
- * ?limit=5 runs the first few questions only.
+ * ?limit=5 runs the first few questions only. ?model= picks the writer (default ANSWER_MODEL), to compare models.
  */
 export async function GET(request: NextRequest) {
 	if (process.env.NODE_ENV === 'production') return NextResponse.json({ error: 'Not found' }, { status: 404 });
 	const kind = request.nextUrl.searchParams.get('kind') === 'citations' ? 'citations' : 'retrieval';
 	const limit = Number(request.nextUrl.searchParams.get('limit')) || undefined;
+	const writer = request.nextUrl.searchParams.get('model')?.trim() || answerModel();
 	const questions = (JSON.parse(await readFile(path.join(process.cwd(), 'evals', 'questions.json'), 'utf8')) as EvalQuestion[]).slice(0, limit);
 
 	const search = async (query: string): Promise<Node[]> => {
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
 		for (const q of questions) {
 			const nodes = (await search(q.question)).slice(0, 6);
 			const sources: AnswerSource[] = nodes.map((n, i) => ({ key: `S${i + 1}`, id: n.label, title: n.label, url: null, quote: (n.passages?.map((p) => p.text).join('\n…\n') || n.content).slice(0, 1_200) }));
-			const answer = cleanAnswer(await getJSONCompletion(answerPrompt(q.question, TOPIC, [], sources, [])), sources.map((s) => s.key));
+			const answer = cleanAnswer(await getAnswerCompletion(answerPrompt(q.question, TOPIC, [], sources, []), writer), sources.map((s) => s.key));
 			for (const point of answer?.points ?? []) {
 				const source = sources.find((s) => s.key === point.source);
 				let verdict: Verdict | 'no-source' = 'no-source', reason = 'The point names no real source';
@@ -55,10 +56,10 @@ export async function GET(request: NextRequest) {
 	}
 
 	const score = kind === 'retrieval' ? retrievalScore(cases.map((c) => c.rank as number | null)) : citationScore(cases.map((c) => c.verdict as Verdict | 'no-source'));
-	const run = { kind, date: new Date().toISOString(), writer: 'gpt-4o-mini', ...(kind === 'citations' && { judge: JUDGE_MODEL }), questions: questions.length, score, cases };
+	const run = { kind, date: new Date().toISOString(), ...(kind === 'citations' && { writer, judge: JUDGE_MODEL }), questions: questions.length, score, cases };
 	const dir = path.join(process.cwd(), 'evals', 'results');
 	await mkdir(dir, { recursive: true });
-	const file = path.join(dir, `${run.date.slice(0, 16).replace(/[:T]/g, '-')}-${kind}.json`);
+	const file = path.join(dir, `${run.date.slice(0, 16).replace(/[:T]/g, '-')}-${kind}${kind === 'citations' ? `-${writer.replace(/[^a-z0-9.-]+/gi, '_')}` : ''}.json`);
 	await writeFile(file, JSON.stringify(run, null, '\t'));
 	return NextResponse.json({ saved: path.relative(process.cwd(), file), score, misses: cases.filter((c) => c.rank === null || (c.verdict && c.verdict !== 'supported')) });
 }

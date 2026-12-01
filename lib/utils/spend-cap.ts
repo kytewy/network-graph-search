@@ -9,7 +9,7 @@
 export const SPEND_CAP_MESSAGE = "Today's usage limit is reached. It resets at midnight UTC.";
 
 /** Estimated cost of one call, in dollars (on the high side, so the cap errs towards stopping early) */
-export const COST_USD = { llm: 0.005, exa: 0.01, exaAgent: 0.1 } as const;
+export const COST_USD = { llm: 0.005, openrouter: 0.02, exa: 0.01, exaAgent: 0.1 } as const;
 
 const DEFAULT_CAP_USD = 5;
 /** Totals are kept in thousandths of a dollar so adding small costs stays exact */
@@ -21,6 +21,8 @@ let spent = 0;
 export function costOf(url: string): number {
 	const { hostname, pathname } = new URL(url);
 	if (hostname === 'api.openai.com') return COST_USD.llm;
+	// Stronger models through OpenRouter cost more per answer
+	if (hostname === 'openrouter.ai') return COST_USD.openrouter;
 	if (hostname === 'api.exa.ai') return pathname.startsWith('/responses') ? COST_USD.exaAgent : COST_USD.exa;
 	return 0;
 }

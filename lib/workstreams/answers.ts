@@ -1,7 +1,7 @@
 /** The Report's written answers: one per question, written from the sources behind its saved answers. Server only. */
 import { db } from '@/lib/db/client';
 import { searchPassages } from '@/lib/services/vector_search';
-import { getJSONCompletion } from '@/lib/utils/openai-client';
+import { getAnswerCompletion } from '@/lib/utils/openai-client';
 import { answerPrompt, cleanAnswer, coverageNotes, type AnswerPoint, type AnswerSource } from './answer-writing';
 import { topicLine } from './brief';
 import { questionsOf } from './questions';
@@ -47,7 +47,7 @@ export async function writeAnswer(id: string, questionId: string): Promise<Quest
 	})).filter((s) => s.quote);
 
 	const notes = coverageNotes(docs, ws.scope?.continents ?? []);
-	const raw = await getJSONCompletion(answerPrompt(question.text, topicLine(ws.name, ws), saved.map((a) => a.body), sources, notes));
+	const raw = await getAnswerCompletion(answerPrompt(question.text, topicLine(ws.name, ws), saved.map((a) => a.body), sources, notes));
 	const answer = cleanAnswer(raw, sources.map((s) => s.key));
 	if (!answer) throw new Error('The AI didn’t return an answer');
 	// Kept for the Report: each source with a shorter quote, to show where a point came from

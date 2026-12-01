@@ -52,6 +52,35 @@ export async function getJSONCompletion(prompt: string) {
 	return parseJSONObject(response.choices[0].message.content);
 }
 
+export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+
+/** The model that writes Report answers. A "vendor/model" id (e.g. anthropic/claude-sonnet-4.5) runs on OpenRouter */
+export function answerModel(env: NodeJS.ProcessEnv = process.env): string {
+	return env.ANSWER_MODEL?.trim() || 'gpt-4o-mini';
+}
+
+let _openrouter: OpenAI | null = null;
+
+function openRouterClient(): OpenAI {
+	if (!process.env.OPENROUTER_API_KEY) throw new Error('OPENROUTER_API_KEY is not set: it is needed for a vendor/model ANSWER_MODEL');
+	if (!_openrouter) {
+		_openrouter = new OpenAI({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: OPENROUTER_BASE_URL, ...OPENAI_SETTINGS, fetch: cappedFetch });
+	}
+	return _openrouter;
+}
+
+/** A JSON reply from the answer model (ANSWER_MODEL unless one is given, as the evals do to compare models) */
+export async function getAnswerCompletion(prompt: string, model = answerModel()) {
+	const client = model.includes('/') ? openRouterClient() : openai;
+	const response = await client.chat.completions.create({
+		model,
+		messages: [{ role: 'user', content: prompt }],
+		response_format: { type: 'json_object' },
+		temperature: 0.3,
+	});
+	return parseJSONObject(response.choices[0].message.content);
+}
+
 /**
  * Parses a model reply as a JSON object. Broken, truncated or non-object
  * replies give {} so callers fall back to defaults instead of throwing.

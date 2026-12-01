@@ -26,6 +26,8 @@ export function answerPrompt(question: string, topic: string, saved: string[], s
 		notes.length ? `Coverage facts: ${notes.join(' ')}` : '',
 		'Write the answer for a report. Answer JSON {"short": "1-2 sentence direct answer", "points": [{"text": "one key finding, under 25 words", "source": "S1"}], "gap": "the single most important thing the sources do not cover, under 15 words"}.',
 		'Give 2 to 4 points. Every point must come from a passage and name its source key. Do not invent figures. The gap may use the coverage facts.',
+		'Keep each point as narrow as its passage: keep its conditions, limits, scope words, names and figures, and do not widen a rule to cases the passage does not name.',
+		`Keep the passage's force: where it says "should" or explains why, do not turn it into "must" or "is banned". When a recital (an explanation) and an article (the binding text) say the same thing, cite the article.`,
 	].filter(Boolean).join('\n\n');
 }
 

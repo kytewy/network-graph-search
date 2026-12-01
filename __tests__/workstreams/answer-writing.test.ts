@@ -39,3 +39,17 @@ describe('writing an answer', () => {
 		expect(text).toBe('In short.\n\n- Point [EdWeek]\n- Other\n\nGap: rural');
 	});
 });
+
+describe('the answer stays as narrow as its passage', () => {
+	const prompt = answerPrompt('Q?', 'Topic', [], [{ key: 'S1', id: 'a', title: 'A', url: null, quote: 'text' }], []);
+
+	it('asks to keep the passage’s conditions, scope words and figures', () => {
+		expect(prompt).toMatch(/conditions/i);
+		expect(prompt).toMatch(/do not widen/i);
+	});
+
+	it('asks for "should" where the passage only explains intent, and for the binding text over the explanation', () => {
+		expect(prompt).toMatch(/should/);
+		expect(prompt).toMatch(/recital/i);
+	});
+});
