@@ -1,0 +1,30 @@
+[
+	{
+		"name": "Taking an AI startup into Europe",
+		"aim": "What must our AI startup do to sell in Europe under the EU AI Act and related EU rules, and what should we do first?",
+		"useCase": "A US AI startup opening in the EU next year. Its products: a customer support chatbot, a marketing copy generator built on a general-purpose model, and résumé screening for hiring. The output is a launch checklist for the founders.",
+		"scope": { "continents": ["Europe"], "published": [] },
+		"questions": [
+			"Does the EU AI Act apply to a company based outside the EU?",
+			"Which of our products count as prohibited, high-risk or lower-risk under the AI Act?",
+			"What must we do before launching a high-risk system such as résumé screening?",
+			"What must we tell people when they talk to our chatbot or read AI-generated content?",
+			"What do we owe when we build on a general-purpose AI model someone else made?",
+			"When does each obligation start to apply, and what are the fines?"
+		]
+	},
+	{
+		"name": "AI and cloud at New York universities",
+		"aim": "Which US and New York laws and rules should universities weigh when they adopt AI tools and cloud computing?",
+		"useCase": "Talking points for a cloud provider's account lead meeting university IT, legal and research leaders in the New York area.",
+		"scope": { "continents": ["North America"], "published": [] },
+		"questions": [
+			"What do FERPA and other federal student-privacy rules require of cloud AI tools?",
+			"What does New York law require of vendors that hold student data?",
+			"What rules apply when AI is used in hiring or other decisions about people in New York?",
+			"Are there New York limits on facial recognition or biometrics on campus?",
+			"Which federal rules on AI and research security affect university computing?",
+			"Which other US states' AI laws should a New York university watch?"
+		]
+	}
+]
