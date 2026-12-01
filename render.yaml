@@ -1,21 +1,41 @@
+# Render Blueprint for Lantern: one web service (Docker) and one Postgres database.
+# Secrets marked "sync: false" are entered in the Render dashboard, never here.
 services:
   - type: web
-    name: network-graph-search
-    env: docker
+    name: lantern
+    runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: free # or starter/standard
+    plan: starter # 0.5 CPU, 512 MB, $7/month
+    region: oregon # must match the database's region
+    # Applies new files in db/migrations before each deploy goes live
+    preDeployCommand: node scripts/migrate.mjs
+    # Checks the app and its database connection
+    healthCheckPath: /api/db-health
     envVars:
       - key: NODE_ENV
         value: production
       - key: PYTHON_PATH
         value: /usr/bin/python3
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lantern-db
+          property: connectionString
       - key: PINECONE_API_KEY
-        sync: false # Set manually (secret)
-      - key: PINECONE_HOST
-        sync: false # Set manually (secret)
+        sync: false
+      - key: PINECONE_INDEX_HOST
+        sync: false # optional: the index host URL
       - key: PINECONE_INDEX_NAME
         value: network-graph
       - key: PINECONE_NAMESPACE
-        value: example-namespace
+        value: example-namespace # must match the namespace the library was uploaded to
       - key: OPENAI_API_KEY
-        sync: false # Set manually (secret)
+        sync: false
+      - key: EXA_API_KEY
+        sync: false
+
+databases:
+  - name: lantern-db
+    databaseName: network_graph
+    user: app
+    plan: basic-256mb # set to the plan chosen in the dashboard
+    region: oregon
