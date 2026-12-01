@@ -1,6 +1,7 @@
 # CLAUDE.md
 
 Guidance for Claude when working in this repository. Read this and `docs/architecture-plan.md` at the start of every session.
+Read docs/HANDOFF.md at the start of every session.
 
 ## Project
 
