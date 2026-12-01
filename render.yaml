@@ -40,6 +40,8 @@ services:
         sync: false # only needed for an OpenRouter ANSWER_MODEL
       - key: DAILY_SPEND_CAP_USD
         value: "5" # OpenAI and Exa spend per day, estimated
+      - key: ALLOW_TAG_WRITES
+        value: "true" # saving anything (workstreams, answers, sources); SITE_PASSWORD keeps strangers out
 
 databases:
   - name: lantern-db

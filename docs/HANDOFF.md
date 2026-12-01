@@ -121,7 +121,9 @@ The goal is a product people can **trust**: every claim cites a passage, gaps ar
   - `DATABASE_URL` from Render Postgres;
   - `PINECONE_HOST` renamed to `PINECONE_INDEX_HOST`;
   - the pre-deploy command `node scripts/migrate.mjs`;
-  - the health check `/api/db-health`.
+  - the health check `/api/db-health`;
+  - `ALLOW_TAG_WRITES=true`. Without it, production is read-only: no workstreams, saved answers, Report or added sources. The name is old; it now gates every save, and the password keeps strangers out.
+- **Seeding the tester workstreams:** run `node scripts/seed-workstreams.mjs` once in the Render Shell, after the first deploy (`DATABASE_URL` is already set there). Locally it's `docker compose exec app npm run db:seed`. It adds the workstreams in `db/seeds/workstreams.json` (Brief and questions, no answers) and skips any whose name exists.
 - To run evals locally with a password in `.env`, start with `SITE_PASSWORD= docker compose up -d app`.
 - **`p7/evals` is merged.** It contains:
   - `evals/questions.json`: 20 questions, each with the title prefixes it should find;
@@ -152,7 +154,7 @@ The goal is a product people can **trust**: every claim cites a passage, gaps ar
    - Turn off the old onrender demo.
    - Wyatt does all the account and payment steps.
 6. **Access and cost.** Add shared-password middleware and a daily spend cap.
-7. **Seed data.** Seed an "EU AI Act readiness" workstream, plus one on the testers' topic.
+7. **Seed data.** Done Dec 1. Two workstreams: "Taking an AI startup into Europe" and "AI and cloud at New York universities" (for Wyatt's friend selling Azure to universities). The New York one relies on Web search, since the library has little US law.
 8. **Freeze on Dec 8.**
 
 **Later**

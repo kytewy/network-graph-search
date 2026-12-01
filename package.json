@@ -34,6 +34,7 @@
     "eval:retrieval": "curl -s --max-time 300 \"http://localhost:3000/api/dev/evals?kind=retrieval\"",
     "eval:citations": "curl -s --max-time 900 \"http://localhost:3000/api/dev/evals?kind=citations\"",
     "db:migrate": "node scripts/migrate.mjs",
+    "db:seed": "node scripts/seed-workstreams.mjs",
     "db:import-index": "node scripts/import-index.mjs",
     "db:index-passages": "node scripts/index-passages.mjs",
     "db:index-dates": "node scripts/index-dates.mjs",
