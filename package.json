@@ -36,6 +36,7 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node scripts/seed-workstreams.mjs",
     "db:import-index": "node scripts/import-index.mjs",
+    "db:import-ai-act": "node scripts/import-ai-act.mjs",
     "db:index-passages": "node scripts/index-passages.mjs",
     "db:index-dates": "node scripts/index-dates.mjs",
     "docker:build": "docker build -t network-graph-search .",
