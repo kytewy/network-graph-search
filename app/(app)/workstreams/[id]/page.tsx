@@ -11,6 +11,7 @@ import { EditWorkstreamDialog } from '@/components/workstreams/EditWorkstreamDia
 import { WorkstreamMenu } from '@/components/workstreams/WorkstreamMenu';
 import { BriefEditor } from '@/components/workstreams/BriefEditor';
 import { SuggestQuestions } from '@/components/workstreams/SuggestQuestions';
+import { RemoveQuestion } from '@/components/workstreams/RemoveQuestion';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,6 +81,10 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 									<span className="min-w-0 flex-1">{q.text}</span>
 									{status(q)}
 									<Link href={`/graph?ws=${w.id}`} className="shrink-0 text-[13px] text-primary hover:underline">Explore →</Link>
+									{/* Only an empty question can go: no answers in its chat, nothing saved from it */}
+									{q.answers === 0 && savedFor(q).length === 0 && (
+										<RemoveQuestion id={w.id} name={w.name} dueOn={editing.dueOn} questions={questions.map((x) => ({ id: x.id, text: x.text }))} remove={q.id} />
+									)}
 								</li>
 							))}
 						</ol>
