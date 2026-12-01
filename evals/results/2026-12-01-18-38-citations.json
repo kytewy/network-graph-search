@@ -1,0 +1,691 @@
+{
+	"kind": "citations",
+	"date": "2026-12-01T18:38:34.024Z",
+	"writer": "gpt-4o-mini",
+	"judge": "gpt-4o",
+	"questions": 20,
+	"score": {
+		"points": 75,
+		"supported": 0.92,
+		"partial": 0.08,
+		"unsupported": 0,
+		"no-source": 0
+	},
+	"cases": [
+		{
+			"id": "prohibited",
+			"question": "Which AI practices are prohibited?",
+			"claim": "Prohibited practices include manipulative techniques that distort decision-making.",
+			"source": "Article 5: Prohibited AI Practices",
+			"passage": "The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person’s consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability to make an informed decision, thereby causing them to take a decision that they would not have otherwise taken in a manner that causes or is reasonably likely to cause that person, another person or group of persons significant harm; Related: Recital 29 (b) the placing on the market, the putting into service or the use of an AI system that exploits any of the vulnerabilities of a natural person or a specific group of persons due to their age, disability or a specific social or economic situation, with the objective, or the effect, of materially distorting the behaviour of that person or a person belonging to that group in a manner that causes or is reasonably likely to cause that person or another person significant harm; Related: Recital 29 (c) the placing on the market, the putting into se",
+			"verdict": "supported",
+			"reason": "The passage explicitly mentions manipulative techniques that distort decision-making."
+		},
+		{
+			"id": "prohibited",
+			"question": "Which AI practices are prohibited?",
+			"claim": "Exploitation of vulnerabilities due to age or disability is prohibited.",
+			"source": "Article 5: Prohibited AI Practices",
+			"passage": "The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person’s consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability to make an informed decision, thereby causing them to take a decision that they would not have otherwise taken in a manner that causes or is reasonably likely to cause that person, another person or group of persons significant harm; Related: Recital 29 (b) the placing on the market, the putting into service or the use of an AI system that exploits any of the vulnerabilities of a natural person or a specific group of persons due to their age, disability or a specific social or economic situation, with the objective, or the effect, of materially distorting the behaviour of that person or a person belonging to that group in a manner that causes or is reasonably likely to cause that person or another person significant harm; Related: Recital 29 (c) the placing on the market, the putting into se",
+			"verdict": "supported",
+			"reason": "The passage explicitly states that exploiting vulnerabilities due to age or disability is prohibited."
+		},
+		{
+			"id": "prohibited",
+			"question": "Which AI practices are prohibited?",
+			"claim": "Social scoring by AI systems that leads to discrimination is banned.",
+			"source": "Recital R31",
+			"passage": "AI systems providing social scoring of natural persons by public or private actors may lead to discriminatory outcomes and the exclusion of certain groups. They may violate the right to dignity and non-discrimination and the values of equality and justice. Such AI systems evaluate or classify natural persons or groups thereof on the basis of multiple data points related to their social behaviour in multiple contexts or known, inferred or predicted personal or personality characteristics over certain periods of time. The social score obtained from such AI systems may lead to the detrimental or unfavourable treatment of natural persons or whole groups thereof in social contexts, which are unrelated to the context in which the data was originally generated or collected or to a detrimental treatment that is disproportionate or unjustified to the gravity of their social behaviour. AI systems entailing such unacceptable scoring practices and leading to such detrimental or unfavourable outcomes should therefore be prohibited. That prohibition should not affect lawful evaluation practices of natural persons that are carried out for a specific purpose in accordance with Union and national l",
+			"verdict": "partial",
+			"reason": "The passage suggests a prohibition but does not confirm an existing ban."
+		},
+		{
+			"id": "prohibited",
+			"question": "Which AI practices are prohibited?",
+			"claim": "AI practices contradicting human dignity and fundamental rights are prohibited.",
+			"source": "Recital R28",
+			"passage": "Aside from the many beneficial uses of AI, it can also be misused and provide novel and powerful tools for manipulative, exploitative and social control practices. Such practices are particularly harmful and abusive and should be prohibited because they contradict Union values of respect for human dignity, freedom, equality, democracy and the rule of law and fundamental rights enshrined in the Charter, including the right to nondiscrimination, to data protection and to privacy and the rights of the child.",
+			"verdict": "supported",
+			"reason": "The passage states that AI practices contradicting human dignity and fundamental rights should be prohibited."
+		},
+		{
+			"id": "high-risk",
+			"question": "When is an AI system classified as high-risk?",
+			"claim": "High-risk AI systems include those used in safety components requiring conformity assessment.",
+			"source": "Article 6: Classification Rules for High-Risk AI Systems",
+			"passage": "1. Irrespective of whether an AI system is placed on the market or put into service independently of the products referred to in points (a) and (b), that AI system shall be considered to be high-risk where both of the following conditions are fulfilled: (a) the AI system is intended to be used as a safety component of a product, or the AI system is itself a product, covered by the Union harmonisation legislation listed in Annex I; (b) the product whose safety component pursuant to point (a) is the AI system, or the AI system itself as a product, is required to undergo a third-party conformity assessment, with a view to the placing on the market or the putting into service of that product pursuant to the Union harmonisation legislation listed in Annex I. Related: Recitals 47, 50, and 51 2. In addition to the high-risk AI systems referred to in paragraph 1, AI systems referred to in Annex III shall be considered to be high-risk. Related: Recitals 48, 52, 54, 55, 56, 57, 58, 59, 60, 61, 62, and 63 3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered to be high-risk where it does not pose a significant risk of harm to the health, safety or fu",
+			"verdict": "supported",
+			"reason": "The passage states that AI systems used as safety components requiring third-party conformity assessment are considered high-risk."
+		},
+		{
+			"id": "high-risk",
+			"question": "When is an AI system classified as high-risk?",
+			"claim": "Stand-alone high-risk AI systems pose significant harm to health, safety, or rights.",
+			"source": "Recital R52",
+			"passage": "As regards stand-alone AI systems, namely high-risk AI systems other than those that are safety components of products, or that are themselves products, it is appropriate to classify them as high-risk if, in light of their intended purpose, they pose a high risk of harm to the health and safety or the fundamental rights of persons, taking into account both the severity of the possible harm and its probability of occurrence and they are used in a number of specifically pre-defined areas specified in this Regulation. The identification of those systems is based on the same methodology and criteria envisaged also for any future amendments of the list of high-risk AI systems that the Commission should be empowered to adopt, via delegated acts, to take into account the rapid pace of technological development, as well as the potential changes in the use of AI systems.",
+			"verdict": "supported",
+			"reason": "The passage states that stand-alone high-risk AI systems can pose harm to health, safety, or rights."
+		},
+		{
+			"id": "high-risk",
+			"question": "When is an AI system classified as high-risk?",
+			"claim": "AI systems for justice and democratic processes are classified as high-risk due to their impact.",
+			"source": "Recital R61",
+			"passage": "Certain AI systems intended for the administration of justice and democratic processes should be classified as high-risk, considering their potentially significant impact on democracy, the rule of law, individual freedoms as well as the right to an effective remedy and to a fair trial. In particular, to address the risks of potential biases, errors and opacity, it is appropriate to qualify as high-risk AI systems intended to be used by a judicial authority or on its behalf to assist judicial authorities in researching and interpreting facts and the law and in applying the law to a concrete set of facts. AI systems intended to be used by alternative dispute resolution bodies for those purposes should also be considered to be high-risk when the outcomes of the alternative dispute resolution proceedings produce legal effects for the parties. The use of AI tools can support the decision-making power of judges or judicial independence, but should not replace it: the final decision-making must remain a human-driven activity. The classification of AI systems as high-risk should not, however, extend to AI systems intended for purely ancillary administrative activities that do not affect th",
+			"verdict": "supported",
+			"reason": "The passage states that AI systems for justice and democratic processes are high-risk due to their impact."
+		},
+		{
+			"id": "high-risk",
+			"question": "When is an AI system classified as high-risk?",
+			"claim": "Biometric identification systems are high-risk due to potential discriminatory effects.",
+			"source": "Recital R54",
+			"passage": "As biometric data constitutes a special category of personal data, it is appropriate to classify as high-risk several critical-use cases of biometric systems, insofar as their use is permitted under relevant Union and national law. Technical inaccuracies of AI systems intended for the remote biometric identification of natural persons can lead to biased results and entail discriminatory effects. The risk of such biased results and discriminatory effects is particularly relevant with regard to age, ethnicity, race, sex or disabilities. Remote biometric identification systems should therefore be classified as high-risk in view of the risks that they pose. Such a classification excludes AI systems intended to be used for biometric verification, including authentication, the sole purpose of which is to confirm that a specific natural person is who that person claims to be and to confirm the identity of a natural person for the sole purpose of having access to a service, unlocking a device or having secure access to premises. In addition, AI systems intended to be used for biometric categorisation according to sensitive attributes or characteristics protected under Article 9(1) of Regul",
+			"verdict": "supported",
+			"reason": "The passage states that biometric identification systems can lead to discriminatory effects, supporting the claim."
+		},
+		{
+			"id": "risk-management",
+			"question": "What must a risk management system for high-risk AI include?",
+			"claim": "The system must be a continuous iterative process throughout the AI's lifecycle.",
+			"source": "Article 9: Risk Management System",
+			"passage": "1. A risk management system shall be established, implemented, documented and maintained in relation to high-risk AI systems. 2. The risk management system shall be understood as a continuous iterative process planned and run throughout the entire lifecycle of a high-risk AI system, requiring regular systematic review and updating. It shall comprise the following steps: (a) the identification and analysis of the known and the reasonably foreseeable risks that the high-risk AI system can pose to health, safety or fundamental rights when the high-risk AI system is used in accordance with its intended purpose; (b) the estimation and evaluation of the risks that may emerge when the high-risk AI system is used in accordance with its intended purpose, and under conditions of reasonably foreseeable misuse; (c) the evaluation of other risks possibly arising, based on the analysis of data gathered from the post-market monitoring system referred to in Article 72; (d) the adoption of appropriate and targeted risk management measures designed to address the risks identified pursuant to point (a). 3. The risks referred to in this Article shall concern only those which may be reasonably mitigate",
+			"verdict": "supported",
+			"reason": "The passage states that the risk management system is a continuous iterative process throughout the AI's lifecycle."
+		},
+		{
+			"id": "risk-management",
+			"question": "What must a risk management system for high-risk AI include?",
+			"claim": "It should identify and mitigate risks to health, safety, and fundamental rights.",
+			"source": "Recital R65",
+			"passage": "The risk-management system should consist of a continuous, iterative process that is planned and run throughout the entire lifecycle of a high-risk AI system. That process should be aimed at identifying and mitigating the relevant risks of AI systems on health, safety and fundamental rights. The risk-management system should be regularly reviewed and updated to ensure its continuing effectiveness, as well as justification and documentation of any significant decisions and actions taken subject to this Regulation. This process should ensure that the provider identifies risks or adverse impacts and implements mitigation measures for the known and reasonably foreseeable risks of AI systems to the health, safety and fundamental rights in light of their intended purpose and reasonably foreseeable misuse, including the possible risks arising from the interaction between the AI system and the environment within which it operates. The risk-management system should adopt the most appropriate risk-management measures in light of the state of the art in AI. When identifying the most appropriate risk-management measures, the provider should document and explain the choices made and, when relev",
+			"verdict": "supported",
+			"reason": "The passage explicitly states the aim to identify and mitigate risks to health, safety, and fundamental rights."
+		},
+		{
+			"id": "risk-management",
+			"question": "What must a risk management system for high-risk AI include?",
+			"claim": "Documentation of significant decisions and actions is essential for compliance.",
+			"source": "Recital R65",
+			"passage": "The risk-management system should consist of a continuous, iterative process that is planned and run throughout the entire lifecycle of a high-risk AI system. That process should be aimed at identifying and mitigating the relevant risks of AI systems on health, safety and fundamental rights. The risk-management system should be regularly reviewed and updated to ensure its continuing effectiveness, as well as justification and documentation of any significant decisions and actions taken subject to this Regulation. This process should ensure that the provider identifies risks or adverse impacts and implements mitigation measures for the known and reasonably foreseeable risks of AI systems to the health, safety and fundamental rights in light of their intended purpose and reasonably foreseeable misuse, including the possible risks arising from the interaction between the AI system and the environment within which it operates. The risk-management system should adopt the most appropriate risk-management measures in light of the state of the art in AI. When identifying the most appropriate risk-management measures, the provider should document and explain the choices made and, when relev",
+			"verdict": "supported",
+			"reason": "The passage states that documentation of significant decisions and actions is required for compliance."
+		},
+		{
+			"id": "risk-management",
+			"question": "What must a risk management system for high-risk AI include?",
+			"claim": "Technical robustness is crucial to prevent harmful behavior from AI systems.",
+			"source": "Recital R75",
+			"passage": "Technical robustness is a key requirement for high-risk AI systems. They should be resilient in relation to harmful or otherwise undesirable behaviour that may result from limitations within the systems or the environment in which the systems operate (e.g. errors, faults, inconsistencies, unexpected situations). Therefore, technical and organisational measures should be taken to ensure robustness of high-risk AI systems, for example by designing and developing appropriate technical solutions to prevent or minimize harmful or otherwise undesirable behaviour. Those technical solution may include for instance mechanisms enabling the system to safely interrupt its operation (fail-safe plans) in the presence of certain anomalies or when operation takes place outside certain predetermined boundaries. Failure to protect against these risks could lead to safety impacts or negatively affect the fundamental rights, for example due to erroneous decisions or wrong or biased outputs generated by the AI system.",
+			"verdict": "supported",
+			"reason": "The passage states that technical robustness is crucial to prevent harmful behavior from AI systems."
+		},
+		{
+			"id": "data-governance",
+			"question": "What rules apply to the data used to train high-risk AI systems?",
+			"claim": "Data sets must meet quality criteria for training high-risk AI systems.",
+			"source": "Article 10: Data and Data Governance",
+			"passage": "1. High-risk AI systems which make use of techniques involving the training of AI models with data shall be developed on the basis of training, validation and testing data sets that meet the quality criteria referred to in paragraphs 2 to 5 whenever such data sets are used. 2. Training, validation and testing data sets shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system.\n…\n6. For the development of high-risk AI systems not using techniques involving the training of AI models, paragraphs 2 to 5 apply only to the testing data sets.\n…\nThey shall have the appropriate statistical properties, including, where applicable, as regards the persons or groups of persons in relation to whom the high-risk AI system is intended to be used. Those characteristics of the data sets may be met at the level of individual data sets or at the level of a combination thereof. 4. Data sets shall take into account, to the extent required by the intended purpose, the characteristics or elements that are particular to the specific geographical, contextual, behavioural or functional setting within which the high-risk AI system is intended ",
+			"verdict": "supported",
+			"reason": "The passage states that data sets must meet quality criteria for training high-risk AI systems."
+		},
+		{
+			"id": "data-governance",
+			"question": "What rules apply to the data used to train high-risk AI systems?",
+			"claim": "Data governance practices must align with the intended purpose of the AI system.",
+			"source": "Article 10: Data and Data Governance",
+			"passage": "1. High-risk AI systems which make use of techniques involving the training of AI models with data shall be developed on the basis of training, validation and testing data sets that meet the quality criteria referred to in paragraphs 2 to 5 whenever such data sets are used. 2. Training, validation and testing data sets shall be subject to data governance and management practices appropriate for the intended purpose of the high-risk AI system.\n…\n6. For the development of high-risk AI systems not using techniques involving the training of AI models, paragraphs 2 to 5 apply only to the testing data sets.\n…\nThey shall have the appropriate statistical properties, including, where applicable, as regards the persons or groups of persons in relation to whom the high-risk AI system is intended to be used. Those characteristics of the data sets may be met at the level of individual data sets or at the level of a combination thereof. 4. Data sets shall take into account, to the extent required by the intended purpose, the characteristics or elements that are particular to the specific geographical, contextual, behavioural or functional setting within which the high-risk AI system is intended ",
+			"verdict": "supported",
+			"reason": "The passage states that data governance practices must align with the intended purpose of the AI system."
+		},
+		{
+			"id": "data-governance",
+			"question": "What rules apply to the data used to train high-risk AI systems?",
+			"claim": "High-risk AI systems trained on context-specific data are presumed compliant with governance requirements.",
+			"source": "Article 42: Presumption of Conformity with Certain Requirements",
+			"passage": "1. High-risk AI systems that have been trained and tested on data reflecting the specific geographical, behavioural, contextual or functional setting within which they are intended to be used shall be presumed to comply with the relevant requirements laid down in Article 10(4). 2. High-risk AI systems that have been certified or for which a statement of conformity has been issued under a cybersecurity scheme pursuant to Regulation (EU) 2019/881 and the references of which have been published in the Official Journal of the European Union shall be presumed to comply with the cybersecurity requirements set out in Article 15 of this Regulation in so far as the cybersecurity certificate or statement of conformity or parts thereof cover those requirements.",
+			"verdict": "partial",
+			"reason": "The passage specifies compliance with Article 10(4), not general governance requirements."
+		},
+		{
+			"id": "data-governance",
+			"question": "What rules apply to the data used to train high-risk AI systems?",
+			"claim": "Requirements include risk management, data quality, and transparency to mitigate risks.",
+			"source": "Recital R66",
+			"passage": "Requirements should apply to high-risk AI systems as regards risk management, the quality and relevance of data sets used, technical documentation and record-keeping, transparency and the provision of information to deployers, human oversight, and robustness, accuracy and cybersecurity. Those requirements are necessary to effectively mitigate the risks for health, safety and fundamental rights. As no other less trade restrictive measures are reasonably available those requirements are not unjustified restrictions to trade.",
+			"verdict": "supported",
+			"reason": "The passage lists risk management, data quality, and transparency as requirements to mitigate risks."
+		},
+		{
+			"id": "human-oversight",
+			"question": "What human oversight do high-risk AI systems need?",
+			"claim": "Human oversight should prevent risks to health, safety, or fundamental rights.",
+			"source": "Article 14: Human Oversight",
+			"passage": "1. High-risk AI systems shall be designed and developed in such a way, including with appropriate human-machine interface tools, that they can be effectively overseen by natural persons during the period in which they are in use. 2. Human oversight shall aim to prevent or minimise the risks to health, safety or fundamental rights that may emerge when a high-risk AI system is used in accordance with its intended purpose or under conditions of reasonably foreseeable misuse, in particular where such risks persist despite the application of other requirements set out in this Section. 3. The oversight measures shall be commensurate with the risks, level of autonomy and context of use of the high-risk AI system, and shall be ensured through either one or both of the following types of measures: (a) measures identified and built, when technically feasible, into the high-risk AI system by the provider before it is placed on the market or put into service; (b) measures identified by the provider before placing the high-risk AI system on the market or putting it into service and that are appropriate to be implemented by the deployer. 4.\n…\nFor the purpose of implementing paragraphs 1, 2 and 3",
+			"verdict": "supported",
+			"reason": "The passage states that human oversight aims to prevent risks to health, safety, or fundamental rights."
+		},
+		{
+			"id": "human-oversight",
+			"question": "What human oversight do high-risk AI systems need?",
+			"claim": "Oversight measures must be commensurate with the risks and context of use.",
+			"source": "Article 14: Human Oversight",
+			"passage": "1. High-risk AI systems shall be designed and developed in such a way, including with appropriate human-machine interface tools, that they can be effectively overseen by natural persons during the period in which they are in use. 2. Human oversight shall aim to prevent or minimise the risks to health, safety or fundamental rights that may emerge when a high-risk AI system is used in accordance with its intended purpose or under conditions of reasonably foreseeable misuse, in particular where such risks persist despite the application of other requirements set out in this Section. 3. The oversight measures shall be commensurate with the risks, level of autonomy and context of use of the high-risk AI system, and shall be ensured through either one or both of the following types of measures: (a) measures identified and built, when technically feasible, into the high-risk AI system by the provider before it is placed on the market or put into service; (b) measures identified by the provider before placing the high-risk AI system on the market or putting it into service and that are appropriate to be implemented by the deployer. 4.\n…\nFor the purpose of implementing paragraphs 1, 2 and 3",
+			"verdict": "supported",
+			"reason": "The passage explicitly states that oversight measures should be commensurate with the risks and context of use."
+		},
+		{
+			"id": "human-oversight",
+			"question": "What human oversight do high-risk AI systems need?",
+			"claim": "Natural persons overseeing AI systems must have the necessary competence and authority.",
+			"source": "Article 26: Obligations of Deployers of High-Risk AI Systems",
+			"passage": "1. Deployers of high-risk AI systems shall take appropriate technical and organisational measures to ensure they use such systems in accordance with the instructions for use accompanying the systems, pursuant to paragraphs 3 and 6. 2. Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority, as well as the necessary support. 3. The obligations set out in paragraphs 1 and 2, are without prejudice to other deployer obligations under Union or national law and to the deployer’s freedom to organise its own resources and activities for the purpose of implementing the human oversight measures indicated by the provider. 4. Without prejudice to paragraphs 1 and 2, to the extent the deployer exercises control over the input data, that deployer shall ensure that input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system. 5. Deployers shall monitor the operation of the high-risk AI system on the basis of the instructions for use and, where relevant, inform providers in accordance with Article 72. Where deployers have reason to consider that the use of the high-risk AI system in acc",
+			"verdict": "supported",
+			"reason": "The passage states that deployers must assign human oversight to natural persons with the necessary competence, training, and authority."
+		},
+		{
+			"id": "human-oversight",
+			"question": "What human oversight do high-risk AI systems need?",
+			"claim": "High-impact AI systems should enable meaningful human oversight and interpretability.",
+			"source": "The Artificial Intelligence and Data Act (AIDA) – Companion document",
+			"passage": "Human Oversight & Monitoring\n\nHuman Oversight means that high-impact AI systems must be designed and developed in such a way as to enable people managing the operations of the system to exercise meaningful oversight. This includes a level of interpretability appropriate to the context.\n\nMonitoring, through measurement and assessment of high-impact AI systems and their output, is critical in supporting effective human oversight.",
+			"verdict": "supported",
+			"reason": "The passage states that high-impact AI systems should enable meaningful human oversight and interpretability."
+		},
+		{
+			"id": "deployers",
+			"question": "What are deployers of high-risk AI systems required to do?",
+			"claim": "Deployers must take technical and organizational measures for compliance.",
+			"source": "Article 26: Obligations of Deployers of High-Risk AI Systems",
+			"passage": "1. Deployers of high-risk AI systems shall take appropriate technical and organisational measures to ensure they use such systems in accordance with the instructions for use accompanying the systems, pursuant to paragraphs 3 and 6. 2. Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority, as well as the necessary support. 3. The obligations set out in paragraphs 1 and 2, are without prejudice to other deployer obligations under Union or national law and to the deployer’s freedom to organise its own resources and activities for the purpose of implementing the human oversight measures indicated by the provider. 4. Without prejudice to paragraphs 1 and 2, to the extent the deployer exercises control over the input data, that deployer shall ensure that input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system. 5. Deployers shall monitor the operation of the high-risk AI system on the basis of the instructions for use and, where relevant, inform providers in accordance with Article 72. Where deployers have reason to consider that the use of the high-risk AI system in acc",
+			"verdict": "supported",
+			"reason": "The passage states that deployers must take technical and organizational measures for compliance with instructions for use."
+		},
+		{
+			"id": "deployers",
+			"question": "What are deployers of high-risk AI systems required to do?",
+			"claim": "Human oversight must be assigned to competent individuals.",
+			"source": "Article 26: Obligations of Deployers of High-Risk AI Systems",
+			"passage": "1. Deployers of high-risk AI systems shall take appropriate technical and organisational measures to ensure they use such systems in accordance with the instructions for use accompanying the systems, pursuant to paragraphs 3 and 6. 2. Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority, as well as the necessary support. 3. The obligations set out in paragraphs 1 and 2, are without prejudice to other deployer obligations under Union or national law and to the deployer’s freedom to organise its own resources and activities for the purpose of implementing the human oversight measures indicated by the provider. 4. Without prejudice to paragraphs 1 and 2, to the extent the deployer exercises control over the input data, that deployer shall ensure that input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system. 5. Deployers shall monitor the operation of the high-risk AI system on the basis of the instructions for use and, where relevant, inform providers in accordance with Article 72. Where deployers have reason to consider that the use of the high-risk AI system in acc",
+			"verdict": "supported",
+			"reason": "The passage states that human oversight must be assigned to individuals with necessary competence, training, and authority."
+		},
+		{
+			"id": "deployers",
+			"question": "What are deployers of high-risk AI systems required to do?",
+			"claim": "Deployers must monitor AI system operation and inform providers as necessary.",
+			"source": "Article 26: Obligations of Deployers of High-Risk AI Systems",
+			"passage": "1. Deployers of high-risk AI systems shall take appropriate technical and organisational measures to ensure they use such systems in accordance with the instructions for use accompanying the systems, pursuant to paragraphs 3 and 6. 2. Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority, as well as the necessary support. 3. The obligations set out in paragraphs 1 and 2, are without prejudice to other deployer obligations under Union or national law and to the deployer’s freedom to organise its own resources and activities for the purpose of implementing the human oversight measures indicated by the provider. 4. Without prejudice to paragraphs 1 and 2, to the extent the deployer exercises control over the input data, that deployer shall ensure that input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system. 5. Deployers shall monitor the operation of the high-risk AI system on the basis of the instructions for use and, where relevant, inform providers in accordance with Article 72. Where deployers have reason to consider that the use of the high-risk AI system in acc",
+			"verdict": "supported",
+			"reason": "The passage states that deployers must monitor AI system operation and inform providers as necessary."
+		},
+		{
+			"id": "deployers",
+			"question": "What are deployers of high-risk AI systems required to do?",
+			"claim": "Transparency is required for high-risk AI systems to aid understanding and compliance.",
+			"source": "Recital R72",
+			"passage": "To address concerns related to opacity and complexity of certain AI systems and help deployers to fulfil their obligations under this Regulation, transparency should be required for high-risk AI systems before they are placed on the market or put it into service. High-risk AI systems should be designed in a manner to enable deployers to understand how the AI system works, evaluate its functionality, and comprehend its strengths and limitations. High-risk AI systems, should be accompanied by appropriate information in the form of instructions of use. Such information should include the characteristics, capabilities and limitations of performance of the AI system. Those would cover information on possible known and foreseeable circumstances related to the use of the high-risk AI system, including deployer action that may influence system behaviour and performance, under which the AI system can lead to risks to health, safety, and fundamental rights, on the changes that have been pre-determined and assessed for conformity by the provider and on the relevant human oversight measures, including the measures to facilitate the interpretation of the outputs of the AI system by the deployer",
+			"verdict": "supported",
+			"reason": "The passage states transparency is required for high-risk AI systems to aid understanding and compliance."
+		},
+		{
+			"id": "fria",
+			"question": "Who has to carry out a fundamental rights impact assessment?",
+			"claim": "High-risk AI system deployers must assess impacts on fundamental rights.",
+			"source": "Article 27: Fundamental Rights Impact Assessment for High-Risk AI Systems",
+			"passage": "1. Prior to deploying a high-risk AI system referred to in Article 6(2), with the exception of high-risk AI systems intended to be used in the area listed in point 2 of Annex III, deployers that are bodies governed by public law, or are private entities providing public services, and deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment of the impact on fundamental rights that the use of such system may produce. For that purpose, deployers shall perform an assessment consisting of: (a) a description of the deployer’s processes in which the high-risk AI system will be used in line with its intended purpose; (b) a description of the period of time within which, and the frequency with which, each high-risk AI system is intended to be used; (c) the categories of natural persons and groups likely to be affected by its use in the specific context; (d) the specific risks of harm likely to have an impact on the categories of natural persons or groups of persons identified pursuant to point (c) of this paragraph, taking into account the information given by the provider pursuant to Article 13; (e) a description of the implementation ",
+			"verdict": "supported",
+			"reason": "The passage states that deployers of high-risk AI systems must assess impacts on fundamental rights."
+		},
+		{
+			"id": "fria",
+			"question": "Who has to carry out a fundamental rights impact assessment?",
+			"claim": "Private entities linked to public services are also required to assess impacts.",
+			"source": "Recital R96",
+			"passage": "In order to efficiently ensure that fundamental rights are protected, deployers of high-risk AI systems that are bodies governed by public law, or private entities providing public services and deployers of certain high-risk AI systems listed in an annex to this Regulation, such as banking or insurance entities, should carry out a fundamental rights impact assessment prior to putting it into use. Services important for individuals that are of public nature may also be provided by private entities. Private entities providing such public services are linked to tasks in the public interest such as in the areas of education, healthcare, social services, housing, administration of justice. The aim of the fundamental rights impact assessment is for the deployer to identify the specific risks to the rights of individuals or groups of individuals likely to be affected, identify measures to be taken in the case of a materialisation of those risks. The impact assessment should be performed prior to deploying the high-risk AI system, and should be updated when the deployer considers that any of the relevant factors have changed.\n…\nThe impact assessment should identify the deployer’s relevant ",
+			"verdict": "supported",
+			"reason": "The passage states that private entities providing public services must carry out a fundamental rights impact assessment."
+		},
+		{
+			"id": "fria",
+			"question": "Who has to carry out a fundamental rights impact assessment?",
+			"claim": "Law enforcement authorities must complete assessments for biometric identification systems.",
+			"source": "Article 5: Prohibited AI Practices",
+			"passage": "The use of the ‘real-time’ remote biometric identification system in publicly accessible spaces shall be authorised only if the law enforcement authority has completed a fundamental rights impact assessment as provided for in Article 27 and has registered the system in the EU database according to Article 49. However, in duly justified cases of urgency, the use of such systems may be commenced without the registration in the EU database, provided that such registration is completed without undue delay. Related: Recitals 34, 38, 39, 40, and 41 3. For the purposes of paragraph 1, first subparagraph, point (h) and paragraph 2, each use for the purposes of law enforcement of a ‘real-time’ remote biometric identification system in publicly accessible spaces shall be subject to a prior authorisation granted by a judicial authority or an independent administrative authority whose decision is binding of the Member State in which the use is to take place, issued upon a reasoned request and in accordance with the detailed rules of national law referred to in paragraph 5. However, in a duly justified situation of urgency, the use of such system may be commenced without an authorisation provid",
+			"verdict": "partial",
+			"reason": "The passage specifies assessments for 'real-time' remote biometric systems, not all biometric systems."
+		},
+		{
+			"id": "transparency",
+			"question": "What must people be told when they interact with a chatbot or see a deepfake?",
+			"claim": "Deployers of AI systems must disclose when content is artificially generated or manipulated.",
+			"source": "Article 50: Transparency Obligations for Providers and Deployers of Certain AI Systems",
+			"passage": "This obligation shall not apply to the extent the AI systems perform an assistive function for standard editing or do not substantially alter the input data provided by the deployer or the semantics thereof, or where authorised by law to detect, prevent, investigate or prosecute criminal offences. Related: Recital 133 3. Deployers of an emotion recognition system or a biometric categorisation system shall inform the natural persons exposed thereto of the operation of the system, and shall process the personal data in accordance with Regulations (EU) 2016/679 and (EU) 2018/1725 and Directive (EU) 2016/680, as applicable. This obligation shall not apply to AI systems used for biometric categorisation and emotion recognition, which are permitted by law to detect, prevent or investigate criminal offences, subject to appropriate safeguards for the rights and freedoms of third parties, and in accordance with Union law. Related: Recital 132 4. Deployers of an AI system that generates or manipulates image, audio or video content constituting a deep fake, shall disclose that the content has been artificially generated or manipulated. This obligation shall not apply where the use is authoris",
+			"verdict": "partial",
+			"reason": "The passage specifies disclosure for deep fakes, not all AI-generated content."
+		},
+		{
+			"id": "transparency",
+			"question": "What must people be told when they interact with a chatbot or see a deepfake?",
+			"claim": "Natural persons should be notified when interacting with an AI system.",
+			"source": "Recital R132",
+			"passage": "Certain AI systems intended to interact with natural persons or to generate content may pose specific risks of impersonation or deception irrespective of whether they qualify as high-risk or not. In certain circumstances, the use of these systems should therefore be subject to specific transparency obligations without prejudice to the requirements and obligations for high-risk AI systems and subject to targeted exceptions to take into account the special need of law enforcement. In particular, natural persons should be notified that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect taking into account the circumstances and the context of use. When implementing that obligation, the characteristics of natural persons belonging to vulnerable groups due to their age or disability should be taken into account to the extent the AI system is intended to interact with those groups as well. Moreover, natural persons should be notified when they are exposed to AI systems that, by processing their biometric data, can identify or infer the emotions or intentions of those persons o",
+			"verdict": "supported",
+			"reason": "The passage states that natural persons should be notified when interacting with an AI system."
+		},
+		{
+			"id": "transparency",
+			"question": "What must people be told when they interact with a chatbot or see a deepfake?",
+			"claim": "Deepfake content must be clearly labeled to indicate its artificial origin.",
+			"source": "Recital R134",
+			"passage": "Further to the technical solutions employed by the providers of the AI system, deployers who use an AI system to generate or manipulate image, audio or video content that appreciably resembles existing persons, objects, places, entities or events and would falsely appear to a person to be authentic or truthful (deep fakes), should also clearly and distinguishably disclose that the content has been artificially created or manipulated by labelling the AI output accordingly and disclosing its artificial origin. Compliance with this transparency obligation should not be interpreted as indicating that the use of the AI system or its output impedes the right to freedom of expression and the right to freedom of the arts and sciences guaranteed in the Charter, in particular where the content is part of an evidently creative, satirical, artistic, fictional or analogous work or programme, subject to appropriate safeguards for the rights and freedoms of third parties. In those cases, the transparency obligation for deep fakes set out in this Regulation is limited to disclosure of the existence of such generated or manipulated content in an appropriate manner that does not hamper the display o",
+			"verdict": "supported",
+			"reason": "The passage states that deepfake content should be clearly labeled to disclose its artificial origin."
+		},
+		{
+			"id": "transparency",
+			"question": "What must people be told when they interact with a chatbot or see a deepfake?",
+			"claim": "Transparency obligations apply to AI systems that process biometric data.",
+			"source": "Recital R132",
+			"passage": "Certain AI systems intended to interact with natural persons or to generate content may pose specific risks of impersonation or deception irrespective of whether they qualify as high-risk or not. In certain circumstances, the use of these systems should therefore be subject to specific transparency obligations without prejudice to the requirements and obligations for high-risk AI systems and subject to targeted exceptions to take into account the special need of law enforcement. In particular, natural persons should be notified that they are interacting with an AI system, unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect taking into account the circumstances and the context of use. When implementing that obligation, the characteristics of natural persons belonging to vulnerable groups due to their age or disability should be taken into account to the extent the AI system is intended to interact with those groups as well. Moreover, natural persons should be notified when they are exposed to AI systems that, by processing their biometric data, can identify or infer the emotions or intentions of those persons o",
+			"verdict": "supported",
+			"reason": "The passage states that AI systems processing biometric data are subject to transparency obligations."
+		},
+		{
+			"id": "gpai",
+			"question": "What obligations do providers of general-purpose AI models have?",
+			"claim": "Providers must perform model evaluations and document adversarial testing.",
+			"source": "Recital R114",
+			"passage": "The providers of general-purpose AI models presenting systemic risks should be subject, in addition to the obligations provided for providers of general-purpose AI models, to obligations aimed at identifying and mitigating those risks and ensuring an adequate level of cybersecurity protection, regardless of whether it is provided as a standalone model or embedded in an AI system or a product. To achieve those objectives, this Regulation should require providers to perform the necessary model evaluations, in particular prior to its first placing on the market, including conducting and documenting adversarial testing of models, also, as appropriate, through internal or independent external testing. In addition, providers of general-purpose AI models with systemic risks should continuously assess and mitigate systemic risks, including for example by putting in place risk-management policies, such as accountability and governance processes, implementing post-market monitoring, taking appropriate measures along the entire model’s lifecycle and cooperating with relevant actors along the AI value chain.",
+			"verdict": "supported",
+			"reason": "The passage states that providers must perform model evaluations and document adversarial testing."
+		},
+		{
+			"id": "gpai",
+			"question": "What obligations do providers of general-purpose AI models have?",
+			"claim": "They must keep technical documentation up-to-date for regulatory authorities.",
+			"source": "Article 53: Obligations for Providers of General-Purpose AI Models",
+			"passage": "1. Providers of general-purpose AI models shall: (a) draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, which shall contain, at a minimum, the information set out in Annex XI for the purpose of providing it, upon request, to the AI Office and the national competent authorities; (b) draw up, keep up-to-date and make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems. Without prejudice to the need to observe and protect intellectual property rights and confidential business information or trade secrets in accordance with Union and national law, the information and documentation shall: (i) enable providers of AI systems to have a good understanding of the capabilities and limitations of the general-purpose AI model and to comply with their obligations pursuant to this Regulation; and (ii) contain, at a minimum, the elements set out in Annex XII; (c) put in place a policy to comply with Union law on copyright and related rights, and in particular to identify and comply with, including through state-of",
+			"verdict": "supported",
+			"reason": "The passage states that providers must keep technical documentation up-to-date for regulatory authorities."
+		},
+		{
+			"id": "gpai",
+			"question": "What obligations do providers of general-purpose AI models have?",
+			"claim": "Providers are required to ensure cybersecurity protection for their models.",
+			"source": "Article 55: Obligations for Providers of General-Purpose AI Models with Systemic Risk",
+			"passage": "1. In addition to the obligations listed in Articles 53 and 54, providers of general-purpose AI models with systemic risk shall: (a) perform model evaluation in accordance with standardised protocols and tools reflecting the state of the art, including conducting and documenting adversarial testing of the model with a view to identifying and mitigating systemic risks; (b) assess and mitigate possible systemic risks at Union level, including their sources, that may stem from the development, the placing on the market, or the use of general-purpose AI models with systemic risk; (c) keep track of, document, and report, without undue delay, to the AI Office and, as appropriate, to national competent authorities, relevant information about serious incidents and possible corrective measures to address them; (d) ensure an adequate level of cybersecurity protection for the general-purpose AI model with systemic risk and the physical infrastructure of the model. 2. Providers of general-purpose AI models with systemic risk may rely on codes of practice within the meaning of Article 56 to demonstrate compliance with the obligations set out in paragraph 1 of this Article, until a harmonised st",
+			"verdict": "supported",
+			"reason": "The passage explicitly states that providers must ensure cybersecurity protection for their models."
+		},
+		{
+			"id": "gpai",
+			"question": "What obligations do providers of general-purpose AI models have?",
+			"claim": "They must comply with Union copyright law regarding training data usage.",
+			"source": "Recital R106",
+			"passage": "Providers that place general-purpose AI models on the Union market should ensure compliance with the relevant obligations in this Regulation. To that end, providers of general-purpose AI models should put in place a policy to comply with Union law on copyright and related rights, in particular to identify and comply with the reservation of rights expressed by rightsholders pursuant to Article 4(3) of Directive (EU) 2019/790. Any provider placing a general-purpose AI model on the Union market should comply with this obligation, regardless of the jurisdiction in which the copyright-relevant acts underpinning the training of those general-purpose AI models take place. This is necessary to ensure a level playing field among providers of general-purpose AI models where no provider should be able to gain a competitive advantage in the Union market by applying lower copyright standards than those provided in the Union.",
+			"verdict": "supported",
+			"reason": "The passage states that providers must comply with Union copyright law for AI models on the Union market."
+		},
+		{
+			"id": "systemic-risk",
+			"question": "What extra duties apply to general-purpose AI models with systemic risk?",
+			"claim": "General-purpose AI models with systemic risk face additional transparency and documentation duties.",
+			"source": "AI laws and regulation in Sweden",
+			"passage": "Biometrics and identity systems: Remote biometric identification (RBI), biometric categorization, and emotion recognition face prohibitions or stringent controls; certain law enforcement uses are narrowly excepted. Law enforcement, migration, asylum, and border control: Multiple high‑risk uses are listed (e.g., evidence reliability evaluation, automated visa examination), with safeguards and judicial authorization requirements where applicable. Justice and democratic processes: AI used to assist legal interpretation or influence democratic processes (e.g., elections) is high‑risk. General-purpose AI (GPAI) models across sectors: Transparency, documentation, copyright compliance, and, where “systemic risk” exists, additional duties (standardized evaluations, incident reporting, cybersecurity). These rules cut across all sectors that integrate GPAI. Online services, platforms, and content: Transparency duties for chatbots and deepfakes, plus broader DSA or DMA obligations for online intermediaries and gatekeepers.",
+			"verdict": "supported",
+			"reason": "The passage states that GPAI models with systemic risk face additional duties, including transparency and documentation."
+		},
+		{
+			"id": "systemic-risk",
+			"question": "What extra duties apply to general-purpose AI models with systemic risk?",
+			"claim": "Providers must conduct adversarial testing to identify and mitigate systemic risks.",
+			"source": "Recital R114",
+			"passage": "The providers of general-purpose AI models presenting systemic risks should be subject, in addition to the obligations provided for providers of general-purpose AI models, to obligations aimed at identifying and mitigating those risks and ensuring an adequate level of cybersecurity protection, regardless of whether it is provided as a standalone model or embedded in an AI system or a product. To achieve those objectives, this Regulation should require providers to perform the necessary model evaluations, in particular prior to its first placing on the market, including conducting and documenting adversarial testing of models, also, as appropriate, through internal or independent external testing. In addition, providers of general-purpose AI models with systemic risks should continuously assess and mitigate systemic risks, including for example by putting in place risk-management policies, such as accountability and governance processes, implementing post-market monitoring, taking appropriate measures along the entire model’s lifecycle and cooperating with relevant actors along the AI value chain.",
+			"verdict": "supported",
+			"reason": "The passage states that providers must conduct adversarial testing to identify and mitigate systemic risks."
+		},
+		{
+			"id": "systemic-risk",
+			"question": "What extra duties apply to general-purpose AI models with systemic risk?",
+			"claim": "Providers must report serious incidents and corrective measures to authorities without delay.",
+			"source": "Article 55: Obligations for Providers of General-Purpose AI Models with Systemic Risk",
+			"passage": "1. In addition to the obligations listed in Articles 53 and 54, providers of general-purpose AI models with systemic risk shall: (a) perform model evaluation in accordance with standardised protocols and tools reflecting the state of the art, including conducting and documenting adversarial testing of the model with a view to identifying and mitigating systemic risks; (b) assess and mitigate possible systemic risks at Union level, including their sources, that may stem from the development, the placing on the market, or the use of general-purpose AI models with systemic risk; (c) keep track of, document, and report, without undue delay, to the AI Office and, as appropriate, to national competent authorities, relevant information about serious incidents and possible corrective measures to address them; (d) ensure an adequate level of cybersecurity protection for the general-purpose AI model with systemic risk and the physical infrastructure of the model. 2. Providers of general-purpose AI models with systemic risk may rely on codes of practice within the meaning of Article 56 to demonstrate compliance with the obligations set out in paragraph 1 of this Article, until a harmonised st",
+			"verdict": "supported",
+			"reason": "The passage states that providers must report serious incidents and corrective measures without undue delay."
+		},
+		{
+			"id": "systemic-risk",
+			"question": "What extra duties apply to general-purpose AI models with systemic risk?",
+			"claim": "Cybersecurity protections must address risks from malicious use and accidental model leakage.",
+			"source": "Recital R115",
+			"passage": "Providers of general-purpose AI models with systemic risks should assess and mitigate possible systemic risks. If, despite efforts to identify and prevent risks related to a general-purpose AI model that may present systemic risks, the development or use of the model causes a serious incident, the general-purpose AI model provider should without undue delay keep track of the incident and report any relevant information and possible corrective measures to the Commission and national competent authorities. Furthermore, providers should ensure an adequate level of cybersecurity protection for the model and its physical infrastructure, if appropriate, along the entire model lifecycle. Cybersecurity protection related to systemic risks associated with malicious use or attacks should duly consider accidental model leakage, unauthorised releases, circumvention of safety measures, and defence against cyberattacks, unauthorised access or model theft. That protection could be facilitated by securing model weights, algorithms, servers, and data sets, such as through operational security measures for information security, specific cybersecurity policies, adequate technical and established solu",
+			"verdict": "supported",
+			"reason": "The passage explicitly mentions addressing risks from malicious use and accidental model leakage."
+		},
+		{
+			"id": "sandboxes",
+			"question": "What are AI regulatory sandboxes and who runs them?",
+			"claim": "Sandboxes foster innovation and facilitate AI system development under regulatory oversight.",
+			"source": "Article 57: AI Regulatory Sandboxes",
+			"passage": "This Article shall not affect other regulatory sandboxes established under Union or national law. Member States shall ensure an appropriate level of cooperation between the authorities supervising those other sandboxes and the national competent authorities. 5. AI regulatory sandboxes established under paragraph 1 shall provide for a controlled environment that fosters innovation and facilitates the development, training, testing and validation of innovative AI systems for a limited time before their being placed on the market or put into service pursuant to a specific sandbox plan agreed between the providers or prospective providers and the competent authority. Such sandboxes may include testing in real world conditions supervised therein. 6. Competent authorities shall provide, as appropriate, guidance, supervision and support within the AI regulatory sandbox with a view to identifying risks, in particular to fundamental rights, health and safety, testing, mitigation measures, and their effectiveness in relation to the obligations and requirements of this Regulation and, where relevant, other Union and national law supervised within the sandbox. 7. Competent authorities shall pr",
+			"verdict": "supported",
+			"reason": "The passage states that AI regulatory sandboxes foster innovation and facilitate AI system development under regulatory oversight."
+		},
+		{
+			"id": "sandboxes",
+			"question": "What are AI regulatory sandboxes and who runs them?",
+			"claim": "Participation in sandboxes is open to eligible AI system providers and is time-limited.",
+			"source": "Article 58: Detailed Arrangements for, and Functioning of, AI Regulatory Sandboxes",
+			"passage": "participation in an AI regulatory sandbox established by a Member State, or by the European Data Protection Supervisor is mutually and uniformly recognised and carries the same legal effects across the Union; (h) that participation in the AI regulatory sandbox is limited to a period that is appropriate to the complexity and scale of the project and that may be extended by the national competent authority; (i) that AI regulatory sandboxes facilitate the development of tools and infrastructure for testing, benchmarking, assessing and explaining dimensions of AI systems relevant for regulatory learning, such as accuracy, robustness and cybersecurity, as well as measures to mitigate risks to fundamental rights and society at large.\n…\nThe implementing acts referred to in paragraph 1 shall ensure: (a) that AI regulatory sandboxes are open to any applying provider or prospective provider of an AI system who fulfils eligibility and selection criteria, which shall be transparent and fair, and that national competent authorities inform applicants of their decision within three months of the application; (b) that AI regulatory sandboxes allow broad and equal access and keep up with demand for",
+			"verdict": "supported",
+			"reason": "The passage states that participation is open to eligible providers and is time-limited."
+		},
+		{
+			"id": "sandboxes",
+			"question": "What are AI regulatory sandboxes and who runs them?",
+			"claim": "Member States must establish at least one AI regulatory sandbox to promote responsible innovation.",
+			"source": "Recital R138",
+			"passage": "AI is a rapidly developing family of technologies that requires regulatory oversight and a safe and controlled space for experimentation, while ensuring responsible innovation and integration of appropriate safeguards and risk mitigation measures. To ensure a legal framework that promotes innovation, is future-proof and resilient to disruption, Member States should ensure that their national competent authorities establish at least one AI regulatory sandbox at national level to facilitate the development and testing of innovative AI systems under strict regulatory oversight before these systems are placed on the market or otherwise put into service. Member States could also fulfil this obligation through participating in already existing regulatory sandboxes or establishing jointly a sandbox with one or more Member States’ competent authorities, insofar as this participation provides equivalent level of national coverage for the participating Member States. AI regulatory sandboxes could be established in physical, digital or hybrid form and may accommodate physical as well as digital products. Establishing authorities should also ensure that the AI regulatory sandboxes have the ade",
+			"verdict": "supported",
+			"reason": "The passage states that Member States should establish at least one AI regulatory sandbox."
+		},
+		{
+			"id": "sandboxes",
+			"question": "What are AI regulatory sandboxes and who runs them?",
+			"claim": "Sandboxes may include cooperation with various stakeholders for comprehensive oversight.",
+			"source": "Recital R139",
+			"passage": "The supervision of the AI systems in the AI regulatory sandbox should therefore cover their development, training, testing and validation before the systems are placed on the market or put into service, as well as the notion and occurrence of substantial modification that may require a new conformity assessment procedure. Any significant risks identified during the development and testing of such AI systems should result in adequate mitigation and, failing that, in the suspension of the development and testing process. Where appropriate, national competent authorities establishing AI regulatory sandboxes should cooperate with other relevant authorities, including those supervising the protection of fundamental rights, and could allow for the involvement of other actors within the AI ecosystem such as national or European standardisation organisations, notified bodies, testing and experimentation facilities, research and experimentation labs, European Digital Innovation Hubs and relevant stakeholder and civil society organisations. To ensure uniform implementation across the Union and economies of scale, it is appropriate to establish common rules for the AI regulatory sandboxes’ im",
+			"verdict": "supported",
+			"reason": "The passage mentions cooperation with various stakeholders for oversight in AI regulatory sandboxes."
+		},
+		{
+			"id": "incidents",
+			"question": "How must serious incidents involving AI systems be reported?",
+			"claim": "Serious incidents must be reported within 15 days of awareness.",
+			"source": "Article 73: Reporting of Serious Incidents",
+			"passage": "1. Providers of high-risk AI systems placed on the Union market shall report any serious incident to the market surveillance authorities of the Member States where that incident occurred. 2. The report referred to in paragraph 1 shall be made immediately after the provider has established a causal link between the AI system and the serious incident or the reasonable likelihood of such a link, and, in any event, not later than 15 days after the provider or, where applicable, the deployer, becomes aware of the serious incident. The period for the reporting referred to in the first subparagraph shall take account of the severity of the serious incident. 3. Notwithstanding paragraph 2 of this Article, in the event of a widespread infringement or a serious incident as defined in Article 3, point (49) (b), the report referred to in paragraph 1 of this Article shall be provided immediately, and not later than two days after the provider or, where applicable, the deployer becomes aware of that incident. 4. Notwithstanding paragraph 2, in the event of the death of a person, the report shall be provided immediately after the provider or the deployer has established, or as soon as it suspects",
+			"verdict": "supported",
+			"reason": "The passage states that serious incidents must be reported not later than 15 days after awareness."
+		},
+		{
+			"id": "incidents",
+			"question": "How must serious incidents involving AI systems be reported?",
+			"claim": "Immediate reporting is required for incidents causing death or widespread infringement.",
+			"source": "Article 73: Reporting of Serious Incidents",
+			"passage": "1. Providers of high-risk AI systems placed on the Union market shall report any serious incident to the market surveillance authorities of the Member States where that incident occurred. 2. The report referred to in paragraph 1 shall be made immediately after the provider has established a causal link between the AI system and the serious incident or the reasonable likelihood of such a link, and, in any event, not later than 15 days after the provider or, where applicable, the deployer, becomes aware of the serious incident. The period for the reporting referred to in the first subparagraph shall take account of the severity of the serious incident. 3. Notwithstanding paragraph 2 of this Article, in the event of a widespread infringement or a serious incident as defined in Article 3, point (49) (b), the report referred to in paragraph 1 of this Article shall be provided immediately, and not later than two days after the provider or, where applicable, the deployer becomes aware of that incident. 4. Notwithstanding paragraph 2, in the event of the death of a person, the report shall be provided immediately after the provider or the deployer has established, or as soon as it suspects",
+			"verdict": "supported",
+			"reason": "The passage states that immediate reporting is required for incidents causing death or widespread infringement."
+		},
+		{
+			"id": "incidents",
+			"question": "How must serious incidents involving AI systems be reported?",
+			"claim": "Deployers must inform providers and authorities upon identifying a serious incident.",
+			"source": "Article 26: Obligations of Deployers of High-Risk AI Systems",
+			"passage": "Where deployers have identified a serious incident, they shall also immediately inform first the provider, and then the importer or distributor and the relevant market surveillance authorities of that incident. If the deployer is not able to reach the provider, Article 73 shall apply mutatis mutandis. This obligation shall not cover sensitive operational data of deployers of AI systems which are law enforcement authorities. For deployers that are financial institutions subject to requirements regarding their internal governance, arrangements or processes under Union financial services law, the monitoring obligation set out in the first subparagraph shall be deemed to be fulfilled by complying with the rules on internal governance arrangements, processes and mechanisms pursuant to the relevant financial service law. 6. Deployers of high-risk AI systems shall keep the logs automatically generated by that high-risk AI system to the extent such logs are under their control, for a period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in applicable Union or national law, in particular in Union law on the protection of per",
+			"verdict": "supported",
+			"reason": "The passage states that deployers must inform the provider and authorities upon identifying a serious incident."
+		},
+		{
+			"id": "incidents",
+			"question": "How must serious incidents involving AI systems be reported?",
+			"claim": "Providers should have a post-market monitoring system for timely incident reporting.",
+			"source": "Recital R155",
+			"passage": "In order to ensure that providers of high-risk AI systems can take into account the experience on the use of high-risk AI systems for improving their systems and the design and development process or can take any possible corrective action in a timely manner, all providers should have a post-market monitoring system in place. Where relevant, post-market monitoring should include an analysis of the interaction with other AI systems including other devices and software. Post-market monitoring should not cover sensitive operational data of deployers which are law enforcement authorities. This system is also key to ensure that the possible risks emerging from AI systems which continue to ‘learn’ after being placed on the market or put into service can be more efficiently and timely addressed. In this context, providers should also be required to have a system in place to report to the relevant authorities any serious incidents resulting from the use of their AI systems, meaning incident or malfunctioning leading to death or serious damage to health, serious and irreversible disruption of the management and operation of critical infrastructure, infringements of obligations under Union l",
+			"verdict": "supported",
+			"reason": "The passage states that providers should have a post-market monitoring system for timely incident reporting."
+		},
+		{
+			"id": "fines",
+			"question": "How large are the fines for breaking the AI Act?",
+			"claim": "Fines can be up to €35 million for non-compliance.",
+			"source": "Article 99: Penalties",
+			"passage": "1. In accordance with the terms and conditions laid down in this Regulation, Member States shall lay down the rules on penalties and other enforcement measures, which may also include warnings and non-monetary measures, applicable to infringements of this Regulation by operators, and shall take all measures necessary to ensure that they are properly and effectively implemented, thereby taking into account the guidelines issued by the Commission pursuant to Article 96. The penalties provided for shall be effective, proportionate and dissuasive. They shall take into account the interests of SMEs, including start-ups, and their economic viability. 2. The Member States shall, without delay and at the latest by the date of entry into application, notify the Commission of the rules on penalties and of other enforcement measures referred to in paragraph 1, and shall notify it, without delay, of any subsequent amendment to them. 3. Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to 35 000 000 EUR or, if the offender is an undertaking, up to 7 % of its total worldwide annual turnover for the preceding financial ",
+			"verdict": "supported",
+			"reason": "The passage states that fines for non-compliance can be up to €35 million."
+		},
+		{
+			"id": "fines",
+			"question": "How large are the fines for breaking the AI Act?",
+			"claim": "Fines for general-purpose AI providers can be up to 3% of annual turnover.",
+			"source": "Article 101: Fines for Providers of General-Purpose AI Models",
+			"passage": "1. The Commission may impose on providers of general-purpose AI models fines not exceeding 3 % of their annual total worldwide turnover in the preceding financial year or EUR 15 000 000, whichever is higher., when the Commission finds that the provider intentionally or negligently: (a) infringed the relevant provisions of this Regulation; (b) failed to comply with a request for a document or for information pursuant to Article 91, or supplied incorrect, incomplete or misleading information; (c) failed to comply with a measure requested under Article 93; (d) failed to make available to the Commission access to the general-purpose AI model or general-purpose AI model with systemic risk with a view to conducting an evaluation pursuant to Article 92. In fixing the amount of the fine or periodic penalty payment, regard shall be had to the nature, gravity and duration of the infringement, taking due account of the principles of proportionality and appropriateness. The Commission shall also into account commitments made in accordance with Article 93(3) or made in relevant codes of practice in accordance with Article 56. 2. Before adopting the decision pursuant to paragraph 1, the Commissi",
+			"verdict": "supported",
+			"reason": "The passage states that fines can be up to 3% of annual turnover for general-purpose AI providers."
+		},
+		{
+			"id": "fines",
+			"question": "How large are the fines for breaking the AI Act?",
+			"claim": "Fines are designed to be effective, proportionate, and dissuasive.",
+			"source": "Article 99: Penalties",
+			"passage": "1. In accordance with the terms and conditions laid down in this Regulation, Member States shall lay down the rules on penalties and other enforcement measures, which may also include warnings and non-monetary measures, applicable to infringements of this Regulation by operators, and shall take all measures necessary to ensure that they are properly and effectively implemented, thereby taking into account the guidelines issued by the Commission pursuant to Article 96. The penalties provided for shall be effective, proportionate and dissuasive. They shall take into account the interests of SMEs, including start-ups, and their economic viability. 2. The Member States shall, without delay and at the latest by the date of entry into application, notify the Commission of the rules on penalties and of other enforcement measures referred to in paragraph 1, and shall notify it, without delay, of any subsequent amendment to them. 3. Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to 35 000 000 EUR or, if the offender is an undertaking, up to 7 % of its total worldwide annual turnover for the preceding financial ",
+			"verdict": "supported",
+			"reason": "The passage states that penalties shall be effective, proportionate, and dissuasive."
+		},
+		{
+			"id": "application-dates",
+			"question": "When does the AI Act start to apply?",
+			"claim": "Prohibitions and general provisions apply from 2 February 2025.",
+			"source": "Recital R179",
+			"passage": "This Regulation should apply from 2 August 2026. However, taking into account the unacceptable risk associated with the use of AI in certain ways, the prohibitions as well as the general provisions of this Regulation should already apply from 2 February 2025. While the full effect of those prohibitions follows with the establishment of the governance and enforcement of this Regulation, anticipating the application of the prohibitions is important to take account of unacceptable risks and to have an effect on other procedures, such as in civil law. Moreover, the infrastructure related to the governance and the conformity assessment system should be operational before 2 August 2026, therefore the provisions on notified bodies and governance structure should apply from 2 August 2025. Given the rapid pace of technological advancements and adoption of general-purpose AI models, obligations for providers of general-purpose AI models should apply from 2 August 2025. Codes of practice should be ready by 2 May 2025 in view of enabling providers to demonstrate compliance on time. The AI Office should ensure that classification rules and procedures are up to date in light of technological dev",
+			"verdict": "supported",
+			"reason": "The passage states that prohibitions and general provisions apply from 2 February 2025."
+		},
+		{
+			"id": "application-dates",
+			"question": "When does the AI Act start to apply?",
+			"claim": "Governance and conformity assessment systems must be operational by 2 August 2026.",
+			"source": "Recital R179",
+			"passage": "This Regulation should apply from 2 August 2026. However, taking into account the unacceptable risk associated with the use of AI in certain ways, the prohibitions as well as the general provisions of this Regulation should already apply from 2 February 2025. While the full effect of those prohibitions follows with the establishment of the governance and enforcement of this Regulation, anticipating the application of the prohibitions is important to take account of unacceptable risks and to have an effect on other procedures, such as in civil law. Moreover, the infrastructure related to the governance and the conformity assessment system should be operational before 2 August 2026, therefore the provisions on notified bodies and governance structure should apply from 2 August 2025. Given the rapid pace of technological advancements and adoption of general-purpose AI models, obligations for providers of general-purpose AI models should apply from 2 August 2025. Codes of practice should be ready by 2 May 2025 in view of enabling providers to demonstrate compliance on time. The AI Office should ensure that classification rules and procedures are up to date in light of technological dev",
+			"verdict": "partial",
+			"reason": "The passage states the systems should be operational before 2 August 2026, not by 2 August 2026."
+		},
+		{
+			"id": "application-dates",
+			"question": "When does the AI Act start to apply?",
+			"claim": "Obligations for general-purpose AI models apply from 2 August 2025.",
+			"source": "Recital R179",
+			"passage": "This Regulation should apply from 2 August 2026. However, taking into account the unacceptable risk associated with the use of AI in certain ways, the prohibitions as well as the general provisions of this Regulation should already apply from 2 February 2025. While the full effect of those prohibitions follows with the establishment of the governance and enforcement of this Regulation, anticipating the application of the prohibitions is important to take account of unacceptable risks and to have an effect on other procedures, such as in civil law. Moreover, the infrastructure related to the governance and the conformity assessment system should be operational before 2 August 2026, therefore the provisions on notified bodies and governance structure should apply from 2 August 2025. Given the rapid pace of technological advancements and adoption of general-purpose AI models, obligations for providers of general-purpose AI models should apply from 2 August 2025. Codes of practice should be ready by 2 May 2025 in view of enabling providers to demonstrate compliance on time. The AI Office should ensure that classification rules and procedures are up to date in light of technological dev",
+			"verdict": "supported",
+			"reason": "The passage states that obligations for providers of general-purpose AI models should apply from 2 August 2025."
+		},
+		{
+			"id": "application-dates",
+			"question": "When does the AI Act start to apply?",
+			"claim": "Codes of practice should be ready by 2 May 2025.",
+			"source": "Recital R179",
+			"passage": "This Regulation should apply from 2 August 2026. However, taking into account the unacceptable risk associated with the use of AI in certain ways, the prohibitions as well as the general provisions of this Regulation should already apply from 2 February 2025. While the full effect of those prohibitions follows with the establishment of the governance and enforcement of this Regulation, anticipating the application of the prohibitions is important to take account of unacceptable risks and to have an effect on other procedures, such as in civil law. Moreover, the infrastructure related to the governance and the conformity assessment system should be operational before 2 August 2026, therefore the provisions on notified bodies and governance structure should apply from 2 August 2025. Given the rapid pace of technological advancements and adoption of general-purpose AI models, obligations for providers of general-purpose AI models should apply from 2 August 2025. Codes of practice should be ready by 2 May 2025 in view of enabling providers to demonstrate compliance on time. The AI Office should ensure that classification rules and procedures are up to date in light of technological dev",
+			"verdict": "supported",
+			"reason": "The passage states that codes of practice should be ready by 2 May 2025."
+		},
+		{
+			"id": "explanation",
+			"question": "Do people have a right to an explanation of decisions made with AI?",
+			"claim": "Affected persons have the right to clear explanations of AI decisions impacting them.",
+			"source": "Article 86: Right to Explanation of Individual Decision-Making",
+			"passage": "1. Any affected person subject to a decision which is taken by the deployer on the basis of the output from a high-risk AI system listed in Annex III, with the exception of systems listed under point 2 thereof, and which produces legal effects or similarly significantly affects that person in a way that they consider to have an adverse impact on their health, safety or fundamental rights shall have the right to obtain from the deployer clear and meaningful explanations of the role of the AI system in the decision-making procedure and the main elements of the decision taken. 2. Paragraph 1 shall not apply to the use of AI systems for which exceptions from, or restrictions to, the obligation under that paragraph follow from Union or national law in compliance with Union law. 3. This Article shall apply only to the extent that the right referred to in paragraph 1 is not otherwise provided for under Union law.",
+			"verdict": "supported",
+			"reason": "The passage states that affected persons have the right to clear explanations of AI decisions impacting them."
+		},
+		{
+			"id": "explanation",
+			"question": "Do people have a right to an explanation of decisions made with AI?",
+			"claim": "Explanations should enable affected persons to exercise their rights effectively.",
+			"source": "Recital R171",
+			"passage": "Affected persons should have the right to obtain an explanation where a deployer’s decision is based mainly upon the output from certain high-risk AI systems that fall within the scope of this Regulation and where that decision produces legal effects or similarly significantly affects those persons in a way that they consider to have an adverse impact on their health, safety or fundamental rights. That explanation should be clear and meaningful and should provide a basis on which the affected persons are able to exercise their rights. The right to obtain an explanation should not apply to the use of AI systems for which exceptions or restrictions follow from Union or national law and should apply only to the extent this right is not already provided for under Union law.",
+			"verdict": "supported",
+			"reason": "The passage states that explanations should enable affected persons to exercise their rights."
+		},
+		{
+			"id": "explanation",
+			"question": "Do people have a right to an explanation of decisions made with AI?",
+			"claim": "Deployers of high-risk AI systems must inform individuals about their rights.",
+			"source": "Recital R93",
+			"passage": "Whilst risks related to AI systems can result from the way such systems are designed, risks can as well stem from how such AI systems are used. Deployers of high-risk AI system therefore play a critical role in ensuring that fundamental rights are protected, complementing the obligations of the provider when developing the AI system. Deployers are best placed to understand how the high-risk AI system will be used concretely and can therefore identify potential significant risks that were not foreseen in the development phase, due to a more precise knowledge of the context of use, the persons or groups of persons likely to be affected, including vulnerable groups. Deployers of high-risk AI systems listed in an annex to this Regulation also play a critical role in informing natural persons and should, when they make decisions or assist in making decisions related to natural persons, where applicable, inform the natural persons that they are subject to the use of the high-risk AI system. This information should include the intended purpose and the type of decisions it makes. The deployer should also inform the natural persons about their right to an explanation provided under this Reg",
+			"verdict": "supported",
+			"reason": "The passage states that deployers of high-risk AI systems should inform individuals about their rights."
+		},
+		{
+			"id": "explanation",
+			"question": "Do people have a right to an explanation of decisions made with AI?",
+			"claim": "AI literacy is essential for understanding the impact of AI decisions.",
+			"source": "Recital R20",
+			"passage": "In order to obtain the greatest benefits from AI systems while protecting fundamental rights, health and safety and to enable democratic control, AI literacy should equip providers, deployers and affected persons with the necessary notions to make informed decisions regarding AI systems. Those notions may vary with regard to the relevant context and can include understanding the correct application of technical elements during the AI system’s development phase, the measures to be applied during its use, the suitable ways in which to interpret the AI system’s output, and, in the case of affected persons, the knowledge necessary to understand how decisions taken with the assistance of AI will have an impact on them. In the context of the application this Regulation, AI literacy should provide all relevant actors in the AI value chain with the insights required to ensure the appropriate compliance and its correct enforcement. Furthermore, the wide implementation of AI literacy measures and the introduction of appropriate follow-up actions could contribute to improving working conditions and ultimately sustain the consolidation, and innovation path of trustworthy AI in the Union. The E",
+			"verdict": "supported",
+			"reason": "The passage states that AI literacy is necessary for understanding how AI decisions impact affected persons."
+		},
+		{
+			"id": "literacy",
+			"question": "What does the AI Act require for AI literacy in organisations?",
+			"claim": "AI literacy should equip stakeholders to make informed decisions regarding AI systems.",
+			"source": "Recital R20",
+			"passage": "In order to obtain the greatest benefits from AI systems while protecting fundamental rights, health and safety and to enable democratic control, AI literacy should equip providers, deployers and affected persons with the necessary notions to make informed decisions regarding AI systems. Those notions may vary with regard to the relevant context and can include understanding the correct application of technical elements during the AI system’s development phase, the measures to be applied during its use, the suitable ways in which to interpret the AI system’s output, and, in the case of affected persons, the knowledge necessary to understand how decisions taken with the assistance of AI will have an impact on them. In the context of the application this Regulation, AI literacy should provide all relevant actors in the AI value chain with the insights required to ensure the appropriate compliance and its correct enforcement. Furthermore, the wide implementation of AI literacy measures and the introduction of appropriate follow-up actions could contribute to improving working conditions and ultimately sustain the consolidation, and innovation path of trustworthy AI in the Union. The E",
+			"verdict": "supported",
+			"reason": "The passage states that AI literacy should equip stakeholders to make informed decisions regarding AI systems."
+		},
+		{
+			"id": "literacy",
+			"question": "What does the AI Act require for AI literacy in organisations?",
+			"claim": "Promoting AI literacy is part of the voluntary codes of conduct for AI systems.",
+			"source": "Article 95: Codes of Conduct for Voluntary Application of Specific Requirements",
+			"passage": "The AI Office and the Member States shall facilitate the drawing up of codes of conduct concerning the voluntary application, including by deployers, of specific requirements to all AI systems, on the basis of clear objectives and key performance indicators to measure the achievement of those objectives, including elements such as, but not limited to: (a) applicable elements provided for in Union ethical guidelines for trustworthy AI; (b) assessing and minimising the impact of AI systems on environmental sustainability, including as regards energy-efficient programming and techniques for the efficient design, training and use of AI; (c) promoting AI literacy, in particular that of persons dealing with the development, operation and use of AI; (d) facilitating an inclusive and diverse design of AI systems, including through the establishment of inclusive and diverse development teams and the promotion of stakeholders’ participation in that process; (e) assessing and preventing the negative impact of AI systems on vulnerable persons or groups of vulnerable persons, including as regards accessibility for persons with a disability, as well as on gender equality. 3. Codes of conduct may",
+			"verdict": "supported",
+			"reason": "The passage explicitly includes promoting AI literacy as part of the voluntary codes of conduct for AI systems."
+		},
+		{
+			"id": "literacy",
+			"question": "What does the AI Act require for AI literacy in organisations?",
+			"claim": "AI literacy measures can improve working conditions and support trustworthy AI innovation.",
+			"source": "Recital R20",
+			"passage": "In order to obtain the greatest benefits from AI systems while protecting fundamental rights, health and safety and to enable democratic control, AI literacy should equip providers, deployers and affected persons with the necessary notions to make informed decisions regarding AI systems. Those notions may vary with regard to the relevant context and can include understanding the correct application of technical elements during the AI system’s development phase, the measures to be applied during its use, the suitable ways in which to interpret the AI system’s output, and, in the case of affected persons, the knowledge necessary to understand how decisions taken with the assistance of AI will have an impact on them. In the context of the application this Regulation, AI literacy should provide all relevant actors in the AI value chain with the insights required to ensure the appropriate compliance and its correct enforcement. Furthermore, the wide implementation of AI literacy measures and the introduction of appropriate follow-up actions could contribute to improving working conditions and ultimately sustain the consolidation, and innovation path of trustworthy AI in the Union. The E",
+			"verdict": "supported",
+			"reason": "The passage states that AI literacy measures can improve working conditions and support trustworthy AI innovation."
+		},
+		{
+			"id": "logging",
+			"question": "What logs and records must high-risk AI systems keep?",
+			"claim": "Logs must include start and end times of each use of the system.",
+			"source": "Article 12: Record-Keeping",
+			"passage": "1. High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system. 2. In order to ensure a level of traceability of the functioning of a high-risk AI system that is appropriate to the intended purpose of the system, logging capabilities shall enable the recording of events relevant for: (a) identifying situations that may result in the high-risk AI system presenting a risk within the meaning of Article 79(1) or in a substantial modification; (b) facilitating the post-market monitoring referred to in Article 72; and (c) monitoring the operation of high-risk AI systems referred to in Article 26(5). 3. For high-risk AI systems referred to in point 1 (a), of Annex III, the logging capabilities shall provide, at a minimum: (a) recording of the period of each use of the system (start date and time and end date and time of each use); (b) the reference database against which input data has been checked by the system; (c) the input data for which the search has led to a match; (d) the identification of the natural persons involved in the verification of the results, as referred to in Article 14(5).",
+			"verdict": "supported",
+			"reason": "The passage states that logs must include start and end times of each use of the system."
+		},
+		{
+			"id": "logging",
+			"question": "What logs and records must high-risk AI systems keep?",
+			"claim": "Providers must maintain logs for post-market monitoring and compliance verification.",
+			"source": "Recital R71",
+			"passage": "Having comprehensible information on how high-risk AI systems have been developed and how they perform throughout their lifetime is essential to enable traceability of those systems, verify compliance with the requirements under this Regulation, as well as monitoring of their operations and post market monitoring. This requires keeping records and the availability of technical documentation, containing information which is necessary to assess the compliance of the AI system with the relevant requirements and facilitate post market monitoring. Such information should include the general characteristics, capabilities and limitations of the system, algorithms, data, training, testing and validation processes used as well as documentation on the relevant risk-management system and drawn in a clear and comprehensive form. The technical documentation should be kept up to date, appropriately throughout the lifetime of the AI system. Furthermore, highrisk AI systems should technically allow for the automatic recording of events, by means of logs, over the duration of the lifetime of the system.",
+			"verdict": "partial",
+			"reason": "The passage implies the need for logs but does not explicitly state 'providers must maintain logs'."
+		},
+		{
+			"id": "logging",
+			"question": "What logs and records must high-risk AI systems keep?",
+			"claim": "Logs should identify natural persons involved in verifying results.",
+			"source": "Article 12: Record-Keeping",
+			"passage": "1. High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system. 2. In order to ensure a level of traceability of the functioning of a high-risk AI system that is appropriate to the intended purpose of the system, logging capabilities shall enable the recording of events relevant for: (a) identifying situations that may result in the high-risk AI system presenting a risk within the meaning of Article 79(1) or in a substantial modification; (b) facilitating the post-market monitoring referred to in Article 72; and (c) monitoring the operation of high-risk AI systems referred to in Article 26(5). 3. For high-risk AI systems referred to in point 1 (a), of Annex III, the logging capabilities shall provide, at a minimum: (a) recording of the period of each use of the system (start date and time and end date and time of each use); (b) the reference database against which input data has been checked by the system; (c) the input data for which the search has led to a match; (d) the identification of the natural persons involved in the verification of the results, as referred to in Article 14(5).",
+			"verdict": "supported",
+			"reason": "The passage explicitly states that logs should include the identification of natural persons involved in verifying results."
+		},
+		{
+			"id": "logging",
+			"question": "What logs and records must high-risk AI systems keep?",
+			"claim": "Technical documentation must be kept for 10 years after the AI system's market placement.",
+			"source": "Article 18: Documentation Keeping",
+			"passage": "1. The provider shall, for a period ending 10 years after the high-risk AI system has been placed on the market or put into service, keep at the disposal of the national competent authorities: (a) the technical documentation referred to in Article 11; (b) the documentation concerning the quality management system referred to in Article 17; (c) the documentation concerning the changes approved by notified bodies, where applicable; (d) the decisions and other documents issued by the notified bodies, where applicable; (e) the EU declaration of conformity referred to in Article 47. 2. Each Member State shall determine conditions under which the documentation referred to in paragraph 1 remains at the disposal of the national competent authorities for the period indicated in that paragraph for the cases when a provider or its authorised representative established on its territory goes bankrupt or ceases its activity prior to the end of that period. 3. Providers that are financial institutions subject to requirements regarding their internal governance, arrangements or processes under Union financial services law shall maintain the technical documentation as part of the documentation kept",
+			"verdict": "supported",
+			"reason": "The passage states that technical documentation must be kept for 10 years after the AI system's market placement."
+		},
+		{
+			"id": "aida",
+			"question": "What happened to Canada's Artificial Intelligence and Data Act?",
+			"claim": "The AIDA faced criticism for its exclusionary consultation process and vague requirements.",
+			"source": "The Death of Canada's Artificial Intelligence and Data Act: What Happened, and What's Next for AI Regulation in Canada?",
+			"passage": "Summary\nCanada is currently experiencing a historic bout of political turbulence, and the proposed Artificial Intelligence and Data Act (AIDA) has died amidst a prorogation of Parliament.\n\nThe AIDA was tabled in Canada's House of Commons in June 2022 with the ambitious goal of establishing a comprehensive regulatory framework for AI systems across Canada. However, the AIDA was embroiled in controversy throughout its life in Parliament. A chorus of individuals and organizations voiced concern with the AIDA, citing its exclusionary public consultation process, its vague scope and requirements, and its lack of independent regulatory oversight as reasons why the legislation should not become law. Though the government ultimately proposed some amendments to the AIDA in response to criticisms, the amendments did not sufficiently address the fundamental flaws in the AIDA's drafting and development. As a result, the AIDA languished and died in a parliamentary committee, unable to secure the confidence and political will needed to proceed through the legislative process.\n…\nIntroduction\nWith Canadian Parliament prorogued and a non-confidence vote and federal election looming over the country",
+			"verdict": "supported",
+			"reason": "The passage states that the AIDA faced criticism for its exclusionary consultation process and vague requirements."
+		},
+		{
+			"id": "aida",
+			"question": "What happened to Canada's Artificial Intelligence and Data Act?",
+			"claim": "Amendments proposed did not address fundamental flaws in the AIDA.",
+			"source": "The Death of Canada's Artificial Intelligence and Data Act: What Happened, and What's Next for AI Regulation in Canada?",
+			"passage": "Summary\nCanada is currently experiencing a historic bout of political turbulence, and the proposed Artificial Intelligence and Data Act (AIDA) has died amidst a prorogation of Parliament.\n\nThe AIDA was tabled in Canada's House of Commons in June 2022 with the ambitious goal of establishing a comprehensive regulatory framework for AI systems across Canada. However, the AIDA was embroiled in controversy throughout its life in Parliament. A chorus of individuals and organizations voiced concern with the AIDA, citing its exclusionary public consultation process, its vague scope and requirements, and its lack of independent regulatory oversight as reasons why the legislation should not become law. Though the government ultimately proposed some amendments to the AIDA in response to criticisms, the amendments did not sufficiently address the fundamental flaws in the AIDA's drafting and development. As a result, the AIDA languished and died in a parliamentary committee, unable to secure the confidence and political will needed to proceed through the legislative process.\n…\nIntroduction\nWith Canadian Parliament prorogued and a non-confidence vote and federal election looming over the country",
+			"verdict": "supported",
+			"reason": "The passage states that amendments did not sufficiently address the fundamental flaws in the AIDA."
+		},
+		{
+			"id": "aida",
+			"question": "What happened to Canada's Artificial Intelligence and Data Act?",
+			"claim": "The AIDA was part of Bill C-27, aimed at establishing a regulatory framework for AI.",
+			"source": "The Artificial Intelligence and Data Act (AIDA) – Companion document",
+			"passage": "Archived\n\nThis page has been archived on the Web\n\nTable of contents\n\nIntroduction\n\nCanada and the global artificial intelligence (AI) landscape\n Why now is the time for a responsible AI framework in Canada\n Canada's approach and consultation timeline\n\nHow the Artificial Intelligence and Data act will work\n\nHigh-impact AI systems: considerations and systems of interest\n Individual harms, collective harms, and biased output\n Regulated activities\n Oversight and enforcement\n Criminal prohibitions\n\nThe path ahead\n\nIntroduction\n\nArtificial intelligence (AI) systems are poised to have a significant impact on the lives of Canadians and the operations of Canadian businesses. In June 2022, the Government of Canada tabled the Artificial Intelligence and Data Act (AIDA) as part of Bill C-27, the Digital Charter Implementation Act, 2022. The AIDA represents an important milestone in implementing the Digital Charter and ensuring that Canadians can trust the digital technologies that they use every day. The design, development, and use of AI systems must be safe, and must respect the values of Canadians.\n…\nHow the Artificial Intelligence and Data Act would work\n\nThe AIDA is intended to protect Ca",
+			"verdict": "supported",
+			"reason": "The passage states that AIDA was part of Bill C-27, aimed at establishing a regulatory framework for AI."
+		},
+		{
+			"id": "e23",
+			"question": "What does OSFI Guideline E-23 expect from banks for model risk?",
+			"claim": "Models must be assigned a risk rating and reviewed regularly.",
+			"source": "Guideline E-23 – Model Risk Management (2027)",
+			"passage": "Each model should be assigned a model risk rating. Institutions should have defined processes to do this. The processes may include having a temporary risk rating that is confirmed in the model review or model approval stage of the model lifecycle. Model risk ratings should be regularly reviewed and updated as appropriate, including when a trigger event occurs (for example, a decrease in performance or a material change in the model's use, data, or infrastructure).\nInstitutions may include a risk rating category that implies a negligible level of inherent model risk and therefore exempts such models from the full model lifecycle governance requirements. There should be a robust process to approve and track such exemptions.\nExternally developed models should be assessed for model risk ratings on a standalone basis.\nEven a well-structured MRM framework cannot eliminate model risk: some elements of uncertainty or limitations will persist even after controls and mitigants are applied. We do not expect residual model risk to drive the primary governance and oversight of models. Visibility of both the inherent and residual model risk, however, provides a view of the extent of risk mitiga",
+			"verdict": "supported",
+			"reason": "The passage states that models must be assigned a risk rating and reviewed regularly."
+		},
+		{
+			"id": "e23",
+			"question": "What does OSFI Guideline E-23 expect from banks for model risk?",
+			"claim": "Guideline E-23 aims to address emerging model risks and clarify application.",
+			"source": "Are you ready for Guideline E-23?",
+			"passage": "In September 2017, the Office of the Superintendent of Financial Institutions (OSFI) Guideline E-23 Enterprise-Wide Model Risk Management for Deposit-Taking Institutions came into effect. This guideline, which falls under the category of \"Sound Business and Financial Practices\", sets out OSFI's expectations regarding sound policies and practices related to enterprise-wide model risk management.\n\nFast forward to 2025 – the models used in financial services organizations continue to increase in complexity, relying on larger and more varied data sets as well as advanced analytics such as machine learning and artificial intelligence. Models are increasingly embedded into operations. As decision-makers place more reliance, directly or indirectly, on the outputs of models, there is a corresponding increase in model risk. In recognition of this, OSFI announced in May 2022 that it was seeking to revise Guideline E-23 to:\n- Extend the guideline to other federally regulated financial institutions (FRFIs), including insurers\n- Address emerging model risks\n- Provide clarification on how the guideline should be applied\n\nBased on feedback received during the May 2022 consultation period, an upda",
+			"verdict": "supported",
+			"reason": "The passage states that OSFI aims to address emerging model risks and clarify application in the revision of Guideline E-23."
+		},
+		{
+			"id": "e23",
+			"question": "What does OSFI Guideline E-23 expect from banks for model risk?",
+			"claim": "Residual model risk should not drive primary governance and oversight.",
+			"source": "Guideline E-23 – Model Risk Management (2027)",
+			"passage": "Each model should be assigned a model risk rating. Institutions should have defined processes to do this. The processes may include having a temporary risk rating that is confirmed in the model review or model approval stage of the model lifecycle. Model risk ratings should be regularly reviewed and updated as appropriate, including when a trigger event occurs (for example, a decrease in performance or a material change in the model's use, data, or infrastructure).\nInstitutions may include a risk rating category that implies a negligible level of inherent model risk and therefore exempts such models from the full model lifecycle governance requirements. There should be a robust process to approve and track such exemptions.\nExternally developed models should be assessed for model risk ratings on a standalone basis.\nEven a well-structured MRM framework cannot eliminate model risk: some elements of uncertainty or limitations will persist even after controls and mitigants are applied. We do not expect residual model risk to drive the primary governance and oversight of models. Visibility of both the inherent and residual model risk, however, provides a view of the extent of risk mitiga",
+			"verdict": "supported",
+			"reason": "The passage explicitly states that residual model risk should not drive primary governance and oversight."
+		},
+		{
+			"id": "e23",
+			"question": "What does OSFI Guideline E-23 expect from banks for model risk?",
+			"claim": "Externally developed models require standalone assessment for model risk ratings.",
+			"source": "Guideline E-23 – Model Risk Management (2027)",
+			"passage": "Each model should be assigned a model risk rating. Institutions should have defined processes to do this. The processes may include having a temporary risk rating that is confirmed in the model review or model approval stage of the model lifecycle. Model risk ratings should be regularly reviewed and updated as appropriate, including when a trigger event occurs (for example, a decrease in performance or a material change in the model's use, data, or infrastructure).\nInstitutions may include a risk rating category that implies a negligible level of inherent model risk and therefore exempts such models from the full model lifecycle governance requirements. There should be a robust process to approve and track such exemptions.\nExternally developed models should be assessed for model risk ratings on a standalone basis.\nEven a well-structured MRM framework cannot eliminate model risk: some elements of uncertainty or limitations will persist even after controls and mitigants are applied. We do not expect residual model risk to drive the primary governance and oversight of models. Visibility of both the inherent and residual model risk, however, provides a view of the extent of risk mitiga",
+			"verdict": "supported",
+			"reason": "The passage explicitly states that externally developed models should be assessed for model risk ratings on a standalone basis."
+		},
+		{
+			"id": "us-states",
+			"question": "Which US states are passing AI governance laws?",
+			"claim": "Legislative activity related to AI has accelerated rapidly in the US.",
+			"source": "US State AI Governance Legislation Tracker",
+			"passage": "US State AI Governance Legislation Tracker\nThis tracker focuses on cross-sectoral AI governance bills that apply to private sector organizations.\n…\nLast updated: 15 July 2025\n\nAs with seemingly every aspect of AI, legislative activity related to potential AI risks and harms has moved with unprecedented speed. Often it can take decades for policymakers to begin responding to new technologies with targeted laws. But after generative AI captured the world's attention, it took only a matter of months for U.S. state legislatures to consider responsive legislation.",
+			"verdict": "supported",
+			"reason": "The passage states that legislative activity related to AI has moved with unprecedented speed in the US."
+		},
+		{
+			"id": "us-states",
+			"question": "Which US states are passing AI governance laws?",
+			"claim": "State legislatures are considering responsive legislation to AI risks and harms.",
+			"source": "US State AI Governance Legislation Tracker",
+			"passage": "US State AI Governance Legislation Tracker\nThis tracker focuses on cross-sectoral AI governance bills that apply to private sector organizations.\n…\nLast updated: 15 July 2025\n\nAs with seemingly every aspect of AI, legislative activity related to potential AI risks and harms has moved with unprecedented speed. Often it can take decades for policymakers to begin responding to new technologies with targeted laws. But after generative AI captured the world's attention, it took only a matter of months for U.S. state legislatures to consider responsive legislation.",
+			"verdict": "supported",
+			"reason": "The passage states that U.S. state legislatures are considering responsive legislation related to AI risks and harms."
+		},
+		{
+			"id": "us-states",
+			"question": "Which US states are passing AI governance laws?",
+			"claim": "The US is exploring cross-sectoral AI governance bills for private sector organizations.",
+			"source": "US State AI Governance Legislation Tracker",
+			"passage": "US State AI Governance Legislation Tracker\nThis tracker focuses on cross-sectoral AI governance bills that apply to private sector organizations.\n…\nLast updated: 15 July 2025\n\nAs with seemingly every aspect of AI, legislative activity related to potential AI risks and harms has moved with unprecedented speed. Often it can take decades for policymakers to begin responding to new technologies with targeted laws. But after generative AI captured the world's attention, it took only a matter of months for U.S. state legislatures to consider responsive legislation.",
+			"verdict": "supported",
+			"reason": "The passage mentions cross-sectoral AI governance bills for private sector organizations in the US."
+		}
+	]
+}

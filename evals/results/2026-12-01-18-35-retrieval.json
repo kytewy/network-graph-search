@@ -1,0 +1,279 @@
+{
+	"kind": "retrieval",
+	"date": "2026-12-01T18:35:20.591Z",
+	"writer": "gpt-4o-mini",
+	"questions": 20,
+	"score": {
+		"recall": 0.95,
+		"mrr": 0.808
+	},
+	"cases": [
+		{
+			"id": "prohibited",
+			"question": "Which AI practices are prohibited?",
+			"expect": [
+				"Article 5:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 5: Prohibited AI Practices",
+				"Recital R29",
+				"AI laws and regulation in Sweden"
+			]
+		},
+		{
+			"id": "high-risk",
+			"question": "When is an AI system classified as high-risk?",
+			"expect": [
+				"Article 6:",
+				"Article 7:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 6: Classification Rules for High-Risk AI Systems",
+				"Recital R52",
+				"Recital R61"
+			]
+		},
+		{
+			"id": "risk-management",
+			"question": "What must a risk management system for high-risk AI include?",
+			"expect": [
+				"Article 9:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 9: Risk Management System",
+				"Recital R65",
+				"Recital R66"
+			]
+		},
+		{
+			"id": "data-governance",
+			"question": "What rules apply to the data used to train high-risk AI systems?",
+			"expect": [
+				"Article 10:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 10: Data and Data Governance",
+				"Recital R66",
+				"Article 42: Presumption of Conformity with Certain Requirements"
+			]
+		},
+		{
+			"id": "human-oversight",
+			"question": "What human oversight do high-risk AI systems need?",
+			"expect": [
+				"Article 14:"
+			],
+			"rank": 2,
+			"top3": [
+				"Recital R73",
+				"Article 14: Human Oversight",
+				"Recital R72"
+			]
+		},
+		{
+			"id": "deployers",
+			"question": "What are deployers of high-risk AI systems required to do?",
+			"expect": [
+				"Article 26:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 26: Obligations of Deployers of High-Risk AI Systems",
+				"Recital R131",
+				"Recital R93"
+			]
+		},
+		{
+			"id": "fria",
+			"question": "Who has to carry out a fundamental rights impact assessment?",
+			"expect": [
+				"Article 27:"
+			],
+			"rank": 2,
+			"top3": [
+				"Recital R96",
+				"Article 27: Fundamental Rights Impact Assessment for High-Risk AI Systems",
+				"Article 28: Notifying Authorities"
+			]
+		},
+		{
+			"id": "transparency",
+			"question": "What must people be told when they interact with a chatbot or see a deepfake?",
+			"expect": [
+				"Article 50:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 50: Transparency Obligations for Providers and Deployers of Certain AI Systems",
+				"AI laws and regulation in Sweden",
+				"Recital R134"
+			]
+		},
+		{
+			"id": "gpai",
+			"question": "What obligations do providers of general-purpose AI models have?",
+			"expect": [
+				"Article 53:"
+			],
+			"rank": 3,
+			"top3": [
+				"Recital R114",
+				"Article 55: Obligations for Providers of General-Purpose AI Models with Systemic Risk",
+				"Article 53: Obligations for Providers of General-Purpose AI Models"
+			]
+		},
+		{
+			"id": "systemic-risk",
+			"question": "What extra duties apply to general-purpose AI models with systemic risk?",
+			"expect": [
+				"Article 55:",
+				"Article 51:"
+			],
+			"rank": 3,
+			"top3": [
+				"AI laws and regulation in Sweden",
+				"Recital R114",
+				"Article 55: Obligations for Providers of General-Purpose AI Models with Systemic Risk"
+			]
+		},
+		{
+			"id": "sandboxes",
+			"question": "What are AI regulatory sandboxes and who runs them?",
+			"expect": [
+				"Article 57:",
+				"Article 58:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 57: AI Regulatory Sandboxes",
+				"Recital R139",
+				"Article 58: Detailed Arrangements for, and Functioning of, AI Regulatory Sandboxes"
+			]
+		},
+		{
+			"id": "incidents",
+			"question": "How must serious incidents involving AI systems be reported?",
+			"expect": [
+				"Article 73:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 73: Reporting of Serious Incidents",
+				"Recital R155",
+				"Article 60: Testing of High-Risk AI Systems in Real World Conditions Outside AI Regulatory Sandboxes"
+			]
+		},
+		{
+			"id": "fines",
+			"question": "How large are the fines for breaking the AI Act?",
+			"expect": [
+				"Article 99:",
+				"Article 101:"
+			],
+			"rank": 2,
+			"top3": [
+				"Article 100: Administrative Fines on Union Institutions, Bodies, Offices and Agencies",
+				"Article 99: Penalties",
+				"Article 101: Fines for Providers of General-Purpose AI Models"
+			]
+		},
+		{
+			"id": "application-dates",
+			"question": "When does the AI Act start to apply?",
+			"expect": [
+				"Article 113:"
+			],
+			"rank": null,
+			"top3": [
+				"Recital R179",
+				"The Artificial Intelligence and Data Act (AIDA) – Companion document",
+				"AI laws and regulation in Sweden"
+			]
+		},
+		{
+			"id": "explanation",
+			"question": "Do people have a right to an explanation of decisions made with AI?",
+			"expect": [
+				"Article 86:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 86: Right to Explanation of Individual Decision-Making",
+				"Recital R171",
+				"Recital R93"
+			]
+		},
+		{
+			"id": "literacy",
+			"question": "What does the AI Act require for AI literacy in organisations?",
+			"expect": [
+				"Article 4:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 4: AI literacy",
+				"Recital R165",
+				"Article 95: Codes of Conduct for Voluntary Application of Specific Requirements"
+			]
+		},
+		{
+			"id": "logging",
+			"question": "What logs and records must high-risk AI systems keep?",
+			"expect": [
+				"Article 12:",
+				"Article 19:"
+			],
+			"rank": 1,
+			"top3": [
+				"Article 19: Automatically Generated Logs",
+				"Article 12: Record-Keeping",
+				"Recital R71"
+			]
+		},
+		{
+			"id": "aida",
+			"question": "What happened to Canada's Artificial Intelligence and Data Act?",
+			"expect": [
+				"The Death of Canada",
+				"Submission on the Proposed Artificial Intelligence"
+			],
+			"rank": 1,
+			"top3": [
+				"The Death of Canada's Artificial Intelligence and Data Act: What Happened, and What's Next for AI Regulation in Canada?",
+				"The Artificial Intelligence and Data Act (AIDA) – Companion document",
+				"Submission on the Proposed Artificial Intelligence and Data Act"
+			]
+		},
+		{
+			"id": "e23",
+			"question": "What does OSFI Guideline E-23 expect from banks for model risk?",
+			"expect": [
+				"Guideline E-23",
+				"Are you ready for Guideline E-23"
+			],
+			"rank": 1,
+			"top3": [
+				"Are you ready for Guideline E-23?",
+				"Guideline E-23 – Model Risk Management (2027)",
+				"Recital R111"
+			]
+		},
+		{
+			"id": "us-states",
+			"question": "Which US states are passing AI governance laws?",
+			"expect": [
+				"US State AI Governance"
+			],
+			"rank": 1,
+			"top3": [
+				"US State AI Governance Legislation Tracker",
+				"The Artificial Intelligence and Data Act (AIDA) – Companion document",
+				"Research Note"
+			]
+		}
+	]
+}
