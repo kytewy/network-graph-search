@@ -41,6 +41,8 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 	// Saved answers sit under their question; ones from a chat that isn't a question are listed after
 	const saved = await savedAnswers(w.id).catch(() => []);
 	const savedFor = (q: { id: string; text: string }) => saved.filter((a) => a.chatId === q.id || (!a.chatId && a.question === q.text));
+	// A question opens Explore on its own chat
+	const chatHref = (chatId: string) => `/graph?ws=${w.id}&chat=${encodeURIComponent(chatId)}`;
 	const answers = tab === 'report' ? await questionAnswers(w.id).catch(() => new Map()) : new Map();
 	const loose = saved.filter((a) => !questions.some((q) => savedFor(q).includes(a)));
 	const docsIn = (receipt: unknown) => (receipt && typeof receipt === 'object' && Array.isArray((receipt as { documents?: unknown[] }).documents) ? (receipt as { documents: unknown[] }).documents.length : 0);
@@ -81,9 +83,9 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 							{questions.map((q, i) => (
 								<li key={q.id} className="flex items-baseline gap-3 py-2">
 									<span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>
-									<span className="min-w-0 flex-1">{q.text}</span>
+									<Link href={chatHref(q.id)} className="min-w-0 flex-1 hover:text-primary hover:underline">{q.text}</Link>
 									{status(q)}
-									<Link href={`/graph?ws=${w.id}`} className="shrink-0 text-[13px] text-primary hover:underline">Explore →</Link>
+									<Link href={chatHref(q.id)} className="shrink-0 text-[13px] text-primary hover:underline">Explore →</Link>
 									{/* Only an empty question can go: no answers in its chat, nothing saved from it */}
 									{q.answers === 0 && savedFor(q).length === 0 && (
 										<RemoveQuestion id={w.id} name={w.name} dueOn={editing.dueOn} questions={questions.map((x) => ({ id: x.id, text: x.text }))} remove={q.id} />
@@ -102,7 +104,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 					const a = answers.get(q.id);
 					if (!kept.length && !a) return null;
 					return (
-						<ReportAnswer key={q.id} wsId={w.id} questionId={q.id} question={q.text} number={i + 1} savedCount={kept.length} exploreHref={`/graph?ws=${w.id}`}
+						<ReportAnswer key={q.id} wsId={w.id} questionId={q.id} question={q.text} number={i + 1} savedCount={kept.length} exploreHref={chatHref(q.id)}
 							initial={a ? { short: a.short, points: a.points, gap: a.gap, sources: a.sources, editedText: a.editedText } : null}>
 							{kept.length > 0 && (
 								<details className="mt-3 border-t border-border pt-2">
@@ -133,7 +135,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 											<li key={q.id} className="flex items-baseline gap-3 py-1.5">
 												<span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{n}</span>
 												<span className="min-w-0 flex-1">{q.text}</span>
-												<Link href={`/graph?ws=${w.id}`} className="shrink-0 text-[13px] text-primary hover:underline">Ask in Explore →</Link>
+												<Link href={chatHref(q.id)} className="shrink-0 text-[13px] text-primary hover:underline">Ask in Explore →</Link>
 											</li>
 										))}
 									</ol>

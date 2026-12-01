@@ -4,6 +4,7 @@ import { useCallback, useEffect } from 'react';
 import { parseAsString, useQueryState, useQueryStates } from 'nuqs';
 import { clampTopK, searchUrlParams } from '@/lib/url/search-params';
 import { useAppStore } from '@/lib/stores/app-state';
+import { useContextStore } from '@/lib/stores/context-store';
 import { keepSaving, readSnapshot, restoreSnapshot, snapshotMatches, useWorkspaceGoal } from '@/lib/workspace/keep';
 import { keepWorkstreamSaved, openWorkstream, useCurrentWorkstream } from '@/lib/workstreams/current';
 
@@ -16,6 +17,8 @@ export function useSearchFromUrl() {
 	const [{ q, k }] = useQueryStates(searchUrlParams);
 	// ?ws=<id>: open that workstream (from its page's "Open in Explore", or the switcher)
 	const [ws, setWs] = useQueryState('ws', parseAsString);
+	// &chat=<id>: with it, that question's chat is the one open (a question clicked on the Brief or the Report)
+	const [chat, setChat] = useQueryState('chat', parseAsString);
 
 	// The workspace is saved as it changes: in this browser, and to the open workstream
 	useEffect(() => keepSaving(), []);
@@ -23,8 +26,15 @@ export function useSearchFromUrl() {
 
 	useEffect(() => {
 		if (!ws) return;
-		openWorkstream(ws).finally(() => setWs(null));
-	}, [ws, setWs]);
+		openWorkstream(ws)
+			.then((ok) => {
+				if (ok && chat && useContextStore.getState().chats.some((c) => c.id === chat)) useContextStore.getState().selectChat(chat);
+			})
+			.finally(() => {
+				setWs(null);
+				setChat(null);
+			});
+	}, [ws, setWs]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	useEffect(() => {
 		const query = q?.trim();
