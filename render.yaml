@@ -32,6 +32,10 @@ services:
         sync: false
       - key: EXA_API_KEY
         sync: false
+      - key: SITE_PASSWORD
+        sync: false # the shared password testers enter
+      - key: DAILY_SPEND_CAP_USD
+        value: "5" # OpenAI and Exa spend per day, estimated
 
 databases:
   - name: lantern-db

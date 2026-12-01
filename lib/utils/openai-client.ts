@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { serverError } from '@/lib/utils/api-guard';
 import { captureServerError } from '@/lib/observability/posthog-server';
 import { log } from '@/lib/observability/logger';
+import { cappedFetch } from '@/lib/utils/spend-cap';
 
 /**
  * Wait at most 20 s per attempt and retry twice (the SDK retries
@@ -21,6 +22,7 @@ function getOpenAIClient(): OpenAI {
 		_openai = new OpenAI({
 			apiKey: process.env.OPENAI_API_KEY,
 			...OPENAI_SETTINGS,
+			fetch: cappedFetch,
 		});
 	}
 	return _openai;

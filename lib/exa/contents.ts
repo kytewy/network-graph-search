@@ -5,6 +5,7 @@
 import type { Article } from '@/lib/sources/extract';
 import { MIN_TEXT_CHARS } from '@/lib/sources/extract';
 import { exaConfigured } from './client';
+import { cappedFetch } from '@/lib/utils/spend-cap';
 
 export const EXA_CONTENTS = { url: 'https://api.exa.ai/contents', timeoutMs: 45_000, maxChars: 200_000 } as const;
 
@@ -31,7 +32,7 @@ export function articleFromExa(data: { results?: ExaResult[]; statuses?: ExaStat
 /** The page's text from Exa (a cached copy is fine for adding), or null */
 export async function readWithExa(url: string): Promise<Article | null> {
 	if (!exaConfigured()) return null;
-	const res = await fetch(EXA_CONTENTS.url, {
+	const res = await cappedFetch(EXA_CONTENTS.url, {
 		method: 'POST',
 		headers: { 'x-api-key': process.env.EXA_API_KEY!, 'Content-Type': 'application/json' },
 		body: JSON.stringify({ urls: [url], text: { maxCharacters: EXA_CONTENTS.maxChars } }),

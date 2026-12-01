@@ -14,6 +14,7 @@ import { captureServerError } from '@/lib/observability/posthog-server';
 import { log } from '@/lib/observability/logger';
 import { PROMPT_CONFIG } from '@/lib/prompts/analysis-prompts';
 import { SEARCH_LIMITS } from '@/lib/contracts/search';
+import { isSpendCapError, SPEND_CAP_MESSAGE } from '@/lib/utils/spend-cap';
 
 export const LIMITS = {
 	/** Max nodes sent to an LLM in one request */
@@ -48,6 +49,8 @@ export const RATE_LIMITS = {
 	workstreams: { limit: 120, windowMs: 60_000 },
 	/** Find sources runs a paid web agent */
 	exa: { limit: 6, windowMs: 60_000 },
+	/** Slows down password guessing */
+	login: { limit: 10, windowMs: 60_000 },
 } as const;
 
 type Bucket = { count: number; resetAt: number };
@@ -115,6 +118,10 @@ export function serverError(
 	error: unknown,
 	message = 'Internal server error'
 ) {
+	if (isSpendCapError(error)) {
+		log.warn('Daily spend cap reached', { context });
+		return NextResponse.json({ error: SPEND_CAP_MESSAGE }, { status: 429 });
+	}
 	console.error(`[${context}]`, error);
 	// Routes catch their own errors, so Next.js never sees them: report here
 	captureServerError(error, { context });

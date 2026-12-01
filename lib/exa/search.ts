@@ -1,5 +1,6 @@
 /** Exa's quick web search (about two seconds), with each page's text and best quote. Server only. */
 import { exaConfigured } from './client';
+import { cappedFetch } from '@/lib/utils/spend-cap';
 
 export const EXA_SEARCH = { url: 'https://api.exa.ai/search', timeoutMs: 20_000, textChars: 20_000, max: 25 } as const;
 
@@ -27,7 +28,7 @@ export type WebOptions = { startPublishedDate?: string; endPublishedDate?: strin
 /** Up to n pages from the web for the query; none when Exa isn't set up or doesn't answer */
 export async function searchWeb(query: string, n: number, options: WebOptions = {}): Promise<WebHit[]> {
 	if (!exaConfigured()) return [];
-	const res = await fetch(EXA_SEARCH.url, {
+	const res = await cappedFetch(EXA_SEARCH.url, {
 		method: 'POST',
 		headers: { 'x-api-key': process.env.EXA_API_KEY!, 'Content-Type': 'application/json' },
 		body: JSON.stringify({

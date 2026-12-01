@@ -1,0 +1,101 @@
+/**
+ * @vitest-environment node
+ */
+import { NextRequest } from 'next/server';
+import { accessDecision, accessToken, ACCESS_COOKIE, safeNext } from '@/lib/auth/access';
+import { middleware } from '@/middleware';
+import { POST } from '@/app/api/login/route';
+import { resetRateLimits } from '@/lib/utils/api-guard';
+
+describe('accessToken', () => {
+	it('is a stable hash that never contains the password', async () => {
+		const t = await accessToken('hunter2');
+		expect(t).toBe(await accessToken('hunter2'));
+		expect(t).not.toBe(await accessToken('hunter3'));
+		expect(t).not.toContain('hunter2');
+		expect(t).toMatch(/^[0-9a-f]{64}$/);
+	});
+});
+
+describe('accessDecision', () => {
+	it('lets everyone in when no password is set', async () => {
+		expect(await accessDecision('/graph', undefined, undefined)).toBe('allow');
+	});
+
+	it('sends pages to the login page and refuses API calls without the cookie', async () => {
+		expect(await accessDecision('/graph', undefined, 'pw')).toBe('login');
+		expect(await accessDecision('/api/reranked-vector-search', undefined, 'pw')).toBe('deny');
+		expect(await accessDecision('/graph', 'wrong', 'pw')).toBe('login');
+	});
+
+	it('allows the right cookie', async () => {
+		expect(await accessDecision('/graph', await accessToken('pw'), 'pw')).toBe('allow');
+	});
+
+	it('keeps the login page and the health check open', async () => {
+		for (const p of ['/login', '/api/login', '/api/db-health']) expect(await accessDecision(p, undefined, 'pw')).toBe('allow');
+	});
+});
+
+describe('safeNext', () => {
+	it('only returns to paths on this site', () => {
+		expect(safeNext('/graph?ws=1')).toBe('/graph?ws=1');
+		expect(safeNext('//evil.com')).toBe('/graph');
+		expect(safeNext('https://evil.com')).toBe('/graph');
+		expect(safeNext(null)).toBe('/graph');
+	});
+});
+
+describe('middleware', () => {
+	afterEach(() => vi.unstubAllEnvs());
+
+	it('redirects a page to /login with where to go next', async () => {
+		vi.stubEnv('SITE_PASSWORD', 'pw');
+		const res = await middleware(new NextRequest('http://localhost/graph?ws=1'));
+		expect(res.status).toBe(307);
+		const to = new URL(res.headers.get('location')!);
+		expect(to.pathname).toBe('/login');
+		expect(to.searchParams.get('next')).toBe('/graph?ws=1');
+	});
+
+	it('answers 401 to an API call', async () => {
+		vi.stubEnv('SITE_PASSWORD', 'pw');
+		const res = await middleware(new NextRequest('http://localhost/api/workstreams'));
+		expect(res.status).toBe(401);
+	});
+
+	it('lets a request with the cookie through', async () => {
+		vi.stubEnv('SITE_PASSWORD', 'pw');
+		const req = new NextRequest('http://localhost/graph', { headers: { cookie: `${ACCESS_COOKIE}=${await accessToken('pw')}` } });
+		const res = await middleware(req);
+		expect(res.headers.get('x-middleware-next')).toBe('1');
+	});
+});
+
+describe('POST /api/login', () => {
+	beforeEach(() => resetRateLimits());
+	afterEach(() => vi.unstubAllEnvs());
+	const login = (body: unknown) =>
+		POST(new NextRequest('http://localhost/api/login', { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }));
+
+	it('sets the cookie for the right password', async () => {
+		vi.stubEnv('SITE_PASSWORD', 'pw');
+		const res = await login({ password: 'pw' });
+		expect(res.status).toBe(200);
+		const cookie = res.cookies.get(ACCESS_COOKIE);
+		expect(cookie?.value).toBe(await accessToken('pw'));
+		expect(cookie?.httpOnly).toBe(true);
+	});
+
+	it('refuses a wrong password without setting a cookie', async () => {
+		vi.stubEnv('SITE_PASSWORD', 'pw');
+		const res = await login({ password: 'nope' });
+		expect(res.status).toBe(401);
+		expect(res.cookies.get(ACCESS_COOKIE)).toBeUndefined();
+	});
+
+	it('rejects a malformed body with 400', async () => {
+		vi.stubEnv('SITE_PASSWORD', 'pw');
+		expect((await login({})).status).toBe(400);
+	});
+});
