@@ -19,7 +19,7 @@ describe('writing an answer', () => {
 	it('gives the AI the question, the passages by key and the coverage facts', () => {
 		const prompt = answerPrompt('How does it affect teachers?', 'AI in Education\nIt is for: a briefing', ['Saved answer text'], [src('S1', 'EdWeek')], ['The newest source is from 2022.']);
 		expect(prompt).toContain('Question: How does it affect teachers?');
-		expect(prompt).toContain('[S1] EdWeek');
+		expect(prompt).toContain('<source id="S1" title="EdWeek">');
 		expect(prompt).toContain('Coverage facts: The newest source is from 2022.');
 		expect(prompt).toContain('{"short"');
 	});

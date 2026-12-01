@@ -1,6 +1,7 @@
 /** When a document was published: from the page's own tags, or an AI first pass over its text */
 import { openai, parseJSONObject } from '@/lib/utils/openai-client';
 import { PROMPT_CONFIG } from '@/lib/prompts/analysis-prompts';
+import { asSource, DATA_RULE } from '@/lib/prompts/untrusted';
 
 /** How much text the AI reads: the start (where dates usually are) and the end (footers, "last updated") */
 export const AI_DATE = { headChars: 4_000, tailChars: 1_500 } as const;
@@ -45,9 +46,10 @@ export async function aiDate(doc: { title: string; url?: string | null; body: st
 				role: 'system',
 				content:
 					'You find when a document was published or released. Use only a publication, release or "last updated" date stated in the text or the web address, ' +
-					'never the dates of events, deadlines or laws it mentions. Reply as JSON: {"date": "YYYY-MM-DD"} (or "YYYY-MM" or "YYYY" if that is all it says), or {"date": null} if it does not say.',
+					'never the dates of events, deadlines or laws it mentions. Reply as JSON: {"date": "YYYY-MM-DD"} (or "YYYY-MM" or "YYYY" if that is all it says), or {"date": null} if it does not say. ' +
+					DATA_RULE,
 			},
-			{ role: 'user', content: `Title: ${doc.title}\nAddress: ${doc.url ?? 'none'}\n\n${text}` },
+			{ role: 'user', content: asSource({ title: doc.title }, `Address: ${doc.url ?? 'none'}\n\n${text}`) },
 		],
 	});
 	return cleanDate(parseJSONObject(response.choices[0].message.content).date);

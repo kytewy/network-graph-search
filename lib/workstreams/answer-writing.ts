@@ -1,4 +1,5 @@
 /** Writing a question's answer for the Report: the prompt, coverage facts, and cleaning the reply. Pure. */
+import { asSource, DATA_RULE } from '@/lib/prompts/untrusted';
 
 export type AnswerSource = { key: string; id: string; title: string; url: string | null; quote: string };
 export type AnswerPoint = { text: string; source: string | null };
@@ -21,9 +22,10 @@ export function answerPrompt(question: string, topic: string, saved: string[], s
 	return [
 		`Research topic: ${topic.replace(/\n/g, '. ')}`,
 		`Question: ${question}`,
-		saved.length ? `Earlier answers the researcher saved (use for direction, but cite only the passages):\n${saved.map((a) => `---\n${a.slice(0, 1500)}`).join('\n')}` : '',
-		`Passages from the sources:\n${sources.map((s) => `[${s.key}] ${s.title}\n${s.quote}`).join('\n\n')}`,
+		saved.length ? `Earlier answers the researcher saved (use for direction, but cite only the passages):\n${saved.map((a) => asSource({ title: 'Saved answer' }, a.slice(0, 1500))).join('\n')}` : '',
+		`Passages from the sources:\n${sources.map((s) => asSource({ id: s.key, title: s.title }, s.quote)).join('\n\n')}`,
 		notes.length ? `Coverage facts: ${notes.join(' ')}` : '',
+		DATA_RULE,
 		'Write the answer for a report. Answer JSON {"short": "1-2 sentence direct answer", "points": [{"text": "one key finding, under 25 words", "source": "S1"}], "gap": "the single most important thing the sources do not cover, under 15 words"}.',
 		'Give 2 to 4 points. Every point must come from a passage and name its source key. Do not invent figures. The gap may use the coverage facts.',
 		'Keep each point as narrow as its passage: keep its conditions, limits, scope words, names and figures, and do not widen a rule to cases the passage does not name.',

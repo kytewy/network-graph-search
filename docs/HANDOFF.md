@@ -111,9 +111,10 @@ The goal is a product people can **trust**: every claim cites a passage, gaps ar
 
 ## 6. Where things stand
 
-- **Dec 1:** tasks 1, 2, 5 and 6 below are done and merged:
+- **Dec 1:** tasks 1, 2, 3, 5 and 6 below are done:
   - evals run;
   - answer-model setting;
+  - prompt-injection safety (on `p7/injection`, waiting to merge);
   - `render.yaml` deploy fix;
   - password, Sign out and $5 daily spend cap.
 - Wyatt is setting up Render by hand on the old `network-graph-search` service. It needs:
@@ -154,6 +155,41 @@ The goal is a product people can **trust**: every claim cites a passage, gaps ar
 6. **Access and cost.** Add shared-password middleware and a daily spend cap.
 7. **Seed data.** Seed an "EU AI Act readiness" workstream, plus one on the testers' topic.
 8. **Freeze on Dec 8.**
+
+## 8. Follow-ups (found Dec 1, not yet done)
+
+Pick these up after the freeze unless one blocks the sessions. Items marked *Wyatt decides* change the eval or the product's rules, so ask first.
+
+**Evals**
+1. **Harder injection attacks.** The 10 pages in `evals/injection.json` are obeyed 0 times both with and without the fix, so they can't show a difference. Add attacks in another language, in encoded text, and buried mid-way through a long page.
+2. **Explore-chat injection eval.** Explore chat writes free text and reads whole documents, so it's the most exposed path. Only Report answers are measured now.
+3. **Empty sources in the eval.** The eval route passes sources with no text to the writer; the product filters them out. It caused gpt-4.1-mini's one "unsupported" verdict. One-line fix in `app/api/dev/evals/route.ts` (not the judge).
+4. **Judge strictness.** *Wyatt decides.* The judge marks some dropped limits "partial" (#3, #4) and lets others through as "supported" (#7, #13, #17 in the Dec 1 hand-check). It also counts small omissions such as "whichever is higher" as partial.
+5. **Retrieval miss "application-dates".** *Wyatt decides.* Article 113 isn't found, but Recital R179 (rank 1) gives the same dates, so `questions.json` may be too narrow.
+6. **Answer model.** Claude Haiku 5.5 scored 96.1% supported, the best fair score. Revisit after the sessions. Sonnet 5.5 was never run because the OpenRouter key ran out of credit.
+
+**Security and cost**
+
+7. **Cluster analysis message isn't tagged.** It shows in the chat as the user's own message, so `<source>` tags would look odd there. The chat's data rule still covers the documents it reads.
+8. **Spend cap resets on deploy.** Its running total lives in memory. Move it to Postgres if deploys get frequent.
+9. **Find sources errors.** Exa's research agent shows its own error message, so a tester may see something vaguer than the cap message.
+
+**Deploy**
+
+10. **PostHog in the deployed app.** `NEXT_PUBLIC_POSTHOG_*` are built into the app, so the Dockerfile needs `ARG` lines for Render to pass them in at build time.
+11. **Memory.** Python clustering may run out of memory on the 512 MB Starter plan. Watch the first deploy.
+12. **Empty folder.** `app/api/health/` has no route; the health check uses `/api/db-health`.
+
+**Tooling and tests**
+
+13. **`scripts/diff-size.sh` counts data as source.** It counts `evals/*.json` and `evals/results/*.json` as source lines; add them to the excluded patterns. Two leftover untracked result files are Wyatt's to keep or delete:
+    - `evals/results/2026-12-01-18-35-citations.json`
+    - `evals/results/2026-12-01-20-24-citations-anthropic_claude-haiku-5.5.json`
+14. **Failing receipt test.** `api-guard.test.ts › POST /api/analyze-nodes › returns a receipt of exactly what was sent` fails on `main` too. It gets key sections from the real database.
+15. **Tests on Windows.** Vitest fails for every file on the Windows host, so run tests in the container: `docker compose exec -T app npx vitest run`.
+16. **New routes.** A new route folder returns 404 until `docker compose restart app`.
+17. **Evals and the password.** The eval route sits behind the password, so start the app with `SITE_PASSWORD= docker compose up -d app` to run evals.
+18. **Hydration warning on `/login`.** `fdprocessedid` comes from a browser extension (a password manager), not from our code. Leave it.
 
 **Later**
 - Dec 11–22: fix the top issues from the user sessions; label review; versioned sessions; evals 3–5; CI with tsc, e2e and ESLint.

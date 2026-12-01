@@ -2,6 +2,7 @@
 import { DOCUMENT_TYPES, PUBLISHERS } from '@/lib/config/document-taxonomy';
 import { COUNTRY_CONTINENT_MAP } from '@/lib/stores/country_map';
 import { getJSONCompletion } from '@/lib/utils/openai-client';
+import { asSource, DATA_RULE } from '@/lib/prompts/untrusted';
 
 export type Labels = { publisher: string | null; documentType: string | null; country: string | null };
 const NONE: Labels = { publisher: null, documentType: null, country: null };
@@ -30,7 +31,8 @@ export async function guessLabelsMany(pages: { url: string; title: string; excer
 	const prompt = [
 		'Label each document for a library of AI regulation sources. Answer JSON {"labels":[{"i","publisher","documentType","country"}]}, one per document, i its number.',
 		...LABEL_RULES,
-		...pages.map((p, i) => `${i}. ${p.title} | ${p.url} | ${p.excerpt.slice(0, 300)}`),
+		DATA_RULE,
+		...pages.map((p, i) => asSource({ id: String(i), title: p.title }, `${p.url}\n${p.excerpt.slice(0, 300)}`)),
 	].join('\n');
 	try {
 		const raw = (await getJSONCompletion(prompt)).labels;
@@ -45,7 +47,8 @@ export async function guessLabels(page: { url: string; title: string; excerpt: s
 	const prompt = [
 		'Label this document for a library of AI regulation sources. Answer JSON {"publisher","documentType","country"}.',
 		...LABEL_RULES,
-		`URL: ${page.url}`, `Title: ${page.title}`, `Opening: ${page.excerpt.slice(0, 600)}`,
+		DATA_RULE,
+		asSource({ title: page.title }, `URL: ${page.url}\nOpening: ${page.excerpt.slice(0, 600)}`),
 	].join('\n');
 	try {
 		return cleanLabels(await getJSONCompletion(prompt));

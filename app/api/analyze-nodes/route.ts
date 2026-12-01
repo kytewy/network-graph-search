@@ -8,6 +8,7 @@ import { KEY_SECTIONS, outlineText, planSections, READ_SECTION_TOOL, receiptSect
 import { BUDGET_CHARS, charsRead, READ_INSTRUCTION, READ_LIMITS, READ_TOOL, serveRead, type ReadingEvent } from '@/lib/chat/read-document';
 import { checkInstruction, citationsToCheck } from '@/lib/chat/verify';
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
+import { DATA_RULE } from '@/lib/prompts/untrusted';
 
 interface Answer {
 	summary: string;
@@ -61,6 +62,7 @@ export async function POST(request: NextRequest) {
 				...(actionOptions ? [{ role: 'system' as const, content: actionsInstruction(actionOptions) }] : []),
 				// Cut excerpts get read in full before they're cited
 				{ role: 'system' as const, content: READ_INSTRUCTION },
+				{ role: 'system' as const, content: DATA_RULE },
 				...(outline ? [{ role: 'system' as const, content: outline }] : []),
 				{ role: 'user' as const, content: prompt },
 			];
@@ -118,7 +120,8 @@ export async function POST(request: NextRequest) {
 					const text = serveRead(JSON.stringify({ title: doc.title }), nodes, read, refused);
 					if (!read.has(doc.id)) return; // the reading budget ran out
 					checked.push(doc.title);
-					messages.push({ role: 'system', content: `Full text of [${doc.title}]:\n${text}` });
+					// Page text never goes in a system message: the model trusts those most
+					messages.push({ role: 'user', content: `Full text of [${doc.title}]:\n${text}` });
 					onRead?.({ id: doc.id, title: doc.title, round: rounds + 1, check: { index: i + 1, total: toCheck.length } });
 				});
 				if (checked.length > 0) {

@@ -4,6 +4,7 @@ import { llmError, openai } from '@/lib/utils/openai-client';
 import { PROMPT_CONFIG } from '@/lib/prompts/analysis-prompts';
 import { badRequest, rateLimit } from '@/lib/utils/api-guard';
 import { chatTitle } from '@/lib/chat/chat-title';
+import { asSource, DATA_RULE } from '@/lib/prompts/untrusted';
 
 const request = z.object({
 	question: z.string().min(1).max(2_000),
@@ -25,9 +26,9 @@ export async function POST(req: NextRequest) {
 			messages: [
 				{
 					role: 'system',
-					content: 'Name this research conversation in 3 to 6 words, sentence case, no quotes and no full stop. Name the topic, not the question form.',
+					content: 'Name this research conversation in 3 to 6 words, sentence case, no quotes and no full stop. Name the topic, not the question form. ' + DATA_RULE,
 				},
-				{ role: 'user', content: `Question: ${question}\n\nAnswer (start): ${answer.slice(0, 1_500)}` },
+				{ role: 'user', content: `Question: ${question}\n\n${asSource({ title: 'Answer (start)' }, answer.slice(0, 1_500))}` },
 			],
 		});
 		return NextResponse.json({ title: chatTitle(response.choices[0].message.content ?? '') });

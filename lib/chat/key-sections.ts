@@ -7,6 +7,7 @@ import { db } from '@/lib/db/client';
 import { searchPassages } from '@/lib/services/vector_search';
 import { matchCitation } from './citations';
 import type { ReceiptSection } from './receipt';
+import { asSource } from '@/lib/prompts/untrusted';
 
 export const KEY_SECTIONS = {
 	/** A best match below this score isn't sent: nothing in the document answers the question */
@@ -135,5 +136,5 @@ export function serveSection(argumentsJson: string, docs: { id: string; label: s
 		return 'No more sections can be read for this answer. Answer from what you have.';
 	}
 	picked.set(doc.id, [...already, receiptSection(section, 'ai', typeof args.why === 'string' ? args.why : undefined)]);
-	return `${sectionLabel(section)}\n${section.body.slice(0, Math.min(KEY_SECTIONS.sectionChars, left))}`;
+	return asSource({ title: doc.label }, `${sectionLabel(section)}\n${section.body.slice(0, Math.min(KEY_SECTIONS.sectionChars, left))}`);
 }
