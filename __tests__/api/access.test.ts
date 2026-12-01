@@ -32,6 +32,13 @@ describe('accessDecision', () => {
 		expect(await accessDecision('/graph', await accessToken('pw'), 'pw')).toBe('allow');
 	});
 
+	it('locks the app when production has no password, keeping login and the health check open', async () => {
+		expect(await accessDecision('/graph', undefined, undefined, true)).toBe('login');
+		expect(await accessDecision('/api/workstreams', undefined, undefined, true)).toBe('deny');
+		expect(await accessDecision('/api/workstreams', 'anything', '', true)).toBe('deny');
+		for (const p of ['/login', '/api/login', '/api/db-health']) expect(await accessDecision(p, undefined, undefined, true)).toBe('allow');
+	});
+
 	it('keeps the login page and the health check open', async () => {
 		for (const p of ['/login', '/api/login', '/api/db-health']) expect(await accessDecision(p, undefined, 'pw')).toBe('allow');
 	});
@@ -43,6 +50,14 @@ describe('safeNext', () => {
 		expect(safeNext('//evil.com')).toBe('/graph');
 		expect(safeNext('https://evil.com')).toBe('/graph');
 		expect(safeNext(null)).toBe('/graph');
+	});
+
+	it('refuses paths a browser would read as another site', () => {
+		expect(safeNext('/\\evil.com')).toBe('/graph');
+		expect(safeNext('/\\/evil.com')).toBe('/graph');
+		expect(safeNext('/\t/evil.com')).toBe('/graph');
+		expect(safeNext('/%2F/evil.com')).toBe('/%2F/evil.com');
+		expect(safeNext('')).toBe('/graph');
 	});
 });
 
@@ -62,6 +77,13 @@ describe('middleware', () => {
 		vi.stubEnv('SITE_PASSWORD', 'pw');
 		const res = await middleware(new NextRequest('http://localhost/api/workstreams'));
 		expect(res.status).toBe(401);
+	});
+
+	it('locks the app in production when SITE_PASSWORD is missing', async () => {
+		vi.stubEnv('NODE_ENV', 'production');
+		vi.stubEnv('SITE_PASSWORD', '');
+		expect((await middleware(new NextRequest('http://localhost/api/workstreams'))).status).toBe(401);
+		expect((await middleware(new NextRequest('http://localhost/graph'))).status).toBe(307);
 	});
 
 	it('lets a request with the cookie through', async () => {
@@ -91,6 +113,14 @@ describe('POST /api/login', () => {
 		vi.stubEnv('SITE_PASSWORD', 'pw');
 		const res = await login({ password: 'nope' });
 		expect(res.status).toBe(401);
+		expect(res.cookies.get(ACCESS_COOKIE)).toBeUndefined();
+	});
+
+	it('refuses to log in when production has no password set', async () => {
+		vi.stubEnv('NODE_ENV', 'production');
+		vi.stubEnv('SITE_PASSWORD', '');
+		const res = await login({ password: 'anything' });
+		expect(res.status).toBe(503);
 		expect(res.cookies.get(ACCESS_COOKIE)).toBeUndefined();
 	});
 

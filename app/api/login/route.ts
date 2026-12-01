@@ -11,7 +11,11 @@ export async function POST(request: NextRequest) {
 	if (!parsed.success) return badRequest('Enter the password.');
 
 	const expected = process.env.SITE_PASSWORD;
-	if (!expected) return NextResponse.json({ ok: true });
+	if (!expected) {
+		// Production without a password stays locked (see accessDecision); development needs no login
+		if (process.env.NODE_ENV === 'production') return NextResponse.json({ error: "Login isn't set up yet. Ask Wyatt for help." }, { status: 503 });
+		return NextResponse.json({ ok: true });
+	}
 	const token = await accessToken(parsed.data.password);
 	if (token !== (await accessToken(expected))) return NextResponse.json({ error: "That password isn't right." }, { status: 401 });
 
