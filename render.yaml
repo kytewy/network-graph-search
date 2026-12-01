@@ -2,7 +2,7 @@
 # Secrets marked "sync: false" are entered in the Render dashboard, never here.
 services:
   - type: web
-    name: network-graph-search
+    name: lantern
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: starter # 0.5 CPU, 512 MB, $7/month
