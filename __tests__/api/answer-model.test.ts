@@ -18,7 +18,7 @@ vi.mock('openai', async () => {
 	return { __esModule: true, ...actual, default: FakeOpenAI };
 });
 
-import { answerModel, getAnswerCompletion, OPENROUTER_BASE_URL } from '@/lib/utils/openai-client';
+import { ANSWER_MAX_TOKENS, answerModel, getAnswerCompletion, OPENROUTER_BASE_URL } from '@/lib/utils/openai-client';
 import { costOf, COST_USD } from '@/lib/utils/spend-cap';
 
 beforeEach(() => {
@@ -53,7 +53,14 @@ describe('getAnswerCompletion', () => {
 		expect(create.mock.calls[0][0].model).toBe('anthropic/claude-sonnet-4.5');
 	});
 
+	it('caps the reply length, so OpenRouter reserves a few cents per answer, not the model maximum', async () => {
+		await getAnswerCompletion('prompt', 'gpt-4o-mini');
+		expect(create.mock.calls[0][0].max_tokens).toBe(ANSWER_MAX_TOKENS);
+		expect(ANSWER_MAX_TOKENS).toBeLessThanOrEqual(2000);
+	});
+
 	it('says what is missing when an OpenRouter model has no key', async () => {
+		vi.stubEnv('OPENROUTER_API_KEY', '');
 		await expect(getAnswerCompletion('prompt', 'anthropic/claude-sonnet-4.5')).rejects.toThrow(/OPENROUTER_API_KEY/);
 	});
 });

@@ -53,6 +53,8 @@ export async function getJSONCompletion(prompt: string) {
 }
 
 export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+/** An answer is a short JSON object; the cap also stops OpenRouter reserving credit for the model's maximum */
+export const ANSWER_MAX_TOKENS = 1200;
 
 /** The model that writes Report answers. A "vendor/model" id (e.g. anthropic/claude-sonnet-4.5) runs on OpenRouter */
 export function answerModel(env: NodeJS.ProcessEnv = process.env): string {
@@ -74,6 +76,7 @@ export async function getAnswerCompletion(prompt: string, model = answerModel())
 	const client = model.includes('/') ? openRouterClient() : openai;
 	const response = await client.chat.completions.create({
 		model,
+		max_tokens: ANSWER_MAX_TOKENS,
 		messages: [{ role: 'user', content: prompt }],
 		response_format: { type: 'json_object' },
 		temperature: 0.3,
