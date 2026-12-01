@@ -30,3 +30,13 @@ describe('a workstream’s questions', () => {
 		expect(next.activeChatId).toBe('a');
 	});
 });
+
+describe('keepPageQuestions', () => {
+	it('keeps questions added on the Brief that Explore’s copy doesn’t have', async () => {
+		const { keepPageQuestions } = await import('@/lib/workstreams/questions');
+		const saved = { chats: [{ id: 'a', goal: 'Q1' }, { id: 'b', goal: 'Added on the Brief' }, { id: 'c' }] };
+		const fromExplore = { chats: [{ id: 'a', goal: 'Q1 (edited in Explore)' }], rounds: [] };
+		expect(keepPageQuestions(saved, fromExplore)).toEqual({ chats: [{ id: 'a', goal: 'Q1 (edited in Explore)' }, { id: 'b', goal: 'Added on the Brief' }], rounds: [] });
+		expect(keepPageQuestions(null, fromExplore)).toBe(fromExplore);
+	});
+});

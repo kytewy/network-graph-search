@@ -63,3 +63,15 @@ export function applyQuestions(saved: unknown, edited: { id?: string; text: stri
 	if (!session.activeChatId || !session.chats.some((c) => c.id === session.activeChatId)) session.activeChatId = session.chats[0]?.id;
 	return session;
 }
+
+/**
+ * Explore saves the whole session from the browser, which doesn't know about questions added on the Brief
+ * since it opened: those (chats with a question that the incoming session doesn't have) are kept.
+ */
+export function keepPageQuestions(saved: unknown, incoming: Record<string, unknown>): Record<string, unknown> {
+	const old = (saved && typeof saved === 'object' ? saved : {}) as Session;
+	const oldChats = Array.isArray(old.chats) ? old.chats : [];
+	const chats = Array.isArray(incoming.chats) ? (incoming.chats as SessionChat[]) : [];
+	const missing = oldChats.filter((c) => c.goal?.trim() && !chats.some((n) => n.id === c.id));
+	return missing.length ? { ...incoming, chats: [...chats, ...missing] } : incoming;
+}
