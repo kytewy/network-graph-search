@@ -7,6 +7,7 @@
  * - Detailed cluster analysis
  * - Quick action prompts
  */
+import { asSource, DATA_RULE } from '@/lib/prompts/untrusted';
 
 // ============================================================================
 // TYPES
@@ -98,8 +99,7 @@ export function formatNodesForPrompt(
 		.map((node) => {
 			const key = keySections?.get(String(node.id));
 			if (key) return `**[${node.name || node.id}]**
-Best matching section: ${key.label}
-${key.text}`;
+${asSource({ title: node.name || String(node.id) }, `Best matching section: ${key.label}\n${key.text}`)}`;
 			const text = node.text || node.content || node.summary || node.name || '';
 			const metadata = [
 				node.publisher && `Publisher: ${node.publisher}`,
@@ -111,9 +111,7 @@ ${key.text}`;
 
 			return `**[${node.name || node.id}]**
 ${metadata ? `Metadata: ${metadata}` : ''}
-Content: ${text.substring(0, charLimit)}${
-				text.length > charLimit ? '...' : ''
-			}`;
+${asSource({ title: node.name || String(node.id) }, `${text.substring(0, charLimit)}${text.length > charLimit ? '...' : ''}`)}`;
 		})
 		.join('\n\n---\n\n');
 }
@@ -128,7 +126,7 @@ export function formatClusterSampleNodes(
 	return nodes
 		.map((node, idx) => {
 			const text = node.fields?.full_text || node.content || node.label;
-			return `Document ${idx + 1}:\n${text.substring(0, charLimit)}...`;
+			return asSource({ id: `Document ${idx + 1}` }, `${text.substring(0, charLimit)}...`);
 		})
 		.join('\n\n---\n\n');
 }
@@ -182,6 +180,8 @@ ${customPrompt || defaultPrompt}
 
 ${CITE_RULE}
 
+${DATA_RULE}
+
 Documents to analyze:
 
 ${nodeTexts}`;
@@ -201,6 +201,8 @@ export function buildClusterNamingPrompt(params: ClusterNamingParams): string {
 Sample documents from this cluster (showing ${clusterNodes.length} of ${totalClusterSize}):
 
 ${sampleTexts}
+
+${DATA_RULE}
 
 Task: Create a concise name and description for this cluster.
 

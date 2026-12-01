@@ -150,8 +150,8 @@ describe('POST /api/analyze-nodes', () => {
 		const res = await analyzeNodes(makeRequest({ nodes: [sampleNode], customPrompt: 'Summarize' }));
 		const { summary, receipt } = await res.json();
 		expect(summary).toBe('Read it.');
-		// The full text went back to the AI as the tool's answer
-		expect(mockCreate.mock.calls.at(-1)![0].messages.at(-1)).toEqual({ role: 'tool', tool_call_id: 't1', content: 'Text' });
+		// The full text went back to the AI as the tool's answer, tagged as data
+		expect(mockCreate.mock.calls.at(-1)![0].messages.at(-1)).toEqual({ role: 'tool', tool_call_id: 't1', content: '<source title="A1">\nText\n</source>' });
 		expect(receipt.documents[0]).toMatchObject({ readOnRequest: true, sentAs: 'text' });
 		expect(receipt.readRounds).toBe(1);
 		// Every question tells the AI to read cut excerpts before citing them

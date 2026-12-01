@@ -53,7 +53,7 @@ describe('serveSection', () => {
 		const plan = await planSections('q', ['e23', 'dk']);
 		const picked = new Map<string, ReceiptSection[]>();
 		const text = serveSection(JSON.stringify({ title: 'State of AI in Denmark', section: 2, why: 'Shows the monitoring gap' }), DOCS, plan, picked, 10_000);
-		expect(text).toBe('Governance gaps\nFew have a monitoring policy.');
+		expect(text).toBe('<source title="State of AI in Denmark">\nGovernance gaps\nFew have a monitoring policy.\n</source>');
 		expect(picked.get('dk')).toMatchObject([{ position: 1, by: 'ai', why: 'Shows the monitoring gap', chars: 29 }]);
 		expect(serveSection(JSON.stringify({ title: 'State of AI in Denmark', section: 2, why: 'again' }), DOCS, plan, picked, 10_000)).toMatch(/already/);
 		expect(serveSection(JSON.stringify({ title: 'Nope', section: 1, why: 'x' }), DOCS, plan, picked, 10_000)).toMatch(/No document/);

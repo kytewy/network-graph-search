@@ -4,6 +4,7 @@
  * the request (each search result carries it), so no lookup is needed.
  */
 import { matchCitation } from './citations';
+import { asSource } from '@/lib/prompts/untrusted';
 
 export const READ_LIMITS = {
 	/** Full text the AI may read for one answer, in tokens (about 4 characters each) */
@@ -86,5 +87,6 @@ export function serveRead(
 	}
 	const text = doc.text.slice(0, left);
 	read.set(doc.id, text.length);
-	return text || 'This document has no text beyond its title.';
+	if (!text) return 'This document has no text beyond its title.';
+	return asSource({ title: str(nodes.find((n) => str(n.id) === doc.id)?.name) || doc.id }, text);
 }

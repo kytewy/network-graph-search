@@ -17,7 +17,7 @@ describe('read_document: the AI reads whole documents it needs', () => {
 	it('records what was read, once per document', () => {
 		const read = new Map<string, number>();
 		const refused = { count: 0 };
-		expect(serveRead(call('Recital R38'), nodes, read, refused)).toBe('R'.repeat(1_012));
+		expect(serveRead(call('Recital R38'), nodes, read, refused)).toBe(`<source title="Recital R38">\n${'R'.repeat(1_012)}\n</source>`);
 		expect(serveRead(call('Recital R38'), nodes, read, refused)).toMatch(/already read/);
 		expect(serveRead('not json', nodes, read, refused)).toMatch(/No document/);
 		expect(read).toEqual(new Map([['r38', 1_012]]));
