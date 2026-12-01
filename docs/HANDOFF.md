@@ -158,6 +158,25 @@ The goal is a product people can **trust**: every claim cites a passage, gaps ar
 7. **Seed data.** Done Dec 1. Two workstreams: "Taking an AI startup into Europe" and "AI and cloud at New York universities" (for Wyatt's friend selling Azure to universities). The New York one relies on Web search, since the library has little US law.
 8. **Freeze on Dec 8.**
 
+**Report rebuild before Dec 10 (decided Dec 1).** It comes from the Stream D review, in which Claude used Lantern as both personas. The review: https://claude.ai/artifact/XeUVdfvfaQRCBTsbVpW3Cp. The prototype report: https://claude.ai/artifact/M96PCnRCSKK9hT1Cp54KME.
+
+Wyatt wants testers to see the new Report. It replaces task 4 above: export is cut, or later exports the new report.
+
+| # | Task | Kind |
+|---|---|---|
+| R1 | Stop web pages being dropped from chats: its own `webSaves` limit, 40 a minute. **Done Dec 1.** | backend |
+| R2 | Re-import Articles 3, 4, 16 (24 characters now), 113 (cut short) and Annex III (missing) | data |
+| R3 | Brief field: "Who reads it, and what will they decide?". It goes into every chat and into Suggest questions. | shown to users, mock-up first |
+| R5 | Report answers must quote their passage word for word, and the eval scores a verbatim-quote rate | backend |
+| R4 | "Write the report": one report per workstream, in the prototype's shape | shown to users, 2–3 tasks |
+| R6 | Report shapes by reader: a checklist for a founder, talking points for an account lead (first to slip) | shown to users |
+
+How R4 makes the report:
+- **The model writes data, not HTML.** A stronger model (a Claude `vendor/model` id via OpenRouter; the key needs credit) returns sections of claims, each with a document id and a verbatim quote.
+- **Code checks every quote** against the document, with spacing normalised. A claim whose quote isn't found is never shown as cited.
+- **Lantern renders the result with its own template.** The model never writes HTML, so the report is consistent, injection-safe and exportable.
+- **The prototype scored** 26 of 26 quotes verbatim and 24 of 26 claims judged supported.
+
 ## 8. Follow-ups (found Dec 1, not yet done)
 
 Pick these up after the freeze unless one blocks the sessions. Items marked *Wyatt decides* change the eval or the product's rules, so ask first.

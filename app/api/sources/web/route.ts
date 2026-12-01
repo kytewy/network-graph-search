@@ -9,7 +9,7 @@ const webSchema = z.object({ url: z.string().max(2000), title: z.string().trim()
 
 /** A web result going into a chat: saved as unchecked first, so the chat can read and cite it */
 export async function POST(request: NextRequest) {
-	const limited = rateLimit(request, 'sources');
+	const limited = rateLimit(request, 'webSaves');
 	if (limited) return limited;
 	if (!tagWritesAllowed()) return NextResponse.json({ error: 'Adding documents is turned off on this deployment' }, { status: 403 });
 	const parsed = webSchema.safeParse(await request.json().catch(() => null));
