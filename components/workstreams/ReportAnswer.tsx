@@ -7,7 +7,7 @@ import { CONTROL } from '@/components/ui/control';
 import { answerText, type AnswerPoint, type AnswerSource } from '@/lib/workstreams/answer-writing';
 
 export type Answer = { short: string; points: AnswerPoint[]; gap: string | null; sources: AnswerSource[]; editedText: string | null };
-type Props = { wsId: string; questionId: string; question: string; number: number; savedCount: number; initial: Answer | null; exploreHref: string };
+type Props = { wsId: string; questionId: string; question: string; number: number; savedCount: number; initial: Answer | null; exploreHref: string; children?: React.ReactNode };
 
 const chip = (tone: 'draft' | 'edited' | 'open') =>
 	`shrink-0 rounded-full px-2 text-[11px] ${tone === 'draft' ? 'bg-primary-soft text-primary' : tone === 'edited' ? 'bg-ok/10 text-ok' : 'bg-muted text-muted-foreground'}`;
@@ -29,7 +29,7 @@ function EditedText({ text }: { text: string }) {
  * One question in the Report: its written answer (In short, key points tagged with their source, the gap),
  * written by the AI from the sources behind its saved answers, and editable by hand.
  */
-export function ReportAnswer({ wsId, questionId, question, number, savedCount, initial, exploreHref }: Props) {
+export function ReportAnswer({ wsId, questionId, question, number, savedCount, initial, exploreHref, children }: Props) {
 	const [answer, setAnswer] = useState(initial);
 	const [busy, setBusy] = useState(false);
 	const [editing, setEditing] = useState<string | null>(null);
@@ -106,8 +106,10 @@ export function ReportAnswer({ wsId, questionId, question, number, savedCount, i
 				)}
 				{editing !== null && <><Button size="sm" onClick={() => void saveEdit()}>Save</Button><Button variant="ghost" size="sm" onClick={() => setEditing(null)}>Cancel</Button></>}
 				{state !== 'none' && <a href={exploreHref} className="text-[13px] text-primary hover:underline">Open the chat →</a>}
-				{answer && <span className="ml-auto text-xs text-muted-foreground">From {savedCount} saved answer{savedCount === 1 ? '' : 's'} · {answer.sources.length} sources</span>}
+				{answer && <span className="ml-auto text-xs text-muted-foreground">{answer.sources.length} sources</span>}
 			</div>
+			{/* Its saved answers, folded in */}
+			{children}
 		</section>
 	);
 }

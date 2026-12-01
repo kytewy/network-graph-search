@@ -95,72 +95,66 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 						<SuggestQuestions id={w.id} name={w.name} dueOn={editing.dueOn} questions={questions.map((q) => ({ id: q.id, text: q.text }))} />
 					</section>
 				)}
-				{/* Report: saved answers under their question */}
-				{/* Report: a written answer per question, then the saved answers they come from */}
+				{/* Report: a card per question with work in it (its written answer, its saved answers folded in);
+				    the ones with nothing yet listed together at the end */}
 				{tab === 'report' && questions.map((q, i) => {
+					const kept = savedFor(q);
 					const a = answers.get(q.id);
+					if (!kept.length && !a) return null;
 					return (
-						<ReportAnswer key={q.id} wsId={w.id} questionId={q.id} question={q.text} number={i + 1} savedCount={savedFor(q).length} exploreHref={`/graph?ws=${w.id}`}
-							initial={a ? { short: a.short, points: a.points, gap: a.gap, sources: a.sources, editedText: a.editedText } : null} />
+						<ReportAnswer key={q.id} wsId={w.id} questionId={q.id} question={q.text} number={i + 1} savedCount={kept.length} exploreHref={`/graph?ws=${w.id}`}
+							initial={a ? { short: a.short, points: a.points, gap: a.gap, sources: a.sources, editedText: a.editedText } : null}>
+							{kept.length > 0 && (
+								<details className="mt-3 border-t border-border pt-2">
+									<summary className="cursor-pointer text-[13px] text-muted-foreground">★ {kept.length} saved answer{kept.length === 1 ? '' : 's'} it’s written from</summary>
+									<ul className="ml-1 mt-2 space-y-2 border-l-2 border-lit pl-3">
+										{kept.map((s) => (
+											<li key={s.turnId}>
+												<p className="text-[13px] font-medium">{s.title}</p>
+												<p className="line-clamp-2 text-[13px] text-muted-foreground">{s.body.replace(/[*#_`>]/g, '')}</p>
+												<p className="text-xs text-muted-foreground">{formatAdded(new Date(s.createdAt))} · {docsIn(s.receipt)} documents sent</p>
+											</li>
+										))}
+									</ul>
+								</details>
+							)}
+						</ReportAnswer>
 					);
 				})}
-				{tab === 'report' && (
-				<section aria-label="Saved answers" className="rounded-xl border border-border bg-card p-4 text-sm">
-					<h2 className="mb-1 flex items-baseline gap-2 font-medium">
-						Saved answers <span className="font-normal text-muted-foreground">· what the answers above are written from</span>
-						<span className="ml-auto text-xs font-normal tabular-nums text-muted-foreground">
-							{saved.length} saved, by question
-						</span>
-					</h2>
-					<ol className="divide-y divide-border">
-						{questions.map((q, i) => {
-							const kept = savedFor(q);
-							const row = (
+				{tab === 'report' && (() => {
+					const notStarted = questions.map((q, i) => ({ q, n: i + 1 })).filter(({ q }) => !savedFor(q).length && !answers.get(q.id));
+					return (notStarted.length > 0 || loose.length > 0) && (
+						<section aria-label="Not started" className="rounded-xl border border-dashed border-border p-4 text-sm">
+							{notStarted.length > 0 && (
 								<>
-									<span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{i + 1}</span>
-									<span className="min-w-0 flex-1">{q.text}</span>
-									{kept.length > 0 && <span className="shrink-0 rounded bg-lit-soft px-1.5 text-[11px] text-lit-foreground">★ {kept.length} saved</span>}
-									{status(q)}
+									<h2 className="mb-1 font-medium">Not started <span className="font-normal text-muted-foreground">· nothing saved yet. Ask in Explore and ★ save an answer</span></h2>
+									<ol className="divide-y divide-border">
+										{notStarted.map(({ q, n }) => (
+											<li key={q.id} className="flex items-baseline gap-3 py-1.5">
+												<span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{n}</span>
+												<span className="min-w-0 flex-1">{q.text}</span>
+												<Link href={`/graph?ws=${w.id}`} className="shrink-0 text-[13px] text-primary hover:underline">Ask in Explore →</Link>
+											</li>
+										))}
+									</ol>
 								</>
-							);
-							return (
-								<li key={q.id} className="py-2">
-									{kept.length === 0 ? (
-										<div className="flex items-baseline gap-3">{row}</div>
-									) : (
-										// Its saved answers fold out underneath, with the amber edge of what's kept
-										<details>
-											<summary className="flex cursor-pointer list-none items-baseline gap-3 [&::-webkit-details-marker]:hidden">{row}</summary>
-											<ul className="ml-7 mt-2 space-y-2 border-l-2 border-lit pl-3">
-												{kept.map((a) => (
-													<li key={a.turnId}>
-														<p className="text-[13px] font-medium">{a.title}</p>
-														<p className="line-clamp-2 text-[13px] text-muted-foreground">{a.body.replace(/[*#_`>]/g, '')}</p>
-														<p className="text-xs text-muted-foreground">{formatAdded(new Date(a.createdAt))} · {docsIn(a.receipt)} documents sent</p>
-													</li>
-												))}
-											</ul>
-										</details>
-									)}
-								</li>
-							);
-						})}
-					</ol>
-					{loose.length > 0 && (
-						<details className="border-t border-border py-2">
-							<summary className="cursor-pointer text-[13px] text-muted-foreground">★ {loose.length} saved from chats that aren’t questions</summary>
-							<ul className="ml-7 mt-2 space-y-2 border-l-2 border-lit pl-3">
-								{loose.map((a) => (
-									<li key={a.turnId}>
-										<p className="text-[13px] font-medium">{a.title}</p>
-										<p className="line-clamp-2 text-[13px] text-muted-foreground">{a.body.replace(/[*#_`>]/g, '')}</p>
-									</li>
-								))}
-							</ul>
-						</details>
-					)}
-				</section>
-				)}
+							)}
+							{loose.length > 0 && (
+								<details className={notStarted.length ? 'mt-2 border-t border-border pt-2' : ''}>
+									<summary className="cursor-pointer text-[13px] text-muted-foreground">★ {loose.length} saved from chats that aren’t questions</summary>
+									<ul className="ml-1 mt-2 space-y-2 border-l-2 border-lit pl-3">
+										{loose.map((a) => (
+											<li key={a.turnId}>
+												<p className="text-[13px] font-medium">{a.title}</p>
+												<p className="line-clamp-2 text-[13px] text-muted-foreground">{a.body.replace(/[*#_`>]/g, '')}</p>
+											</li>
+										))}
+									</ul>
+								</details>
+							)}
+						</section>
+					);
+				})()}
 			</div>
 		</main>
 	);
