@@ -5,7 +5,8 @@ import { AppSidebar } from '@/components/shell/AppSidebar';
 export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
 	return (
 		<div className="flex h-screen overflow-clip">
-			<AppSidebar />
+			{/* Sign out only means something when the app is behind the shared password */}
+			<AppSidebar canSignOut={Boolean(process.env.SITE_PASSWORD)} />
 			<div className="flex-1 min-w-0 h-screen">{children}</div>
 		</div>
 	);

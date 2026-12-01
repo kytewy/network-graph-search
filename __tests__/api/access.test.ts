@@ -99,3 +99,18 @@ describe('POST /api/login', () => {
 		expect((await login({})).status).toBe(400);
 	});
 });
+
+describe('POST /api/logout', () => {
+	it('clears the access cookie', async () => {
+		const { POST: logout } = await import('@/app/api/logout/route');
+		const res = await logout();
+		expect(res.status).toBe(200);
+		const cookie = res.cookies.get(ACCESS_COOKIE);
+		expect(cookie?.value).toBe('');
+		expect(cookie?.maxAge).toBe(0);
+	});
+
+	it('is open without the cookie, so an expired session can still sign out', async () => {
+		expect(await accessDecision('/api/logout', undefined, 'pw')).toBe('allow');
+	});
+});

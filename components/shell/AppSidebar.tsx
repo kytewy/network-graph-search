@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { FileText, Layers, Network, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { FileText, Layers, LogOut, Network, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { LanternMark } from './LanternMark';
 import { PANEL_BUTTON, PANEL_MOTION } from '@/components/layout/PanelChrome';
 import { NAV_ITEMS, SIDEBAR_FOLDED_KEY, isActive, type NavItem } from './nav';
@@ -15,7 +15,7 @@ const ICONS: Record<NavItem['icon'], typeof Layers> = { workstreams: Layers, exp
  * Lantern's left sidebar, the one place to move around: Workstreams (recent and pinned, the open one with its
  * Brief, Explore and Report), then the Library. Folds to icons to give the graph room.
  */
-export function AppSidebar() {
+export function AppSidebar({ canSignOut = false }: { canSignOut?: boolean }) {
 	const pathname = usePathname() ?? '';
 	const [folded, setFolded] = useState(false);
 
@@ -27,6 +27,11 @@ export function AppSidebar() {
 	function toggle() {
 		setFolded(!folded);
 		try { localStorage.setItem(SIDEBAR_FOLDED_KEY, folded ? '0' : '1'); } catch {}
+	}
+
+	async function signOut() {
+		await fetch('/api/logout', { method: 'POST' }).catch(() => null);
+		window.location.assign('/login');
 	}
 
 	/** A top-level page: Workstreams (the list) or the Library */
@@ -72,6 +77,17 @@ export function AppSidebar() {
 			</Suspense>
 			{!folded ? <p className="px-2.5 pb-0.5 pt-4 text-[11px] text-muted-foreground">Everything</p> : <hr className="my-2 border-sidebar-border" />}
 			{link(NAV_ITEMS[2])}
+			{canSignOut && (
+				<button
+					type="button"
+					onClick={signOut}
+					title={folded ? 'Sign out' : undefined}
+					aria-label="Sign out"
+					className={`mt-auto flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground ${folded ? 'justify-center' : ''}`}>
+					<LogOut className="size-4 shrink-0" aria-hidden="true" />
+					{!folded && 'Sign out'}
+				</button>
+			)}
 		</nav>
 	);
 }

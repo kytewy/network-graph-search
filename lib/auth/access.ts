@@ -8,8 +8,8 @@ export const ACCESS_COOKIE = 'lantern_access';
 /** Testers type the password once a month at most */
 export const ACCESS_MAX_AGE_S = 30 * 24 * 60 * 60;
 
-/** Open without the cookie: the login page itself, and the health check Render polls */
-const PUBLIC_PATHS = ['/login', '/api/login', '/api/db-health'];
+/** Open without the cookie: logging in and out, and the health check Render polls */
+const PUBLIC_PATHS = ['/login', '/api/login', '/api/logout', '/api/db-health'];
 
 /** The cookie's value: a hash, so the cookie never holds the password, and changing it logs everyone out */
 export async function accessToken(password: string): Promise<string> {
