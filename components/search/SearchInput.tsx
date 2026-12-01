@@ -8,7 +8,7 @@ import { RecentSearches } from './RecentSearches';
 import { useRecentSearches } from '@/lib/stores/recent-searches';
 import { useSearch } from '@/hooks/use-search';
 import { useUrlSearch } from '@/hooks/use-url-search';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useAppStore } from '@/lib/stores/app-state';
@@ -42,6 +42,7 @@ export function SearchInput() {
 	// A search goes into the web address, which then runs it
 	const { submit } = useUrlSearch();
 	const hasResults = useAppStore((state) => state.searchResults.length > 0);
+	const box = useRef<HTMLInputElement>(null);
 
 
 	useEffect(() => {
@@ -70,6 +71,13 @@ export function SearchInput() {
 		submit(q, k);
 	};
 
+	// + : a blank search, like a new browser tab; the other tabs keep their results
+	const startNew = () => {
+		setQuery('');
+		useAppStore.getState().setSearchResults([]);
+		box.current?.focus({ preventScroll: true });
+	};
+
 	// Handle clear search
 	// Clears only the text, so you can type a new query; the results and the
 	// graph stay until the next search replaces them
@@ -83,11 +91,12 @@ export function SearchInput() {
 	return (
 		<div className="relative space-y-2">
 			{/* Your past searches as tabs */}
-			<SearchTabs onOpen={(q, k) => pick(q, k, true)} />
+			<SearchTabs onOpen={(q, k) => pick(q, k, true)} onNew={startNew} />
 			{/* The box, full width */}
 			<div>
 				<div className={`${CONTROL} flex min-w-0 flex-1 items-center gap-1 pl-3 pr-1 focus-within:border-primary`}>
 					<input
+						ref={box}
 						placeholder={SearchConfigHelpers.getSearchPlaceholder()}
 						value={query}
 						onChange={(e) => setQuery(e.target.value)}

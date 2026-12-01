@@ -96,6 +96,9 @@ export async function openWorkstream(id: string): Promise<boolean> {
  */
 export async function createAndOpen(name: string, fromScreen: boolean, question = ''): Promise<boolean> {
 	if (fromScreen) {
+		// Its tabs start with the search on screen only, not every search from before
+		const onScreen = useAppStore.getState().query.trim().toLowerCase();
+		useRecentSearches.setState((s) => ({ recent: s.recent.filter((r) => r.query.trim().toLowerCase() === onScreen), closed: [] }));
 		const { activeChatId, setChatGoal } = useContextStore.getState();
 		if (question.trim()) setChatGoal(activeChatId, question);
 		useWorkspaceGoal.setState({ goal: name });
