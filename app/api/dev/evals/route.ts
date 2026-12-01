@@ -1,0 +1,64 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { NextRequest, NextResponse } from 'next/server';
+import { citationScore, firstHit, judgePrompt, parseVerdict, retrievalScore, type EvalQuestion, type Verdict } from '@/lib/evals/scoring';
+import { answerPrompt, cleanAnswer, type AnswerSource } from '@/lib/workstreams/answer-writing';
+import { getJSONCompletion, openai, parseJSONObject } from '@/lib/utils/openai-client';
+
+export const runtime = 'nodejs';
+export const maxDuration = 900;
+
+/** The judge: a stronger model than the writer (gpt-4o-mini), so it isn't grading its own work */
+const JUDGE_MODEL = 'gpt-4o';
+const TOPIC = 'Research on AI regulation: the EU AI Act, and AI rules in Canada and the US';
+type Node = { label: string; content: string; passages?: { text: string }[] };
+
+/**
+ * Dev only: runs Lantern's evals against the running app and saves the results in evals/results/.
+ * ?kind=retrieval: does search put the right document in the top 10? ?kind=citations: write each question's
+ * answer with the Report's own prompt, then a judge checks every point against the passage it cites.
+ * ?limit=5 runs the first few questions only.
+ */
+export async function GET(request: NextRequest) {
+	if (process.env.NODE_ENV === 'production') return NextResponse.json({ error: 'Not found' }, { status: 404 });
+	const kind = request.nextUrl.searchParams.get('kind') === 'citations' ? 'citations' : 'retrieval';
+	const limit = Number(request.nextUrl.searchParams.get('limit')) || undefined;
+	const questions = (JSON.parse(await readFile(path.join(process.cwd(), 'evals', 'questions.json'), 'utf8')) as EvalQuestion[]).slice(0, limit);
+
+	const search = async (query: string): Promise<Node[]> => {
+		const r = await fetch(`${request.nextUrl.origin}/api/reranked-vector-search`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query, topK: 10 }) });
+		if (!r.ok) throw new Error(`Search failed (${r.status}) for: ${query}`);
+		return (await r.json()).nodes as Node[];
+	};
+
+	const cases: Record<string, unknown>[] = [];
+	if (kind === 'retrieval') {
+		for (const q of questions) {
+			const titles = (await search(q.question)).map((n) => n.label);
+			cases.push({ id: q.id, question: q.question, expect: q.expect, rank: firstHit(titles, q.expect), top3: titles.slice(0, 3) });
+		}
+	} else {
+		for (const q of questions) {
+			const nodes = (await search(q.question)).slice(0, 6);
+			const sources: AnswerSource[] = nodes.map((n, i) => ({ key: `S${i + 1}`, id: n.label, title: n.label, url: null, quote: (n.passages?.map((p) => p.text).join('\n…\n') || n.content).slice(0, 1_200) }));
+			const answer = cleanAnswer(await getJSONCompletion(answerPrompt(q.question, TOPIC, [], sources, [])), sources.map((s) => s.key));
+			for (const point of answer?.points ?? []) {
+				const source = sources.find((s) => s.key === point.source);
+				let verdict: Verdict | 'no-source' = 'no-source', reason = 'The point names no real source';
+				if (source) {
+					const r = await openai.chat.completions.create({ model: JUDGE_MODEL, temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: judgePrompt(point.text, source.quote) }] });
+					({ verdict, reason } = parseVerdict(parseJSONObject(r.choices[0].message.content)));
+				}
+				cases.push({ id: q.id, question: q.question, claim: point.text, source: source?.title ?? null, passage: source?.quote ?? null, verdict, reason });
+			}
+		}
+	}
+
+	const score = kind === 'retrieval' ? retrievalScore(cases.map((c) => c.rank as number | null)) : citationScore(cases.map((c) => c.verdict as Verdict | 'no-source'));
+	const run = { kind, date: new Date().toISOString(), writer: 'gpt-4o-mini', ...(kind === 'citations' && { judge: JUDGE_MODEL }), questions: questions.length, score, cases };
+	const dir = path.join(process.cwd(), 'evals', 'results');
+	await mkdir(dir, { recursive: true });
+	const file = path.join(dir, `${run.date.slice(0, 16).replace(/[:T]/g, '-')}-${kind}.json`);
+	await writeFile(file, JSON.stringify(run, null, '\t'));
+	return NextResponse.json({ saved: path.relative(process.cwd(), file), score, misses: cases.filter((c) => c.rank === null || (c.verdict && c.verdict !== 'supported')) });
+}
