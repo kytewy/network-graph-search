@@ -33,7 +33,8 @@ export function ReportAnswer({ wsId, questionId, question, number, savedCount, i
 	const [answer, setAnswer] = useState(initial);
 	const [busy, setBusy] = useState(false);
 	const [editing, setEditing] = useState<string | null>(null);
-	const [quote, setQuote] = useState<string | null>(null);
+	/** The point whose passage is open */
+	const [open, setOpen] = useState<number | null>(null);
 	const [confirm, setConfirm] = useState(false);
 	const [error, setError] = useState('');
 
@@ -57,7 +58,8 @@ export function ReportAnswer({ wsId, questionId, question, number, savedCount, i
 	const label = { none: 'No answer yet', ready: 'Not written', draft: 'AI draft', edited: 'Edited' }[state];
 	const tone = state === 'draft' ? 'draft' : state === 'edited' ? 'edited' : 'open';
 	const source = (key: string | null) => answer?.sources.find((s) => s.key === key);
-	const shown = answer?.sources.find((s) => s.key === quote);
+	const point = open === null ? undefined : answer?.points[open];
+	const shown = point && source(point.source);
 
 	return (
 		<section aria-label={question} className="rounded-xl border border-border bg-card p-4 text-sm">
@@ -75,7 +77,7 @@ export function ReportAnswer({ wsId, questionId, question, number, savedCount, i
 							<li key={i}>
 								{p.text}{' '}
 								{source(p.source) && (
-									<button type="button" onClick={() => setQuote(quote === p.source ? null : p.source)} title="Show the passage"
+									<button type="button" onClick={() => setOpen(open === i ? null : i)} title="Show the passage"
 										className="rounded bg-muted px-1.5 text-[11px] text-muted-foreground hover:text-primary">{source(p.source)!.title.slice(0, 40)}</button>
 								)}
 							</li>
@@ -83,7 +85,7 @@ export function ReportAnswer({ wsId, questionId, question, number, savedCount, i
 					</ul>
 					{shown && (
 						<blockquote className="border-l-2 border-primary/40 pl-3 text-[13px] text-muted-foreground">
-							{shown.quote.slice(0, 400)}… {shown.url && <a href={shown.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">{shown.title.slice(0, 50)} ↗</a>}
+							{point?.quote ? `“${point.quote}”` : `${shown.quote.slice(0, 400)}…`} {shown.url && <a href={shown.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">{shown.title.slice(0, 50)} ↗</a>}
 						</blockquote>
 					)}
 					{answer.gap && <p className="text-xs text-warn">Gap: {answer.gap} · <a href={exploreHref} className="underline">search for this →</a></p>}

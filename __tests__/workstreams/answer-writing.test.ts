@@ -24,14 +24,39 @@ describe('writing an answer', () => {
 		expect(prompt).toContain('{"short"');
 	});
 
-	it('keeps points with real source keys, at most four, and drops unusable replies', () => {
-		const raw = { short: ' Use nearly doubled. ', points: [{ text: 'A', source: 'S1' }, { text: 'B', source: 'S9' }, { text: '' }, 'x', { text: 'C' }, { text: 'D' }, { text: 'E' }], gap: 'rural schools' };
-		expect(cleanAnswer(raw, ['S1'])).toEqual({
+	it('keeps points with real source keys and a real quote, at most four, and drops unusable replies', () => {
+		const s1 = { key: 'S1', quote: 'Use of AI tools in classrooms nearly doubled between 2023 and 2025.' };
+		const quote = 'nearly doubled between 2023 and 2025';
+		const raw = { short: ' Use nearly doubled. ', points: [{ text: 'A', source: 'S1', quote }, { text: 'B', source: 'S9', quote }, { text: '' }, 'x', { text: 'C' }, { text: 'D' }, { text: 'E' }], gap: 'rural schools' };
+		expect(cleanAnswer(raw, [s1])).toEqual({
 			short: 'Use nearly doubled.',
-			points: [{ text: 'A', source: 'S1' }, { text: 'B', source: null }, { text: 'C', source: null }, { text: 'D', source: null }],
+			points: [{ text: 'A', source: 'S1', quote }, { text: 'B', source: null, quote: null }, { text: 'C', source: null, quote: null }, { text: 'D', source: null, quote: null }],
 			gap: 'rural schools',
 		});
 		expect(cleanAnswer({ points: [] }, [])).toBeNull();
+	});
+});
+
+describe('every cited point quotes its passage word for word', () => {
+	const passage = 'Providers of high-risk AI systems shall:\n(a) ensure that their  high-risk AI systems are compliant with the requirements set out in Section 2;';
+	const point = (quote: unknown) => cleanAnswer({ short: 'S.', points: [{ text: 'Providers must comply.', source: 'S1', quote }] }, [{ key: 'S1', quote: passage }])!.points[0];
+
+	it('asks the AI to copy the exact words each point rests on', () => {
+		const prompt = answerPrompt('Q?', 'Topic', [], [src('S1', 'A')], []);
+		expect(prompt).toContain('"quote"');
+		expect(prompt).toMatch(/word for word/i);
+	});
+
+	it('keeps a quote found in the passage, forgiving spacing, case, curly quotes and an ellipsis at the ends', () => {
+		expect(point('ensure that their high-risk AI systems are compliant').quote).toBe('ensure that their high-risk AI systems are compliant');
+		expect(point('…Ensure that their high‑risk AI systems are compliant with the requirements…').source).toBe('S1');
+		expect(point('"providers of high-risk AI systems shall:"').source).toBe('S1');
+	});
+
+	it('takes the citation away when the quote is not in the passage, is missing, or is too short to prove anything', () => {
+		expect(point('providers must make sure their systems comply')).toMatchObject({ source: null, quote: null });
+		expect(point(undefined)).toMatchObject({ source: null, quote: null });
+		expect(point('high-risk AI')).toMatchObject({ source: null, quote: null });
 	});
 
 	it('turns an answer into text to edit', () => {
