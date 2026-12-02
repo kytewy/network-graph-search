@@ -30,6 +30,7 @@ export function answerPrompt(question: string, topic: string, saved: string[], s
 		'Write the answer for a report. Answer JSON {"short": "1-2 sentence direct answer", "points": [{"text": "one key finding, under 25 words", "source": "S1", "quote": "the words in that passage the point rests on, 5 to 30 words"}], "gap": "the single most important thing the sources do not cover, under 15 words"}.',
 		'Give 2 to 4 points. Every point must come from a passage and name its source key. Do not invent figures. The gap may use the coverage facts.',
 		'Copy each quote word for word from its passage: no paraphrase, no words added, no joining of separate sentences. A point whose quote is not in its passage loses its citation, so leave out any point you cannot quote.',
+		'Never quote the saved answers: they are the researcher’s notes, not sources. Take each quote from the passage under the key you cite.',
 		'Keep each point as narrow as its passage: keep its conditions, limits, scope words, names and figures, and do not widen a rule to cases the passage does not name.',
 		`Keep the passage's force: where it says "should" or explains why, do not turn it into "must" or "is banned". When a recital (an explanation) and an article (the binding text) say the same thing, cite the article.`,
 	].filter(Boolean).join('\n\n');

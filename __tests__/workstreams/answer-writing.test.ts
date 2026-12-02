@@ -47,6 +47,11 @@ describe('every cited point quotes its passage word for word', () => {
 		expect(prompt).toMatch(/word for word/i);
 	});
 
+	it('says the saved answers are never quoted: they are the researcher’s notes, not sources', () => {
+		const prompt = answerPrompt('Q?', 'Topic', ['FERPA requires consent.'], [src('S1', 'A')], []);
+		expect(prompt).toMatch(/never quote the saved answers/i);
+	});
+
 	it('keeps a quote found in the passage, forgiving spacing, case, curly quotes and an ellipsis at the ends', () => {
 		expect(point('ensure that their high-risk AI systems are compliant').quote).toBe('ensure that their high-risk AI systems are compliant');
 		expect(point('…Ensure that their high‑risk AI systems are compliant with the requirements…').source).toBe('S1');
