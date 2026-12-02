@@ -14,6 +14,8 @@ import { SuggestQuestions } from '@/components/workstreams/SuggestQuestions';
 import { RemoveQuestion } from '@/components/workstreams/RemoveQuestion';
 import { ReportAnswer } from '@/components/workstreams/ReportAnswer';
 import { questionAnswers } from '@/lib/workstreams/answers';
+import { getWrittenReport } from '@/lib/workstreams/written-report';
+import { WrittenReport } from '@/components/workstreams/WrittenReport';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +46,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 	// A question opens Explore on its own chat
 	const chatHref = (chatId: string) => `/graph?ws=${w.id}&chat=${encodeURIComponent(chatId)}`;
 	const answers = tab === 'report' ? await questionAnswers(w.id).catch(() => new Map()) : new Map();
+	const written = tab === 'report' ? await getWrittenReport(w.id).catch(() => null) : null;
 	const loose = saved.filter((a) => !questions.some((q) => savedFor(q).includes(a)));
 	const docsIn = (receipt: unknown) => (receipt && typeof receipt === 'object' && Array.isArray((receipt as { documents?: unknown[] }).documents) ? (receipt as { documents: unknown[] }).documents.length : 0);
 	const status = (q: { answers: number }) => (
@@ -97,6 +100,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 						<SuggestQuestions id={w.id} name={w.name} dueOn={editing.dueOn} questions={questions.map((q) => ({ id: q.id, text: q.text }))} />
 					</section>
 				)}
+				{tab === 'report' && <WrittenReport wsId={w.id} initial={written} answered={answers.size} reader={w.reader} decision={w.useCase} />}
 				{/* Report: a card per question with work in it (its written answer, its saved answers folded in);
 				    the ones with nothing yet listed together at the end */}
 				{tab === 'report' && questions.map((q, i) => {
