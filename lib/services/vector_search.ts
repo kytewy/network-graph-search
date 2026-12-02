@@ -6,6 +6,7 @@ import { debugLog } from '@/lib/utils/debug';
 
 import { Pinecone } from '@pinecone-database/pinecone';
 import { passagesNamespace } from '@/lib/passages/passages.mjs';
+import { log } from '@/lib/observability/logger';
 
 // Not exported from the package root, so derive it from the client
 type SearchRecordsOptions = Parameters<ReturnType<Pinecone['index']>['searchRecords']>[0];
@@ -76,6 +77,37 @@ export function buildSearchRequest(
 	return request;
 }
 
+/**
+ * Pinecone's plan caps reranker calls a month (500 on the free plan). Past the cap, search goes on in plain
+ * vector order rather than failing, and skips the reranker for an hour instead of failing first every time.
+ */
+const RERANK_PAUSE_MS = 60 * 60_000;
+let rerankPausedUntil = 0;
+
+export const isRerankLimit = (error: unknown) =>
+	/RESOURCE_EXHAUSTED|rerank request limit/i.test(error instanceof Error ? error.message : String(error));
+
+/** Test helper: forgets that the reranker was over its limit */
+export function resetRerankPause() {
+	rerankPausedUntil = 0;
+}
+
+/** Runs a search; when the reranker is over its limit (now, or within the hour), runs it without the reranker */
+export async function searchWithFallback<T>(request: SearchRecordsOptions, run: (r: SearchRecordsOptions) => Promise<T>, now = Date.now()): Promise<T> {
+	if (!request.rerank) return run(request);
+	const { rerank, ...rest } = request;
+	const plain = { ...rest, query: { ...request.query, topK: rerank.topN ?? request.query.topK } };
+	if (now < rerankPausedUntil) return run(plain);
+	try {
+		return await run(request);
+	} catch (error) {
+		if (!isRerankLimit(error)) throw error;
+		rerankPausedUntil = now + RERANK_PAUSE_MS;
+		log.warn('Reranker over its monthly limit: searching without it for an hour', { model: rerank.model });
+		return run(plain);
+	}
+}
+
 // Types for Pinecone responses
 export interface PineconeSearchResult {
 	id: string;
@@ -127,7 +159,7 @@ export async function searchPinecone(
 		const searchQuery = buildSearchRequest(query, topK, useReranking, filters);
 		debugLog('[Vector Search] Request:', JSON.stringify(searchQuery));
 
-		const response = await namespace.searchRecords(searchQuery);
+		const response = await searchWithFallback(searchQuery, (r) => namespace.searchRecords(r));
 
 		return { results: response };
 	} catch (error) {
@@ -156,7 +188,7 @@ export async function searchPassages(query: string, topK: number, filters?: Reco
 		rerank: { model: RERANK.model, topN: candidates, rankFields: ['chunk_text'], parameters: { truncate: 'END' } },
 	};
 	try {
-		const response = await pineconeIndex().namespace(passagesNamespace()).searchRecords(request);
+		const response = await searchWithFallback(request, (r) => pineconeIndex().namespace(passagesNamespace()).searchRecords(r));
 		return response.result?.hits ?? [];
 	} catch (error) {
 		// Passages not indexed yet (or the namespace is missing): search works as before
