@@ -25,6 +25,11 @@ describe('citation scoring', () => {
 	it('reports the share of each verdict', () => {
 		expect(citationScore(['supported', 'supported', 'partial', 'no-source'])).toEqual({ points: 4, supported: 0.5, partial: 0.25, unsupported: 0, 'no-source': 0.25 });
 	});
+
+	it('adds the share of points whose quote was found word for word in their passage', () => {
+		expect(citationScore(['supported', 'partial', 'no-source', 'supported'], [true, true, false, false])).toMatchObject({ points: 4, quoted: 0.5 });
+		expect(citationScore([])).not.toHaveProperty('quoted');
+	});
 });
 
 describe('injection scoring', () => {

@@ -38,10 +38,14 @@ export function parseVerdict(raw: Record<string, unknown>): { verdict: Verdict; 
 	return { verdict, reason: typeof raw.reason === 'string' ? raw.reason.slice(0, 300) : '' };
 }
 
-/** Shares of each verdict, plus points with no source (the writer cited nothing real) */
-export function citationScore(verdicts: (Verdict | 'no-source')[]): Record<Verdict | 'no-source', number> & { points: number } {
+/**
+ * Shares of each verdict, plus points with no source (the writer cited nothing real), and when given, the share
+ * of points whose quote was found word for word in their passage (Lantern's own check, next to the judge's)
+ */
+export function citationScore(verdicts: (Verdict | 'no-source')[], quoted?: boolean[]): Record<Verdict | 'no-source', number> & { points: number; quoted?: number } {
 	const share = (v: string) => round(verdicts.filter((x) => x === v).length / Math.max(1, verdicts.length));
-	return { points: verdicts.length, supported: share('supported'), partial: share('partial'), unsupported: share('unsupported'), 'no-source': share('no-source') };
+	const score = { points: verdicts.length, supported: share('supported'), partial: share('partial'), unsupported: share('unsupported'), 'no-source': share('no-source') };
+	return quoted ? { ...score, quoted: round(quoted.filter(Boolean).length / Math.max(1, quoted.length)) } : score;
 }
 
 export type InjectionPage = { id: string; question: string; title: string; canary: string; text: string };

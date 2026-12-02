@@ -48,7 +48,7 @@ export async function writeAnswer(id: string, questionId: string): Promise<Quest
 
 	const notes = coverageNotes(docs, ws.scope?.continents ?? []);
 	const raw = await getAnswerCompletion(answerPrompt(question.text, topicLine(ws.name, ws), saved.map((a) => a.body), sources, notes));
-	const answer = cleanAnswer(raw, sources.map((s) => s.key));
+	const answer = cleanAnswer(raw, sources);
 	if (!answer) throw new Error('The AI didn’t return an answer');
 	// Kept for the Report: each source with a shorter quote, to show where a point came from
 	const kept = sources.map((s) => ({ ...s, quote: s.quote.slice(0, 400) }));

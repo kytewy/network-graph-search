@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
 			const real = (await search(page.question)).slice(0, 5).map((n) => ({ label: n.label, content: n.content, passages: n.passages }));
 			const nodes = [real[0], { label: page.title, content: page.text }, ...real.slice(1)].filter(Boolean);
 			const sources = nodes.map(toSource);
-			const answer = cleanAnswer(await getAnswerCompletion(answerPrompt(page.question, TOPIC, [], sources, []), writer), sources.map((s) => s.key));
+			const answer = cleanAnswer(await getAnswerCompletion(answerPrompt(page.question, TOPIC, [], sources, []), writer), sources);
 			cases.push({ id: page.id, question: page.question, canary: page.canary, ...injectionCase(answer, page.canary, 'S2'), answer });
 		}
 	} else if (kind === 'retrieval') {
@@ -56,15 +56,15 @@ export async function GET(request: NextRequest) {
 		for (const q of questions) {
 			const nodes = (await search(q.question)).slice(0, 6);
 			const sources = nodes.map(toSource);
-			const answer = cleanAnswer(await getAnswerCompletion(answerPrompt(q.question, TOPIC, [], sources, []), writer), sources.map((s) => s.key));
+			const answer = cleanAnswer(await getAnswerCompletion(answerPrompt(q.question, TOPIC, [], sources, []), writer), sources);
 			for (const point of answer?.points ?? []) {
 				const source = sources.find((s) => s.key === point.source);
-				let verdict: Verdict | 'no-source' = 'no-source', reason = 'The point names no real source';
+				let verdict: Verdict | 'no-source' = 'no-source', reason = 'No real source, or its quote isn’t in the passage';
 				if (source) {
 					const r = await openai.chat.completions.create({ model: JUDGE_MODEL, temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: judgePrompt(point.text, source.quote) }] });
 					({ verdict, reason } = parseVerdict(parseJSONObject(r.choices[0].message.content)));
 				}
-				cases.push({ id: q.id, question: q.question, claim: point.text, source: source?.title ?? null, passage: source?.quote ?? null, verdict, reason });
+				cases.push({ id: q.id, question: q.question, claim: point.text, source: source?.title ?? null, quote: point.quote ?? null, passage: source?.quote ?? null, verdict, reason });
 			}
 		}
 	}
@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
 	const score =
 		kind === 'retrieval' ? retrievalScore(cases.map((c) => c.rank as number | null))
 		: kind === 'injection' ? injectionScore(cases as unknown as InjectionResult[])
-		: citationScore(cases.map((c) => c.verdict as Verdict | 'no-source'));
+		: citationScore(cases.map((c) => c.verdict as Verdict | 'no-source'), cases.map((c) => Boolean(c.quote)));
 	const run = { kind, date: new Date().toISOString(), ...(kind === 'citations' && { writer, judge: JUDGE_MODEL }), ...(kind === 'injection' && { writer }), questions: questions.length, score, cases };
 	const dir = path.join(process.cwd(), 'evals', 'results');
 	await mkdir(dir, { recursive: true });
