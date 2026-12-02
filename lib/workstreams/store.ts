@@ -12,8 +12,9 @@ export type Workstream = {
 	id: string;
 	name: string;
 	goal: string | null;
-	/** The Brief: what it's trying to answer, what it's for, the scope its searches start from */
+	/** The Brief: what it's trying to answer, who reads it, what they'll decide (useCase), the scope its searches start from */
 	aim: string | null;
+	reader: string | null;
 	useCase: string | null;
 	scope: BriefScope | null;
 	dueOn: Date | null;
@@ -32,7 +33,7 @@ export type Workstream = {
 };
 
 const COLUMNS = (sql: ReturnType<typeof db>) => sql`
-	w.id, w.name, w.goal, w.aim, w.use_case AS "useCase", w.scope, w.due_on AS "dueOn", w.step, w.updated_at AS "updatedAt", w.archived_at AS "archivedAt",
+	w.id, w.name, w.goal, w.aim, w.reader, w.use_case AS "useCase", w.scope, w.due_on AS "dueOn", w.step, w.updated_at AS "updatedAt", w.archived_at AS "archivedAt",
 	(SELECT count(DISTINCT n->>'id')::int FROM (
 		SELECT jsonb_array_elements(coalesce(w.session->'context', '[]'::jsonb)) AS n
 		UNION ALL SELECT jsonb_array_elements(coalesce(c->'nodes', '[]'::jsonb)) FROM jsonb_array_elements(coalesce(w.session->'chats', '[]'::jsonb)) c
@@ -109,12 +110,13 @@ export async function updateWorkstream(id: string, input: z.infer<typeof updateW
 }
 
 /** Saves the Brief (only the parts given); false when there's no such workstream */
-export async function updateBrief(id: string, brief: { aim?: string; useCase?: string; scope?: BriefScope }): Promise<boolean> {
+export async function updateBrief(id: string, brief: { aim?: string; reader?: string; useCase?: string; scope?: BriefScope }): Promise<boolean> {
 	if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
 	const sql = db();
 	const rows = await sql`
 		UPDATE workstreams SET updated_at = now()
 			${brief.aim === undefined ? sql`` : sql`, aim = ${brief.aim || null}`}
+			${brief.reader === undefined ? sql`` : sql`, reader = ${brief.reader || null}`}
 			${brief.useCase === undefined ? sql`` : sql`, use_case = ${brief.useCase || null}`}
 			${brief.scope === undefined ? sql`` : sql`, scope = ${sql.json(brief.scope as never)}`}
 		WHERE id = ${id} RETURNING id`;
@@ -122,10 +124,10 @@ export async function updateBrief(id: string, brief: { aim?: string; useCase?: s
 }
 
 /** A workstream's saved session in Explore (null until something is saved), with its name, goal, step and Brief */
-export async function getSession(id: string): Promise<{ name: string; goal: string | null; step: StepId; session: unknown; aim: string | null; useCase: string | null; scope: BriefScope | null } | null> {
+export async function getSession(id: string): Promise<{ name: string; goal: string | null; step: StepId; session: unknown; aim: string | null; reader: string | null; useCase: string | null; scope: BriefScope | null } | null> {
 	if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-	const [row] = await db()<{ name: string; goal: string | null; step: StepId; session: unknown; aim: string | null; useCase: string | null; scope: BriefScope | null }[]>`
-		SELECT name, goal, step, session, aim, use_case AS "useCase", scope FROM workstreams WHERE id = ${id}`;
+	const [row] = await db()<{ name: string; goal: string | null; step: StepId; session: unknown; aim: string | null; reader: string | null; useCase: string | null; scope: BriefScope | null }[]>`
+		SELECT name, goal, step, session, aim, reader, use_case AS "useCase", scope FROM workstreams WHERE id = ${id}`;
 	return row ?? null;
 }
 

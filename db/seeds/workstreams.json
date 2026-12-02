@@ -2,7 +2,8 @@
 	{
 		"name": "Taking an AI startup into Europe",
 		"aim": "What must our AI startup do to sell in Europe under the EU AI Act and related EU rules, and what should we do first?",
-		"useCase": "A US AI startup opening in the EU next year. Its products: a customer support chatbot, a marketing copy generator built on a general-purpose model, and résumé screening for hiring. The output is a launch checklist for the founders.",
+		"reader": "Executives",
+		"useCase": "Whether our US AI startup launches in the EU next year, and what to do first. Our products: a customer support chatbot, a marketing copy generator built on a general-purpose model, and résumé screening for hiring.",
 		"scope": { "continents": ["Europe"], "published": [] },
 		"questions": [
 			"Does the EU AI Act apply to a company based outside the EU?",
@@ -16,7 +17,8 @@
 	{
 		"name": "AI and cloud at New York universities",
 		"aim": "Which US and New York laws and rules should universities weigh when they adopt AI tools and cloud computing?",
-		"useCase": "Talking points for a cloud provider's account lead meeting university IT, legal and research leaders in the New York area.",
+		"reader": "A cloud provider's account lead selling AI and cloud to New York universities",
+		"useCase": "What to raise with university IT, legal and research leaders in the New York area, and how to answer the rules they will ask about.",
 		"scope": { "continents": ["North America"], "published": [] },
 		"questions": [
 			"What do FERPA and other federal student-privacy rules require of cloud AI tools?",

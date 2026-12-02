@@ -79,7 +79,7 @@ export async function openWorkstream(id: string): Promise<boolean> {
 	// An older workstream's purpose becomes its first question
 	const { chats, activeChatId, setChatGoal } = useContextStore.getState();
 	if (goal?.trim() && !chats.some((c) => c.goal)) setChatGoal(chats[0]?.id ?? activeChatId, goal);
-	// The AI hears the topic (its name, and from the Brief what it's trying to answer and what for) with every
+	// The AI hears the topic (its name, and from the Brief what it's trying to answer, who reads it, what they'll decide) with every
 	// question, and each chat's own question
 	useWorkspaceGoal.setState({ goal: topicLine(name, brief) });
 	// Searches start from the Brief's scope

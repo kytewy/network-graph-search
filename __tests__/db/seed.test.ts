@@ -29,7 +29,8 @@ describe('seed workstreams', () => {
 		for (const s of seeds) {
 			expect(s.name.trim()).not.toBe('');
 			expect(s.questions.length).toBeGreaterThan(0);
-			expect(briefSchema.safeParse({ aim: s.aim, useCase: s.useCase, scope: s.scope }).success).toBe(true);
+			expect(briefSchema.safeParse({ aim: s.aim, reader: s.reader, useCase: s.useCase, scope: s.scope }).success).toBe(true);
+			expect(s.reader, `${s.name} says who reads it`).toBeTruthy();
 			expect((s.aim ?? '').length).toBeLessThanOrEqual(BRIEF_LIMITS.aim);
 		}
 	});

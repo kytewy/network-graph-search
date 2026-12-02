@@ -70,8 +70,8 @@ async function main() {
 		const todo = toCreate(seeds, existing);
 		for (const s of todo) {
 			await sql`
-				INSERT INTO workstreams (name, aim, use_case, scope, session, step)
-				VALUES (${s.name.trim()}, ${s.aim ?? null}, ${s.useCase ?? null}, ${sql.json(s.scope ?? { continents: [], published: [] })},
+				INSERT INTO workstreams (name, aim, reader, use_case, scope, session, step)
+				VALUES (${s.name.trim()}, ${s.aim ?? null}, ${s.reader ?? null}, ${s.useCase ?? null}, ${sql.json(s.scope ?? { continents: [], published: [] })},
 					${sql.json(sessionFor(s.questions))}, 'collect')`;
 			console.log(`added "${s.name}"`);
 		}

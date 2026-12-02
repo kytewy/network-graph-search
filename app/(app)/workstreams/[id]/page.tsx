@@ -72,7 +72,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 					</p>
 				)}
 				{/* Brief: the topic's questions, each a chat in Explore */}
-				{tab === 'brief' && <BriefEditor id={w.id} initial={{ aim: w.aim, useCase: w.useCase, scope: w.scope }} />}
+				{tab === 'brief' && <BriefEditor id={w.id} initial={{ aim: w.aim, reader: w.reader, useCase: w.useCase, scope: w.scope }} />}
 				{tab === 'brief' && (
 					<section aria-label="Questions" className="rounded-xl border border-border bg-card p-4 text-sm">
 						<h2 className="mb-1 flex items-baseline gap-2 font-medium">
