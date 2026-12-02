@@ -3,6 +3,7 @@
  * Splits every document in Postgres into passages and indexes them for search.
  *
  *   npm run db:index-passages        (or: docker compose run --rm migrate node scripts/index-passages.mjs)
+ *   node scripts/index-passages.mjs 'A%'   # only documents whose id matches (SQL LIKE patterns)
  *
  * Safe to run again: each document's passages are replaced, in Postgres and in Pinecone.
  */
@@ -34,11 +35,12 @@ async function main() {
 	if (!PINECONE_API_KEY || !PINECONE_INDEX_NAME) throw new Error('PINECONE_API_KEY and PINECONE_INDEX_NAME must be set');
 	const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {} });
 	const namespace = new Pinecone({ apiKey: PINECONE_API_KEY }).index(PINECONE_INDEX_NAME, PINECONE_INDEX_HOST || undefined).namespace(passagesNamespace());
+	const only = process.argv.slice(2);
 	try {
 		const docs = await sql`
 			SELECT id, title, body, url, publisher, document_type AS "documentType", country, continent, source,
 				to_char(published_at, 'YYYYMM')::int AS "publishedMonth"
-			FROM documents WHERE body IS NOT NULL AND body <> ''`;
+			FROM documents WHERE body IS NOT NULL AND body <> '' AND (${only.length === 0} OR id LIKE ANY(${only}))`;
 		let total = 0;
 		let pending = [];
 		for (const doc of docs) {
