@@ -36,6 +36,8 @@ services:
         sync: false # the shared password testers enter
       - key: ANSWER_MODEL
         value: gpt-4o-mini # a vendor/model id (anthropic/...) runs on OpenRouter
+      - key: REPORT_MODEL
+        sync: false # optional: the model that writes the whole report (default: ANSWER_MODEL)
       - key: OPENROUTER_API_KEY
         sync: false # only needed for an OpenRouter ANSWER_MODEL
       - key: DAILY_SPEND_CAP_USD

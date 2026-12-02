@@ -1,0 +1,33 @@
+/** The workstream's written report (R4): written from its Report answers, checked, saved. Server only. */
+import { db } from '@/lib/db/client';
+import { getAnswerCompletion, REPORT_MAX_TOKENS, reportModel } from '@/lib/utils/openai-client';
+import { AnswerError, questionAnswers } from './answers';
+import { topicLine } from './brief';
+import { questionsOf } from './questions';
+import { cleanReport, gatherReport, reportPrompt, type WrittenReport } from './report-writing';
+import { getSession } from './store';
+
+export type SavedReport = { report: WrittenReport; model: string; writtenAt: Date };
+
+export async function getWrittenReport(id: string): Promise<SavedReport | null> {
+	if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+	const [row] = await db()<SavedReport[]>`SELECT report, model, written_at AS "writtenAt" FROM written_reports WHERE workstream_id = ${id}`;
+	return row ?? null;
+}
+
+/** Writes (or rewrites) the report from the questions' written answers; claims borrow their points' checked quotes */
+export async function writeReport(id: string): Promise<SavedReport> {
+	const ws = await getSession(id);
+	if (!ws) throw new AnswerError('No such workstream');
+	const { inputs, cites } = gatherReport(questionsOf(ws.session, ws.goal), [...(await questionAnswers(id)).values()]);
+	if (!inputs.length) throw new AnswerError('Write at least one question’s answer first');
+	const model = reportModel();
+	const report = cleanReport(await getAnswerCompletion(reportPrompt(topicLine(ws.name, ws), inputs), model, REPORT_MAX_TOKENS), cites);
+	if (!report) throw new Error('The AI didn’t return a report');
+	const sql = db();
+	const [row] = await sql<SavedReport[]>`
+		INSERT INTO written_reports (workstream_id, report, model, written_at) VALUES (${id}, ${sql.json(report as never)}, ${model}, now())
+		ON CONFLICT (workstream_id) DO UPDATE SET report = EXCLUDED.report, model = EXCLUDED.model, written_at = now()
+		RETURNING report, model, written_at AS "writtenAt"`;
+	return row;
+}
