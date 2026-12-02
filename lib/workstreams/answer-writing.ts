@@ -40,10 +40,13 @@ const QUOTE = { minWords: 4, maxChars: 400 } as const;
 const flat = (s: string) =>
 	s.toLowerCase().replace(/[‘’‚‛′]/g, "'").replace(/[“”„‟″]/g, '"').replace(/[‐‑‒–—−]/g, '-').replace(/\s+/g, ' ').trim();
 
-/** The quote, without quote marks or ellipses at its ends, when its passage holds it word for word; otherwise null */
+/**
+ * The quote, without quote marks, ellipses or closing punctuation at its ends, when its passage holds it word for
+ * word; otherwise null. Writers end a quote with a full stop where the law goes on with a comma or semicolon.
+ */
 export function foundQuote(quote: unknown, passage: string): string | null {
 	if (typeof quote !== 'string') return null;
-	const q = quote.replace(/^(\.\.\.|…|["'“”‘’\s])+/, '').replace(/(\.\.\.|…|["'“”‘’\s])+$/, '');
+	const q = quote.replace(/^(\.\.\.|…|["'“”‘’\s])+/, '').replace(/(\.\.\.|…|["'“”‘’\s.,;:])+$/, '');
 	if (q.split(/\s+/).length < QUOTE.minWords || q.length > QUOTE.maxChars) return null;
 	return flat(passage).includes(flat(q)) ? q : null;
 }

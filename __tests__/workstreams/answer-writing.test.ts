@@ -53,6 +53,11 @@ describe('every cited point quotes its passage word for word', () => {
 		expect(point('"providers of high-risk AI systems shall:"').source).toBe('S1');
 	});
 
+	it('forgives a full stop at the end where the passage goes on with a comma or semicolon', () => {
+		expect(point('compliant with the requirements set out in Section 2.').quote).toBe('compliant with the requirements set out in Section 2');
+		expect(point('ensure that their high-risk AI systems are compliant.').source).toBe('S1');
+	});
+
 	it('takes the citation away when the quote is not in the passage, is missing, or is too short to prove anything', () => {
 		expect(point('providers must make sure their systems comply')).toMatchObject({ source: null, quote: null });
 		expect(point(undefined)).toMatchObject({ source: null, quote: null });
