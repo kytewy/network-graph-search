@@ -5,6 +5,7 @@
  * Each claim names the answer point it rests on (P1, P2…). Lantern lends it that point's source and quote,
  * which were checked word for word when the answer was written, so the report never quotes on its own.
  */
+import type { ReportEdits } from '@/lib/contracts/workstreams';
 import { asSource, DATA_RULE } from '@/lib/prompts/untrusted';
 
 export const REPORT_LIMITS = { sections: 8, items: 12, cells: 5, text: 400, list: 5 } as const;
@@ -15,8 +16,8 @@ export type SectionKind = (typeof SECTION_KINDS)[number];
 export type ReportItem = { text: string; source: string | null; quote: string | null; cells?: string[]; date?: string };
 export type ReportSection = { heading: string; kind: SectionKind; columns?: string[]; items: ReportItem[] };
 export type ReportDoc = { key: string; id: string; title: string; url: string | null };
-/** claims and quoted: how many claims there are, and how many carry a checked quote */
-export type WrittenReport = { summary: string; sections: ReportSection[]; gaps: string[]; next: string[]; sources: ReportDoc[]; claims: number; quoted: number };
+/** claims and quoted: how many claims there are, and how many carry a checked quote; edited: a person changed the wording */
+export type WrittenReport = { summary: string; sections: ReportSection[]; gaps: string[]; next: string[]; sources: ReportDoc[]; claims: number; quoted: number; edited?: boolean };
 
 type StoredAnswer = {
 	questionId: string; short: string; gap: string | null; editedText: string | null;
@@ -96,4 +97,25 @@ export function cleanReport(raw: Record<string, unknown>, cites: Map<string, Cit
 	}
 	const all = sections.flatMap((s) => s.items);
 	return { summary, sections, gaps: strings(raw.gaps, REPORT_LIMITS.list), next: strings(raw.next, REPORT_LIMITS.list), sources, claims: all.length, quoted: all.filter((i) => i.quote).length };
+}
+
+/**
+ * The researcher's edits applied to the saved report. Edits carry only wording and the position of each line kept;
+ * every kept claim keeps its own source and checked quote, so an edit can't invent a citation.
+ */
+export function applyReportEdits(report: WrittenReport, edits: ReportEdits): WrittenReport {
+	const sections: ReportSection[] = [];
+	report.sections.forEach((s, si) => {
+		const kept = edits.sections[si]?.items ?? [];
+		const items = kept.flatMap(({ at, text, cells }) => {
+			const was = s.items[at];
+			if (!was) return [];
+			const newCells = s.kind === 'table' && cells?.length ? cells : undefined;
+			return [{ ...was, text: newCells ? newCells.join(' · ') : text, ...(newCells ? { cells: newCells } : {}) }];
+		});
+		if (items.length) sections.push({ ...s, items });
+	});
+	const all = sections.flatMap((s) => s.items);
+	const sources = report.sources.filter((d) => all.some((i) => i.source === d.key));
+	return { ...report, summary: edits.summary, sections, gaps: edits.gaps, next: edits.next, sources, claims: all.length, quoted: all.filter((i) => i.quote).length, edited: true };
 }

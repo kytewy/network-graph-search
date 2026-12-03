@@ -49,3 +49,15 @@ export const findSourcesSchema = z.object({
 
 /** Add or Dismiss a found link */
 export const foundStatusSchema = z.object({ url: z.string().max(2000), status: z.enum(['added', 'dismissed']) });
+
+/** Hand edits to the written report: new wording by position only. Sources and quotes stay the server's own. */
+const reportLine = z.string().trim().min(1).max(400);
+export const reportEditsSchema = z.object({
+	summary: z.string().trim().min(1).max(1_200),
+	sections: z.array(z.object({
+		items: z.array(z.object({ at: z.number().int().min(0).max(50), text: reportLine, cells: z.array(z.string().trim().max(400)).max(5).optional() })).max(12),
+	})).max(8),
+	gaps: z.array(reportLine).max(5),
+	next: z.array(reportLine).max(5),
+});
+export type ReportEdits = z.infer<typeof reportEditsSchema>;

@@ -5,8 +5,16 @@ import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ReportItem, ReportSection } from '@/lib/workstreams/report-writing';
 import type { SavedReport } from '@/lib/workstreams/written-report';
+import type { ReportEdits } from '@/lib/contracts/workstreams';
 
-type Props = { wsId: string; initial: SavedReport | null; answered: number; reader: string | null; decision: string | null };
+type Props = { wsId: string; initial: SavedReport | null; answered: number; latestAnswerAt?: string | null; reader: string | null; decision: string | null };
+
+const field = 'w-full rounded border border-border bg-background px-2 py-1 text-[13px]';
+const draftOf = (r: SavedReport['report']): ReportEdits => ({
+	summary: r.summary,
+	sections: r.sections.map((s) => ({ items: s.items.map((it, at) => ({ at, text: it.text, ...(it.cells ? { cells: it.cells } : {}) })) })),
+	gaps: r.gaps, next: r.next,
+});
 
 const label = 'mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground';
 /** "Article 16: Obligations of providers…" → "Article 16" */
@@ -16,13 +24,15 @@ const shortTitle = (title: string) => title.split(':')[0].slice(0, 28);
  * The workstream's report, written from its questions' answers (R4): who it's for, the summary, sections drawn
  * by kind, what it can't tell you and what to ask next. A source chip opens the claim's checked quote.
  */
-export function WrittenReport({ wsId, initial, answered, reader, decision }: Props) {
+export function WrittenReport({ wsId, initial, answered, latestAnswerAt, reader, decision }: Props) {
 	const [saved, setSaved] = useState(initial);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState('');
 	const [open, setOpen] = useState<string | null>(null);
+	const [draft, setDraft] = useState<ReportEdits | null>(null);
 
 	async function write() {
+		if (saved?.report.edited && !window.confirm('This replaces your edits with a new report. Continue?')) return;
 		setBusy(true);
 		setError('');
 		const r = await fetch(`/api/workstreams/${wsId}/written-report`, { method: 'POST' }).catch(() => null);
@@ -32,7 +42,30 @@ export function WrittenReport({ wsId, initial, answered, reader, decision }: Pro
 		setBusy(false);
 	}
 
+	async function saveEdits() {
+		setBusy(true);
+		setError('');
+		const r = await fetch(`/api/workstreams/${wsId}/written-report`, { method: 'PUT', body: JSON.stringify(draft) }).catch(() => null);
+		const body = await r?.json().catch(() => null);
+		if (r?.ok && body?.saved) { setSaved(body.saved); setDraft(null); }
+		else setError(body?.error ?? 'Couldn’t save the changes. Try again');
+		setBusy(false);
+	}
+
 	const report = saved?.report;
+	const stale = saved && latestAnswerAt && new Date(latestAnswerAt) > new Date(saved.writtenAt);
+	const remove = (name: string, onClick: () => void) => (
+		<button type="button" aria-label={`Remove: ${name}`} onClick={onClick} className="px-1 text-muted-foreground hover:text-destructive">✕</button>
+	);
+	const lines = (key: 'gaps' | 'next', heading: string) => draft && (
+		<div><h3 className={label}>{heading}</h3>
+			{draft[key].map((g, i) => (
+				<div key={i} className="mb-1 flex gap-1">
+					<input aria-label={`${heading} ${i + 1}`} className={field} value={g} onChange={(e) => setDraft({ ...draft, [key]: draft[key].map((x, j) => (j === i ? e.target.value : x)) })} />
+					{remove(report?.[key][i] ?? g, () => setDraft({ ...draft, [key]: draft[key].filter((_, j) => j !== i) }))}
+				</div>
+			))}</div>
+	);
 	const doc = (key: string | null) => report?.sources.find((s) => s.key === key);
 	const chip = (item: ReportItem, at: string) => {
 		const d = doc(item.source);
@@ -88,19 +121,50 @@ export function WrittenReport({ wsId, initial, answered, reader, decision }: Pro
 		);
 	};
 
+	const editor = draft && report && (
+		<div className="mt-4 space-y-5">
+			<div><h3 className={label}>In short</h3>
+				<textarea aria-label="Summary" rows={3} className={field} value={draft.summary} onChange={(e) => setDraft({ ...draft, summary: e.target.value })} /></div>
+			{report.sections.map((s, si) => {
+				const items = draft.sections[si].items;
+				const setItems = (next: typeof items) => setDraft({ ...draft, sections: draft.sections.map((x, j) => (j === si ? { items: next } : x)) });
+				const change = (i: number, patch: Partial<(typeof items)[number]>) => setItems(items.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+				return (
+					<div key={si}><h3 className={label}>{s.heading}</h3>
+						{items.map((it, i) => (
+							<div key={it.at} className="mb-1 flex items-center gap-1">
+								{it.cells
+									? it.cells.map((c, ci) => <input key={ci} aria-label={`${s.heading} line ${i + 1}, ${s.columns?.[ci] ?? `cell ${ci + 1}`}`} className={field} value={c} onChange={(e) => change(i, { cells: it.cells!.map((x, k) => (k === ci ? e.target.value : x)) })} />)
+									: <input aria-label={`${s.heading} line ${i + 1}`} className={field} value={it.text} onChange={(e) => change(i, { text: e.target.value })} />}
+								{chip(s.items[it.at], `${si}-${it.at}`)}
+								{remove(s.items[it.at].text, () => setItems(items.filter((_, j) => j !== i)))}
+							</div>
+						))}</div>
+				);
+			})}
+			{lines('gaps', 'What this report can’t tell you')}
+			{lines('next', 'Suggested next steps')}
+			<div className="flex justify-end gap-2">
+				<Button size="sm" variant="outline" onClick={() => setDraft(null)}>Cancel</Button>
+				<Button size="sm" disabled={busy} onClick={() => void saveEdits()}>{busy ? 'Saving…' : 'Save changes'}</Button>
+			</div>
+		</div>
+	);
+
 	return (
 		<section aria-label="Written report" className="rounded-xl border border-border bg-card p-5 text-sm leading-relaxed">
 			<div className="flex flex-wrap items-baseline gap-2">
 				<h2 className="text-base font-semibold">Report</h2>
 				{(reader || decision) && <span className="text-[13px] text-muted-foreground">For: {[reader, decision].filter(Boolean).join(' · ')}</span>}
-				<Button size="sm" variant={report ? 'outline' : 'default'} className="ml-auto" disabled={busy || answered === 0} onClick={() => void write()}>
+				{report && !draft && <Button size="sm" variant="outline" className="ml-auto" onClick={() => setDraft(draftOf(report))}>✎ Edit</Button>}
+				<Button size="sm" variant={report ? 'outline' : 'default'} className={report && !draft ? '' : 'ml-auto'} hidden={Boolean(draft)} disabled={busy || answered === 0} onClick={() => void write()}>
 					{!report && <Sparkles className="size-3.5" aria-hidden />}
 					{busy ? 'Writing… reading the answers' : report ? '↻ Rewrite' : 'Write the report'}
 				</Button>
 			</div>
 			{report && saved && (
 				<p className="mt-1 text-xs text-muted-foreground">
-					Written {new Date(saved.writtenAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · {report.sources.length} sources · {report.quoted} of {report.claims} claims cited
+					Written {new Date(saved.writtenAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · {report.sources.length} sources · {report.quoted} of {report.claims} claims cited{report.edited ? ' · edited' : ''}
 				</p>
 			)}
 			{!report && (
@@ -108,8 +172,10 @@ export function WrittenReport({ wsId, initial, answered, reader, decision }: Pro
 					{answered === 0 ? 'Write at least one question’s answer below first. The report is written from them.' : `One report from the ${answered} written answer${answered === 1 ? '' : 's'} below, organised around what the reader must decide.`}
 				</p>
 			)}
+			{stale && !draft && <p className="mt-1.5 text-xs text-warn"><span aria-hidden>⚠ </span>Some answers changed since this report was written. Rewrite to include them.</p>}
 			{error && <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>}
-			{report && (
+			{editor}
+			{report && !draft && (
 				<div className="mt-4 space-y-5">
 					<div><h3 className={label}>In short</h3><p>{report.summary}</p></div>
 					{report.sections.map((s, si) => <div key={si}><h3 className={label}>{s.heading}</h3>{section(s, si)}</div>)}

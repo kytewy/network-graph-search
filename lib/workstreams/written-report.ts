@@ -1,10 +1,11 @@
 /** The workstream's written report (R4): written from its Report answers, checked, saved. Server only. */
+import type { ReportEdits } from '@/lib/contracts/workstreams';
 import { db } from '@/lib/db/client';
 import { getAnswerCompletion, REPORT_MAX_TOKENS, reportModel } from '@/lib/utils/openai-client';
 import { AnswerError, questionAnswers } from './answers';
 import { topicLine } from './brief';
 import { questionsOf } from './questions';
-import { cleanReport, gatherReport, reportPrompt, type WrittenReport } from './report-writing';
+import { applyReportEdits, cleanReport, gatherReport, reportPrompt, type WrittenReport } from './report-writing';
 import { getSession } from './store';
 
 export type SavedReport = { report: WrittenReport; model: string; writtenAt: Date };
@@ -30,4 +31,15 @@ export async function writeReport(id: string): Promise<SavedReport> {
 		ON CONFLICT (workstream_id) DO UPDATE SET report = EXCLUDED.report, model = EXCLUDED.model, written_at = now()
 		RETURNING report, model, written_at AS "writtenAt"`;
 	return row;
+}
+
+/** Saves the researcher's edits over the saved report; null when no report has been written yet */
+export async function saveReportEdits(id: string, edits: ReportEdits): Promise<SavedReport | null> {
+	const saved = await getWrittenReport(id);
+	if (!saved) return null;
+	const sql = db();
+	const [row] = await sql<SavedReport[]>`
+		UPDATE written_reports SET report = ${sql.json(applyReportEdits(saved.report, edits) as never)} WHERE workstream_id = ${id}
+		RETURNING report, model, written_at AS "writtenAt"`;
+	return row ?? null;
 }

@@ -47,6 +47,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 	const chatHref = (chatId: string) => `/graph?ws=${w.id}&chat=${encodeURIComponent(chatId)}`;
 	const answers = tab === 'report' ? await questionAnswers(w.id).catch(() => new Map()) : new Map();
 	const written = tab === 'report' ? await getWrittenReport(w.id).catch(() => null) : null;
+	const latestAnswerAt = [...answers.values()].reduce<string | null>((max, a) => { const t = new Date(a.writtenAt).toISOString(); return !max || t > max ? t : max; }, null);
 	const loose = saved.filter((a) => !questions.some((q) => savedFor(q).includes(a)));
 	const docsIn = (receipt: unknown) => (receipt && typeof receipt === 'object' && Array.isArray((receipt as { documents?: unknown[] }).documents) ? (receipt as { documents: unknown[] }).documents.length : 0);
 	const status = (q: { answers: number }) => (
@@ -100,7 +101,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 						<SuggestQuestions id={w.id} name={w.name} dueOn={editing.dueOn} questions={questions.map((q) => ({ id: q.id, text: q.text }))} />
 					</section>
 				)}
-				{tab === 'report' && <WrittenReport wsId={w.id} initial={written} answered={answers.size} reader={w.reader} decision={w.useCase} />}
+				{tab === 'report' && <WrittenReport wsId={w.id} initial={written} answered={answers.size} latestAnswerAt={latestAnswerAt} reader={w.reader} decision={w.useCase} />}
 				{/* Report: a card per question with work in it (its written answer, its saved answers folded in);
 				    the ones with nothing yet listed together at the end */}
 				{tab === 'report' && questions.map((q, i) => {

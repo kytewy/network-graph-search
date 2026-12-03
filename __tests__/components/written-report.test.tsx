@@ -29,8 +29,8 @@ beforeEach(() => {
 	fetchMock.mockReset();
 	vi.stubGlobal('fetch', fetchMock);
 });
-const show = (saved: SavedReport | null, answered = 3) =>
-	render(<WrittenReport wsId="w1" initial={saved} answered={answered} reader="Executives" decision="Whether to launch in Q3" />);
+const show = (saved: SavedReport | null, answered = 3, latestAnswerAt: string | null = null) =>
+	render(<WrittenReport wsId="w1" initial={saved} answered={answered} latestAnswerAt={latestAnswerAt} reader="Executives" decision="Whether to launch in Q3" />);
 
 describe('the written report', () => {
 	it('says who it is for, and how many claims are cited', () => {
@@ -75,5 +75,51 @@ describe('the written report', () => {
 		show(null, 0);
 		expect(screen.getAllByRole('button', { name: /Write the report/ })[1].hasAttribute('disabled')).toBe(true);
 		expect(screen.getByText(/Write at least one question’s answer below first/)).toBeTruthy();
+	});
+
+	it('edits the wording, removes lines, and saves only text and positions', async () => {
+		const edited = { ...SAVED, report: { ...SAVED.report, summary: 'Launch in Q3, after the checks.', edited: true } };
+		fetchMock.mockResolvedValue(new Response(JSON.stringify({ saved: edited })));
+		show(SAVED);
+		fireEvent.click(screen.getByRole('button', { name: /Edit/ }));
+		fireEvent.change(screen.getByRole('textbox', { name: 'Summary' }), { target: { value: 'Launch in Q3, after the checks.' } });
+		fireEvent.change(screen.getByDisplayValue('Screening'), { target: { value: 'Résumé screening' } });
+		fireEvent.click(screen.getByRole('button', { name: 'Remove: Fines can be large' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Remove: No national enforcement sources' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+		await waitFor(() => expect(screen.getByText('Launch in Q3, after the checks.')).toBeTruthy());
+		const [url, init] = fetchMock.mock.calls[0];
+		expect(url).toBe('/api/workstreams/w1/written-report');
+		expect(init.method).toBe('PUT');
+		const body = JSON.parse(init.body);
+		expect(body.summary).toBe('Launch in Q3, after the checks.');
+		expect(body.sections[0].items[1]).toEqual({ at: 1, text: 'Screening · High', cells: ['Résumé screening', 'High'] });
+		expect(body.sections[3].items).toEqual([]);
+		expect(body.gaps).toEqual([]);
+		expect(JSON.stringify(body)).not.toContain('quote');
+		expect(screen.getByText(/· edited/)).toBeTruthy();
+	});
+
+	it('cancels an edit without saving', () => {
+		show(SAVED);
+		fireEvent.click(screen.getByRole('button', { name: /Edit/ }));
+		fireEvent.change(screen.getByRole('textbox', { name: 'Summary' }), { target: { value: 'Changed' } });
+		fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+		expect(screen.getByText('The AI Act applies once you sell in the EU.')).toBeTruthy();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('asks before a rewrite replaces hand edits', () => {
+		const confirm = vi.fn(() => false);
+		vi.stubGlobal('confirm', confirm);
+		show({ ...SAVED, report: { ...SAVED.report, edited: true } } as SavedReport);
+		fireEvent.click(screen.getByRole('button', { name: /Rewrite/ }));
+		expect(confirm).toHaveBeenCalled();
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('says when answers changed after the report was written', () => {
+		show(SAVED, 3, '2026-12-05T09:00:00Z');
+		expect(screen.getByText(/answers changed since this report was written/)).toBeTruthy();
 	});
 });
