@@ -61,3 +61,6 @@ export const reportEditsSchema = z.object({
 	next: z.array(reportLine).max(5),
 });
 export type ReportEdits = z.infer<typeof reportEditsSchema>;
+
+/** A hand edit of the memo: its Markdown. Tokens it didn't already have are dropped on the server. */
+export const memoEditSchema = z.object({ markdown: z.string().trim().min(1).max(12_000) });
