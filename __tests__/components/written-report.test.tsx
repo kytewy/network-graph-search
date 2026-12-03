@@ -1,69 +1,72 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { WrittenReport } from '@/components/workstreams/WrittenReport';
-import type { SavedReport } from '@/lib/workstreams/written-report';
+import type { SavedMemo } from '@/lib/workstreams/written-report';
+
+const MARKDOWN = [
+	'# Launch the chatbot, hold screening',
+	'',
+	'**Bottom line:** The AI Act applies once you sell in the EU. {{c1}}',
+	'',
+	'## Our products',
+	'',
+	'| Product | Risk |',
+	'|---|---|',
+	'| Screening | High {{c2}} |',
+	'',
+	'## Before launch',
+	'',
+	'- [ ] Keep the logs {{c2}}',
+	'- [ ] See the [official text](https://evil.example)',
+].join('\n');
 
 const SAVED = {
 	model: 'gpt-4o-mini',
 	writtenAt: '2026-12-04T10:00:00Z',
 	report: {
-		summary: 'The AI Act applies once you sell in the EU.',
-		sections: [
-			{ heading: 'Our products', kind: 'table', columns: ['Product', 'Risk'], items: [
-				{ text: 'Chatbot · Limited', cells: ['Chatbot', 'Limited'], source: 'D1', quote: 'informed that they are interacting with an AI system' },
-				{ text: 'Screening · High', cells: ['Screening', 'High'], source: null, quote: null },
-			] },
-			{ heading: 'Before launch', kind: 'checklist', items: [{ text: 'Keep the logs', source: 'D2', quote: 'keep the logs automatically generated' }] },
-			{ heading: 'When it applies', kind: 'timeline', items: [{ text: 'High-risk rules apply', date: '2 August 2026', source: null, quote: null }] },
-			{ heading: 'Also', kind: 'points', items: [{ text: 'Fines can be large', source: null, quote: null }] },
-		],
-		gaps: ['No national enforcement sources'],
-		next: ['How do we run a conformity assessment?'],
+		format: 'memo', markdown: MARKDOWN, claims: 5, quoted: 3,
+		cites: [{ key: 'c1', source: 'D1', quote: 'informed that they are interacting with an AI system' }, { key: 'c2', source: 'D2', quote: 'keep the logs automatically generated' }],
 		sources: [{ key: 'D1', id: 'A50', title: 'Article 50: Transparency obligations', url: 'https://eur-lex.example/50' }, { key: 'D2', id: 'A16', title: 'Article 16: Obligations of providers', url: null }],
-		claims: 5, quoted: 2,
 	},
-} as unknown as SavedReport;
+} as unknown as SavedMemo;
 
 const fetchMock = vi.fn();
 beforeEach(() => {
 	fetchMock.mockReset();
 	vi.stubGlobal('fetch', fetchMock);
 });
-const show = (saved: SavedReport | null, answered = 3, latestAnswerAt: string | null = null) =>
+const show = (saved: SavedMemo | null, answered = 3, latestAnswerAt: string | null = null) =>
 	render(<WrittenReport wsId="w1" initial={saved} answered={answered} latestAnswerAt={latestAnswerAt} reader="Executives" decision="Whether to launch in Q3" />);
 
-describe('the written report', () => {
-	it('says who it is for, and how many claims are cited', () => {
+describe('the report memo', () => {
+	it('says who it is for and how many claims are cited, and renders the Markdown', () => {
 		show(SAVED);
 		expect(screen.getByText(/For: Executives · Whether to launch in Q3/)).toBeTruthy();
-		expect(screen.getByText(/2 of 5 claims cited/)).toBeTruthy();
-		expect(screen.getByText('The AI Act applies once you sell in the EU.')).toBeTruthy();
-	});
-
-	it('draws each section by its kind: a table, a checklist, a timeline, points', () => {
-		show(SAVED);
-		const table = screen.getByRole('table');
-		expect(within(table).getByRole('columnheader', { name: 'Risk' })).toBeTruthy();
-		expect(within(table).getByRole('cell', { name: 'Screening' })).toBeTruthy();
-		expect(screen.getByRole('list', { name: 'Before launch' }).textContent).toContain('☐');
-		expect(screen.getByText('2 August 2026')).toBeTruthy();
-		expect(screen.getByText('Fines can be large')).toBeTruthy();
-		expect(screen.getByText('No national enforcement sources')).toBeTruthy();
-		expect(screen.getByText('How do we run a conformity assessment?')).toBeTruthy();
+		expect(screen.getByText(/3 of 5 claims cited/)).toBeTruthy();
+		expect(screen.getByRole('heading', { level: 1, name: 'Launch the chatbot, hold screening' })).toBeTruthy();
+		expect(within(screen.getByRole('table')).getByRole('columnheader', { name: 'Risk' })).toBeTruthy();
+		expect(screen.getAllByRole('checkbox')).toHaveLength(2);
 	});
 
 	it('opens the checked quote from a source chip, with a link to the document', () => {
 		show(SAVED);
 		fireEvent.click(screen.getByRole('button', { name: 'Article 50' }));
 		expect(screen.getByText('“informed that they are interacting with an AI system”')).toBeTruthy();
-		expect(screen.getAllByRole('link', { name: /Article 50: Transparency obligations ↗/ })[0].getAttribute('href')).toBe('https://eur-lex.example/50');
+		expect(screen.getAllByRole('link', { name: /Article 50: Transparency obligations/ })[0].getAttribute('href')).toBe('https://eur-lex.example/50');
+		expect(screen.getAllByRole('button', { name: 'Article 16' })).toHaveLength(2);
+	});
+
+	it('shows a link the memo itself contains as plain text', () => {
+		show(SAVED);
+		expect(screen.getByText('official text')).toBeTruthy();
+		expect(screen.queryByRole('link', { name: 'official text' })).toBeNull();
 	});
 
 	it('writes the report on request and shows it', async () => {
 		fetchMock.mockResolvedValue(new Response(JSON.stringify({ saved: SAVED })));
 		show(null);
 		fireEvent.click(screen.getByRole('button', { name: /Write the report/ }));
-		await waitFor(() => expect(screen.getByText('The AI Act applies once you sell in the EU.')).toBeTruthy());
+		await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeTruthy());
 		expect(fetchMock).toHaveBeenCalledWith('/api/workstreams/w1/written-report', { method: 'POST' });
 	});
 
@@ -77,42 +80,47 @@ describe('the written report', () => {
 		expect(screen.getByText(/Write at least one question’s answer below first/)).toBeTruthy();
 	});
 
-	it('edits the wording, removes lines, and saves only text and positions', async () => {
-		const edited = { ...SAVED, report: { ...SAVED.report, summary: 'Launch in Q3, after the checks.', edited: true } };
+	it('edits the Markdown, marks and all, and saves it', async () => {
+		const edited = { ...SAVED, report: { ...SAVED.report, markdown: '# Launch in Q3', edited: true } };
 		fetchMock.mockResolvedValue(new Response(JSON.stringify({ saved: edited })));
 		show(SAVED);
 		fireEvent.click(screen.getByRole('button', { name: /Edit/ }));
-		fireEvent.change(screen.getByRole('textbox', { name: 'Summary' }), { target: { value: 'Launch in Q3, after the checks.' } });
-		fireEvent.change(screen.getByDisplayValue('Screening'), { target: { value: 'Résumé screening' } });
-		fireEvent.click(screen.getByRole('button', { name: 'Remove: Fines can be large' }));
-		fireEvent.click(screen.getByRole('button', { name: 'Remove: No national enforcement sources' }));
+		const box = screen.getByRole('textbox', { name: /The memo, in Markdown/ }) as HTMLTextAreaElement;
+		expect(box.value).toBe(MARKDOWN);
+		fireEvent.change(box, { target: { value: '# Launch in Q3' } });
 		fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
-		await waitFor(() => expect(screen.getByText('Launch in Q3, after the checks.')).toBeTruthy());
-		const [url, init] = fetchMock.mock.calls[0];
-		expect(url).toBe('/api/workstreams/w1/written-report');
-		expect(init.method).toBe('PUT');
-		const body = JSON.parse(init.body);
-		expect(body.summary).toBe('Launch in Q3, after the checks.');
-		expect(body.sections[0].items[1]).toEqual({ at: 1, text: 'Screening · High', cells: ['Résumé screening', 'High'] });
-		expect(body.sections[3].items).toEqual([]);
-		expect(body.gaps).toEqual([]);
-		expect(JSON.stringify(body)).not.toContain('quote');
+		await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Launch in Q3' })).toBeTruthy());
+		expect(fetchMock).toHaveBeenCalledWith('/api/workstreams/w1/written-report', { method: 'PUT', body: JSON.stringify({ markdown: '# Launch in Q3' }) });
 		expect(screen.getByText(/· edited/)).toBeTruthy();
 	});
 
 	it('cancels an edit without saving', () => {
 		show(SAVED);
 		fireEvent.click(screen.getByRole('button', { name: /Edit/ }));
-		fireEvent.change(screen.getByRole('textbox', { name: 'Summary' }), { target: { value: 'Changed' } });
+		fireEvent.change(screen.getByRole('textbox'), { target: { value: '# Changed' } });
 		fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-		expect(screen.getByText('The AI Act applies once you sell in the EU.')).toBeTruthy();
+		expect(screen.getByRole('heading', { level: 1, name: 'Launch the chatbot, hold screening' })).toBeTruthy();
 		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('copies and downloads the memo as Markdown with the quotes as footnotes', async () => {
+		const writeText = vi.fn(() => Promise.resolve());
+		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+		const createObjectURL = vi.fn(() => 'blob:memo');
+		Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+		show(SAVED);
+		fireEvent.click(screen.getByRole('button', { name: 'Copy Markdown' }));
+		await waitFor(() => expect(writeText).toHaveBeenCalled());
+		expect((writeText.mock.calls[0] as unknown as string[])[0]).toContain('[^1]: “informed that they are interacting with an AI system”. Article 50: Transparency obligations, https://eur-lex.example/50');
+		expect(await screen.findByText('Copied')).toBeTruthy();
+		fireEvent.click(screen.getByRole('button', { name: 'Download .md' }));
+		expect(createObjectURL).toHaveBeenCalled();
 	});
 
 	it('asks before a rewrite replaces hand edits', () => {
 		const confirm = vi.fn(() => false);
 		vi.stubGlobal('confirm', confirm);
-		show({ ...SAVED, report: { ...SAVED.report, edited: true } } as SavedReport);
+		show({ ...SAVED, report: { ...SAVED.report, edited: true } } as SavedMemo);
 		fireEvent.click(screen.getByRole('button', { name: /Rewrite/ }));
 		expect(confirm).toHaveBeenCalled();
 		expect(fetchMock).not.toHaveBeenCalled();

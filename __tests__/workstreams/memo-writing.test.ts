@@ -96,12 +96,13 @@ describe('the researcher’s edit to the memo', () => {
 });
 
 describe('the memo as a Markdown file', () => {
-	it('turns tokens into numbered footnotes that carry the quote and the document', () => {
+	it('turns tokens into numbered footnotes that carry the quote and the document, one per quote', () => {
 		const memo = cleanMemo({ markdown: '# T\n\nTell users [P3]. Keep logs [P1]. Again [P3].' }, cites)!;
 		const file = memoToMarkdownFile(memo);
-		expect(file).toContain('Tell users [^1]. Keep logs [^2]. Again [^3].');
+		expect(file).toContain('Tell users [^1]. Keep logs [^2]. Again [^1].');
 		expect(file).toContain('[^1]: “informed that they are interacting with an AI system”. Article 50: Transparency, https://x/50');
 		expect(file).toContain('[^2]: “keep the logs automatically generated”. Article 16: Providers');
 		expect(file).not.toContain('{{');
+		expect(file.match(/\[\^1\]:/g)).toHaveLength(1);
 	});
 });

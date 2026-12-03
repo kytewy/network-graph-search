@@ -71,8 +71,9 @@ export function memoToMarkdownFile(memo: Memo): string {
 		const cite = memo.cites.find((c) => c.key === key);
 		const doc = cite && memo.sources.find((s) => s.key === cite.source);
 		if (!cite || !doc) return '';
-		notes.push(`[^${notes.length + 1}]: “${cite.quote}”. ${doc.title}${doc.url ? `, ${doc.url}` : ''}`);
-		return `[^${notes.length}]`;
+		const note = `“${cite.quote}”. ${doc.title}${doc.url ? `, ${doc.url}` : ''}`;
+		if (!notes.includes(note)) notes.push(note);
+		return `[^${notes.indexOf(note) + 1}]`;
 	});
-	return notes.length ? `${body}\n\n---\n\n${notes.join('\n')}\n` : `${body}\n`;
+	return notes.length ? `${body}\n\n---\n\n${notes.map((n, i) => `[^${i + 1}]: ${n}`).join('\n')}\n` : `${body}\n`;
 }

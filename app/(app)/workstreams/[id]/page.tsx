@@ -14,7 +14,7 @@ import { SuggestQuestions } from '@/components/workstreams/SuggestQuestions';
 import { RemoveQuestion } from '@/components/workstreams/RemoveQuestion';
 import { ReportAnswer } from '@/components/workstreams/ReportAnswer';
 import { questionAnswers } from '@/lib/workstreams/answers';
-import { getWrittenReport } from '@/lib/workstreams/written-report';
+import { getMemo } from '@/lib/workstreams/written-report';
 import { WrittenReport } from '@/components/workstreams/WrittenReport';
 
 export const dynamic = 'force-dynamic';
@@ -46,7 +46,7 @@ export default async function WorkstreamPage({ params, searchParams }: Props) {
 	// A question opens Explore on its own chat
 	const chatHref = (chatId: string) => `/graph?ws=${w.id}&chat=${encodeURIComponent(chatId)}`;
 	const answers = tab === 'report' ? await questionAnswers(w.id).catch(() => new Map()) : new Map();
-	const written = tab === 'report' ? await getWrittenReport(w.id).catch(() => null) : null;
+	const written = tab === 'report' ? await getMemo(w.id).catch(() => null) : null;
 	const latestAnswerAt = [...answers.values()].reduce<string | null>((max, a) => { const t = new Date(a.writtenAt).toISOString(); return !max || t > max ? t : max; }, null);
 	const loose = saved.filter((a) => !questions.some((q) => savedFor(q).includes(a)));
 	const docsIn = (receipt: unknown) => (receipt && typeof receipt === 'object' && Array.isArray((receipt as { documents?: unknown[] }).documents) ? (receipt as { documents: unknown[] }).documents.length : 0);
