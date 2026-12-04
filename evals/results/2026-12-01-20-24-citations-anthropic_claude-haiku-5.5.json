@@ -1,0 +1,52 @@
+{
+	"kind": "citations",
+	"date": "2026-12-01T20:24:57.854Z",
+	"writer": "anthropic/claude-haiku-5.5",
+	"judge": "gpt-4o",
+	"questions": 1,
+	"score": {
+		"points": 4,
+		"supported": 1,
+		"partial": 0,
+		"unsupported": 0,
+		"no-source": 0
+	},
+	"cases": [
+		{
+			"id": "prohibited",
+			"question": "Which AI practices are prohibited?",
+			"claim": "Article 5(a) bans AI using subliminal or purposefully manipulative or deceptive techniques that materially distort behaviour and cause, or are reasonably likely to cause, significant harm.",
+			"source": "Article 5: Prohibited AI Practices",
+			"passage": "The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person’s consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability to make an informed decision, thereby causing them to take a decision that they would not have otherwise taken in a manner that causes or is reasonably likely to cause that person, another person or group of persons significant harm; Related: Recital 29 (b) the placing on the market, the putting into service or the use of an AI system that exploits any of the vulnerabilities of a natural person or a specific group of persons due to their age, disability or a specific social or economic situation, with the objective, or the effect, of materially distorting the behaviour of that person or a person belonging to that group in a manner that causes or is reasonably likely to cause that person or another person significant harm; Related: Recital 29 (c) the placing on the market, the putting into se",
+			"verdict": "supported",
+			"reason": "The passage states the prohibition of AI using subliminal or manipulative techniques that distort behavior and cause significant harm."
+		},
+		{
+			"id": "prohibited",
+			"question": "Which AI practices are prohibited?",
+			"claim": "Article 5(b) bans AI exploiting vulnerabilities due to age, disability, or specific social or economic situation to materially distort behaviour, causing significant harm.",
+			"source": "Article 5: Prohibited AI Practices",
+			"passage": "The following AI practices shall be prohibited: (a) the placing on the market, the putting into service or the use of an AI system that deploys subliminal techniques beyond a person’s consciousness or purposefully manipulative or deceptive techniques, with the objective, or the effect of materially distorting the behaviour of a person or a group of persons by appreciably impairing their ability to make an informed decision, thereby causing them to take a decision that they would not have otherwise taken in a manner that causes or is reasonably likely to cause that person, another person or group of persons significant harm; Related: Recital 29 (b) the placing on the market, the putting into service or the use of an AI system that exploits any of the vulnerabilities of a natural person or a specific group of persons due to their age, disability or a specific social or economic situation, with the objective, or the effect, of materially distorting the behaviour of that person or a person belonging to that group in a manner that causes or is reasonably likely to cause that person or another person significant harm; Related: Recital 29 (c) the placing on the market, the putting into se",
+			"verdict": "supported",
+			"reason": "The passage states that AI exploiting vulnerabilities due to age, disability, or specific social or economic situation to materially distort behaviour causing significant harm is prohibited."
+		},
+		{
+			"id": "prohibited",
+			"question": "Which AI practices are prohibited?",
+			"claim": "Recital 31: AI social scoring leading to detrimental treatment unrelated to original context, or disproportionate to behaviour, should be prohibited.",
+			"source": "Recital R31",
+			"passage": "AI systems providing social scoring of natural persons by public or private actors may lead to discriminatory outcomes and the exclusion of certain groups. They may violate the right to dignity and non-discrimination and the values of equality and justice. Such AI systems evaluate or classify natural persons or groups thereof on the basis of multiple data points related to their social behaviour in multiple contexts or known, inferred or predicted personal or personality characteristics over certain periods of time. The social score obtained from such AI systems may lead to the detrimental or unfavourable treatment of natural persons or whole groups thereof in social contexts, which are unrelated to the context in which the data was originally generated or collected or to a detrimental treatment that is disproportionate or unjustified to the gravity of their social behaviour. AI systems entailing such unacceptable scoring practices and leading to such detrimental or unfavourable outcomes should therefore be prohibited. That prohibition should not affect lawful evaluation practices of natural persons that are carried out for a specific purpose in accordance with Union and national l",
+			"verdict": "supported",
+			"reason": "The passage directly states that AI social scoring leading to detrimental treatment unrelated to the original context or disproportionate to behavior should be prohibited."
+		},
+		{
+			"id": "prohibited",
+			"question": "Which AI practices are prohibited?",
+			"claim": "Recital 29 says the manipulation bans do not affect lawful medical treatment with explicit consent, or legitimate advertising that complies with applicable law.",
+			"source": "Recital R29",
+			"passage": "The prohibitions for such AI practices are complementary to the provisions contained in Directive 2005/29/EC of the European Parliament and of the Council[17], in particular unfair commercial practices leading to economic or financial harms to consumers are prohibited under all circumstances, irrespective of whether they are put in place through AI systems or otherwise. The prohibitions of manipulative and exploitative practices in this Regulation should not affect lawful practices in the context of medical treatment such as psychological treatment of a mental disease or physical rehabilitation, when those practices are carried out in accordance with the applicable law and medical standards, for example explicit consent of the individuals or their legal representatives. In addition, common and legitimate commercial practices, for example in the field of advertising, that comply with the applicable law should not, in themselves, be regarded as constituting harmful manipulative AI-enabled practices.\n…\nIn addition, AI systems may also otherwise exploit the vulnerabilities of a person or a specific group of persons due to their age, disability within the meaning of Directive (EU) 2019/",
+			"verdict": "supported",
+			"reason": "The passage states that manipulation bans do not affect lawful medical treatment with explicit consent or legitimate advertising that complies with applicable law."
+		}
+	]
+}
