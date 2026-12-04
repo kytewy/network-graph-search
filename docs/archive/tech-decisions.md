@@ -1,3 +1,5 @@
+> **Archived Dec 3, 2026:** October 2025 decisions. Some no longer hold (it recommends mutating nodes in place, which CLAUDE.md forbids); current decisions are in docs/HANDOFF.md §3.
+
 # Technical Decisions
 
 **Context:** These decisions were made while building Network Graph Search for production RAG debugging.

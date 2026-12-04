@@ -1,3 +1,5 @@
+> **Archived Dec 3, 2026:** the October 2025 design (no Postgres, workstreams or Exa). The current stack is in docs/HANDOFF.md §2.
+
 # System Architecture
 
 > High-level overview of the Network Graph Search application
@@ -237,7 +239,7 @@ npm start
 
 - **[Main README](../README.md)** - Project overview and quick start
 - **[Technical Decisions](./tech-decisions.md)** - Why we chose these technologies
-- **[Data Pipeline](./data-pipeline.md)** - Data collection and upload process
+- **[Data Pipeline](../data-pipeline.md)** - Data collection and upload process
 
 ---
 

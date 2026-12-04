@@ -1,3 +1,5 @@
+> **Archived Dec 3, 2026:** the phase plan of 20 Nov. Its principles live on in CLAUDE.md; where things stand is in docs/HANDOFF.md.
+
 # Architecture Improvement Plan
 
 > Written 20 November 2026, against `main` at `0c5d02c`. Companion to [codebase-assessment.md](./codebase-assessment.md).

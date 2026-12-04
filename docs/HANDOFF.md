@@ -1,85 +1,102 @@
 # Lantern: handoff for the coding agent
 
-Read this first, after CLAUDE.md. It holds the *why*: what Lantern is, the decisions made so far, how Wyatt likes to work, and what to build next. Put it at `docs/HANDOFF.md`, and add this line to CLAUDE.md: "Read docs/HANDOFF.md at the start of every session."
+Read this first, after CLAUDE.md. It holds the *why*: what Lantern is, the decisions made so far, how Wyatt likes to work, and what to build next. Setting up a new machine? Start with [GETTING-STARTED.md](./GETTING-STARTED.md).
 
-Review and roadmap doc: https://claude.ai/artifact/DCdnkUTYeussrjvtVDSAkN
+Last updated **Dec 3, 2026**. Review and roadmap doc: https://claude.ai/artifact/DCdnkUTYeussrjvtVDSAkN
 
 ---
 
 ## 1. What Lantern is
 
-Lantern is a research workbench for policy and governance questions, for example "Is my company ready for the EU AI Act?". It does three things:
-- **Search a library.** It searches the user's own documents (Pinecone, with passage reranking) and the web (Exa), side by side.
-- **Show results as a graph.** Results appear as a graph and a table, with filters for labels, source, scope and dates.
-- **Turn questions into a report.** Each question in a workstream becomes a chat in Explore, and then a cited answer in the Report.
+Lantern is a research workbench for policy and governance questions, for example "Is my company ready for the EU AI Act?". A **workstream** follows one question from start to finish:
+
+1. **Brief:** the aim, who will read the result ("Executives", "Legal & compliance", or written in), the decision they face, and the scope. Then a list of questions, which Lantern can suggest.
+2. **Explore:** each question is a chat. It searches the library (Pinecone, with passage reranking) and the web (Exa) side by side. Results appear as a graph and a table, and every chat answer has a receipt of exactly what was sent to the AI.
+3. **Report:**
+   - Saved chat answers become one written answer per question, where each point carries a quote checked word for word against its passage.
+   - The written answers become a **memo for the reader** in Markdown: a title that states the answer, the bottom line, tables, checklists, deadlines, what it can't tell you, and what to research next.
+   - Every citation in the memo borrows one of those checked quotes, so a source always means something.
 
 The goal is a product people can **trust**: every claim cites a passage, gaps are shown rather than papered over, and web content is labelled and kept separate from the library.
 
 **Dates**
 - Dec 8: freeze the build.
 - Dec 10: user feedback sessions.
-- January: job applications, targeting Jan 19. The roles are Anthropic PM Safeguards, Applied AI and SWE Beneficial Deployments, plus an Elicit MLE role. The project is the portfolio piece, so the eval numbers and a clean README matter.
+- January: job applications, targeting Jan 19. The roles are Anthropic PM Safeguards, Applied AI and SWE Beneficial Deployments, plus an Elicit MLE role. Lantern is the portfolio piece, so the eval numbers, the README and a demo video matter. The draft video script is in [demo-video-script.md](./demo-video-script.md).
 
 ## 2. Stack
 
-- Next.js 15, React 18, Tailwind 4, Zustand, nuqs, zod.
-- Postgres (postgres.js) with migrations in `db/migrations`, run by the Docker `migrate` service.
-- Pinecone with integrated embeddings, bge-reranker-v2-m3 and a `passages` namespace.
-- OpenAI gpt-4o-mini via `getJSONCompletion`.
-- Exa: `/search`, `/contents` and `/responses` with `exa-agent`. The clients are in `lib/exa/`.
-- Tests: Vitest for unit tests (`__tests__/`), Playwright for e2e.
-- It runs in Docker Compose on Windows.
+- **App:** Next.js 15 (App Router), React 18, TypeScript, Tailwind 4, shadcn/ui, Reagraph for the graph.
+- **State:** Zustand for UI state, nuqs for the URL, TanStack Query for some server data, zod contracts in `lib/contracts/`.
+- **Database:** Postgres 17 through postgres.js, with raw SQL and no ORM. Migrations live in `db/migrations/` (0001–0015) and run in the Docker `migrate` service, or as Render's pre-deploy command.
+- **Search:** Pinecone with integrated embeddings (`llama-text-embed-v2`), the `bge-reranker-v2-m3` reranker, and a `<namespace>-passages` namespace for passages.
+- **Models:**
+  - OpenAI `gpt-4o-mini` by default; `ANSWER_MODEL` and `REPORT_MODEL` can change it, and a `vendor/model` id runs on OpenRouter.
+  - Shared client: `lib/utils/openai-client.ts`.
+- **Web:** Exa (`/search`, `/contents`, and `/responses` with `exa-agent`). The clients are in `lib/exa/`.
+- **Clustering:** Python (scikit-learn), started per request by `app/api/cluster-analysis`. It's still in the image.
+- **Observability:** PostHog and OpenTelemetry. LangSmith is not used.
+- **Tests:**
+  - Vitest in `__tests__/`, about 600 tests; Playwright end-to-end tests in `e2e/`.
+  - CI (`.github/workflows/ci.yml`) runs only `npm test` and a Docker build.
+- **Running and deploying:** Docker Compose on Windows locally; Render (`render.yaml`) for the deployed app, behind `SITE_PASSWORD` with a daily spend cap.
+
+**Where things live**
+
+| Area | Files |
+|---|---|
+| Workstream page | `app/(app)/workstreams/[id]/page.tsx` (Brief and Report tabs) |
+| Writing a question's answer | `lib/workstreams/answer-writing.ts` (prompt, `cleanAnswer`, `foundQuote`) and `answers.ts` (database) |
+| The report memo | `lib/workstreams/report-writing.ts` (`gatherReport`), `memo-writing.ts` (prompt, `cleanMemo`, edits, `.md` export), `written-report.ts` (database), `components/workstreams/WrittenReport.tsx` |
+| Search | `lib/services/vector_search.ts` (including the rerank fallback), `lib/passages/` |
+| Untrusted text in prompts | `lib/prompts/untrusted.ts` (`asSource`, `DATA_RULE`) |
+| Evals | `evals/` (questions, injection pages, results), `app/api/dev/evals/route.ts`, `lib/evals/scoring.ts` |
+| Data scripts | `scripts/*.mjs`: see [data-pipeline.md](./data-pipeline.md) |
 
 ## 3. Decisions already made (don't undo without asking)
 
 **Search**
 - **Scope has Library | Web | Both.** It replaced the old "Find sources" tab, and Similarity lives inside Scope as pills.
-- **Web results** get `onWeb: true` and the id `linkId(url)`. They are split into passages, reranked, and scored by their best passage, with key sections. They are AI-labelled in a single call (`guessLabelsMany`) so the filters work on them too.
+- **Web results** get `onWeb: true` and the id `linkId(url)`. They are split into passages, reranked, and scored by their best passage. They are AI-labelled in a single call (`guessLabelsMany`), so the filters work on them too.
+- **Rerank fallback (Dec 2).** Pinecone's free plan allows 500 rerank calls a month, and they ran out until January. `searchWithFallback` reruns the search without the reranker, pauses reranking for an hour, and logs a warning to PostHog. Search still works; it's ranked by vector score until then.
+- **The AI Act is the official text (R2, Dec 2).** `scripts/import-ai-act.mjs` replaced the scraped articles with the Official Journal text and added the 13 annexes.
 
 **Saving to the library**
-- Pages save to the library when they go into a chat (`useSaveWebPages`) or when the user clicks the **Lib** bookmark (`saveToLibrary`).
+- Pages save to the library when they go into a chat (`useSaveWebPages`, with its own limit of 40 a minute) or when the user clicks the **Lib** bookmark.
 - They are saved with `checked=false`, which shows as "AI-labelled" until a person reviews them.
 
 **Results table and graph**
 - The table has a **Source column** and a **Source filter** (Library/Web).
-- The **Lib column** has its own bookmark, with a spinner while saving and a red retry on error.
-- The table is `table-fixed`, and Ctx is hidden when the panel is narrow.
 - **The graph colours nodes by Source** (Library slate, Web violet). Outer rings were removed because they confused people.
 
 **Workstreams**
-- **A workstream has three tabs: Brief | Explore | Report.** The old five-step bar is gone.
-- **The sidebar** shows pinned workstreams first, then recent ones (5 at most). The **Workstreams page** lists them all, with search and sort.
+- **Tabs: Brief | Explore | Report.** Clicking a question opens Explore with its chat (`/graph?ws=…&chat=…`).
+- **The sidebar** shows pinned workstreams first, then up to 5 recent ones; the Workstreams page lists them all.
 - **Archive and Delete** need a confirmation. Radix lesson: a modal DropdownMenu that opens a Dialog freezes the page, so use `modal={false}` and open the dialog in `requestAnimationFrame`.
-- **The Brief** holds the aim, use case and scope, a "Suggest questions" button, and a way to remove empty questions.
-- **The Report** shows one answer card per question: source tags show the passage, gaps are linked, and answers can be edited or rewritten with a confirmation. Clicking a question opens Explore with that chat (`/graph?ws=…&chat=…`).
+- **The Brief** has a **reader** (pills, plus "Other" to write your own) and **"What will they decide?"**. Both go into every prompt through `topicLine()`.
 
-**Answer model (decided Dec 1)**
-- **Stay on OpenAI `gpt-4o-mini`** for writing Report answers through the Dec 10 sessions. `ANSWER_MODEL` can switch it (a `vendor/model` id runs on OpenRouter), but don't change the default without asking.
-- Citation evals, same 20 questions, judge `gpt-4o` (results in `evals/results/`):
-
-  | Writer | Supported | Partial | Note |
-  |---|---|---|---|
-  | gpt-4o-mini, old prompt (baseline) | 92.0% | 8.0% | |
-  | gpt-4o-mini, new prompt | 90.4% | 9.6% | Same as baseline within noise |
-  | gpt-4.1-mini | 84.6% | 14.1% | Longer, denser points |
-  | gpt-4o | 96.8% | 3.2% | Judged by itself, so not a fair score |
-  | claude-haiku-5.5 (OpenRouter) | 96.1% | 3.9% | Best fair score; revisit after the sessions |
-
-- The Sonnet 5.5 run did not finish because the OpenRouter key ran out of credit.
-- Answers are capped at 1,200 output tokens (`ANSWER_MAX_TOKENS`).
-- Missed by every OpenAI writer: "deep fake" disclosure widened to all AI content.
+**Answers and the report (Dec 2–3)**
+- **Checked quotes (R5).** Each point of a written answer must quote its passage word for word. `foundQuote()` checks it, ignoring case, quote marks, dashes and spacing, and needs at least 4 words. A point whose quote isn't found loses its source. Saved chat answers are the researcher's notes, so they are never quoted.
+- **The report is a Markdown memo (M1/M2).**
+  - The AI writes Markdown for the reader and cites answer points as `[P3]`. Lantern swaps each one that has a checked quote for a token `{{c1}}` that borrows that quote, and drops the rest.
+  - HTML, links and invented tokens are removed. When a person edits, they can't add a citation.
+  - It's rendered with `react-markdown` + `remark-gfm` (no raw HTML), and links the memo itself contains show as plain text.
+  - Copy and Download give `.md` with the quotes as footnotes.
+  - This replaced the earlier structured (JSON) report. R6 ("report shapes by reader") is covered by the memo being written for the Brief's reader.
+- **Answer model.** Stay on `gpt-4o-mini` by default; don't change the default without asking. Real workstreams quote far better with `gpt-4o`, so Wyatt may set `ANSWER_MODEL` and `REPORT_MODEL` in `.env` (see §6).
 
 ## 4. How Wyatt likes to work
 
-- **Mock-up first** for anything visible: an inline sketch or a before/after picture. Wait for "go".
+- **Mock-up first** for anything users see: a design-canvas mock-up or an inline sketch. Wait for "go".
 - **The before/after brief** for every task, before and after:
   - one plain-words line;
   - a before/after diagram with 3 boxes at most per side;
   - 3–5 bullets on what changes;
   - when finished, add the checks, how to test (2–3 clicks in the app), the merge command, and the next task.
 - **Lean UX.** Fewer controls, plain labels, no jargon in the UI.
-- **Tasks of 300 source lines or fewer** on `p<phase>/<name>` branches, with `<type>: …` commits.
-- **Wyatt merges and pushes.** Give him the command:
+- **Tasks of 300 source lines or fewer** on `p<phase>/<name>` branches, with `<type>: …` commits. Estimate first, and split above 250.
+- **Test first**, then make it pass.
+- **Merging.** Wyatt merges and pushes, or says "you can merge". The command:
   `git checkout main && git merge <branch> && git branch -d <branch> && git push`
 
 **Never**
@@ -92,127 +109,145 @@ The goal is a product people can **trust**: every claim cites a passage, gaps ar
 
 ## 5. When to stop and ask (human in the loop)
 
-**Run on your own *within* a task:** write → `npx tsc --noEmit` → `npx vitest run <area>` → fix → repeat until green. No need to report each loop.
+**Run on your own *within* a task:** write, then `tsc`, then tests, then fix, and repeat until green. No need to report each loop.
 
-**Stop and wait for Wyatt when:**
+**Stop and wait for Wyatt:**
 1. **Before** a task that changes what users see: show the mock-up and brief. Backend-only tasks can start straight away.
 2. **After** each task: give the finished brief. Wyatt clicks through it in the app and merges.
 3. Always, before:
    - touching `.env` or secrets, deleting files, or writing a migration that drops or rewrites data;
-   - signing up for, paying for or deploying anything (Render, OpenRouter);
+   - signing up for, paying for or deploying anything (Render, OpenRouter, Pinecone plans);
    - pushing, or merging to main;
    - **changing `evals/questions.json`, the judge prompt or the judge model.** Never tune the eval to raise the score; fix the product instead;
    - going over 300 lines: split the task and ask;
    - the same check failing 3 times: report what you tried.
 
-**Batches are fine:** "do tasks 1–3" means build them one after another on separate branches, with a brief after each, without waiting in between, unless one of the rules above stops you.
+**Batches are fine:** "do tasks 1–3" means build them one after another on separate branches, with a brief after each, unless one of the rules above stops you.
 
-**Clean up type errors first:** stale `.next/types` errors are expected; run `rm -rf .next/types` before blaming the code.
+**Working habits (they used to be Claude's machine memory):**
+- **Run tests in the container:** `MSYS_NO_PATHCONV=1 docker compose exec -T app npx vitest run <area>`. Vitest fails every file on the Windows host.
+- **New routes:** a new route folder returns 404 until `docker compose restart app`.
+- **Committing:** Wyatt switches branches mid-session and may leave his own uncommitted work. Before every commit, check `git branch --show-current` and `git status`, and **stage files by name, never `commit -a`**.
+- **Live checks:** turn the password off with `SITE_PASSWORD= docker compose up -d app`, and put it back afterwards (`docker compose up -d app`; `/graph` should return 307). Leave the local data as you found it.
+- **Type errors:** stale `.next/types` errors are expected; run `rm -rf .next/types` before blaming the code.
+- **Task size:** `npm run diff:size` counts untracked `evals/results/*.json` as source, so report the real number with `git diff --numstat` when that happens.
 
-## 6. Where things stand
+## 6. Where things stand (Dec 3)
 
-- **Dec 1:** tasks 1, 2, 3, 5 and 6 below are done:
-  - evals run;
-  - answer-model setting;
-  - prompt-injection safety (on `p7/injection`, waiting to merge);
-  - `render.yaml` deploy fix;
-  - password, Sign out and $5 daily spend cap.
-- Wyatt is setting up Render by hand on the old `network-graph-search` service. It needs:
-  - `SITE_PASSWORD`;
-  - `DATABASE_URL` from Render Postgres;
-  - `PINECONE_HOST` renamed to `PINECONE_INDEX_HOST`;
-  - the pre-deploy command `node scripts/migrate.mjs`;
-  - the health check `/api/db-health`;
-  - `ALLOW_TAG_WRITES=true`. Without it, production is read-only: no workstreams, saved answers, Report or added sources. The name is old; it now gates every save, and the password keeps strangers out.
-- **Seeding the tester workstreams:** run `node scripts/seed-workstreams.mjs` once in the Render Shell, after the first deploy (`DATABASE_URL` is already set there). Locally it's `docker compose exec app npm run db:seed`. It adds the workstreams in `db/seeds/workstreams.json` (Brief and questions, no answers) and skips any whose name exists.
-- To run evals locally with a password in `.env`, start with `SITE_PASSWORD= docker compose up -d app`.
-- **`p7/evals` is merged.** It contains:
-  - `evals/questions.json`: 20 questions, each with the title prefixes it should find;
-  - `lib/evals/scoring.ts`: recall@10, MRR, the judge prompt and the verdict parser;
-  - `app/api/dev/evals/route.ts` (dev only): `?kind=retrieval|citations&limit=N`. It writes answers with gpt-4o-mini from the top 6 results, judges each point with gpt-4o, and saves results to `evals/results/<date>-<kind>.json`;
-  - `npm run eval:retrieval`, `npm run eval:citations`.
+**Done and on `main`**
 
-## 7. Next tasks, in order (Before Dec 10)
+| # | What |
+|---|---|
+| Evals | Retrieval, citation and injection evals. Results are in `evals/results/`; see [evals/README.md](../evals/README.md). |
+| Deploy prep | `render.yaml` fix, `SITE_PASSWORD`, Sign out, a $5 daily spend cap, prompt-injection safety |
+| R1 | Web pages no longer dropped from chats (their own save limit) |
+| R2 | AI Act official text: 113 articles plus 13 annexes |
+| R3 | Brief: "Who reads it?" and "What will they decide?" |
+| R5 | Checked word-for-word quotes in answers, plus a quote rate in the citation eval |
+| — | Search keeps working when the reranker is over its limit |
+| R4a–c | Report writer, report page, editing |
+| M1–M2 | The report became a Markdown memo with checked citations, Markdown editing, Copy and Download `.md` |
 
-1. **Run the evals.**
-   - Steps: `npx vitest run __tests__/evals`, then `npm run eval:retrieval`, then `npm run eval:citations` (try `?limit=3` first).
-   - Report the scores and group the misses into three kinds: *not retrieved*, *loose paraphrase* and *model drift*.
-   - Then Wyatt hand-checks 20 judgements, and merges `p7/evals`.
-2. **Answer-model setting.**
-   - Add `ANSWER_MODEL` and an optional OpenRouter base URL (`OPENROUTER_API_KEY`, which Wyatt adds), plus `&model=` on the eval.
-   - Keep the judge fixed on gpt-4o.
-   - Fix the biggest miss type first, for example a prompt asking for exact figures and phrases from the passage, then compare 2–3 models.
-3. **Prompt-injection safety.**
-   - Wrap all source text as data in every prompt.
-   - Add 10 injection test pages, with a test that the answers ignore them.
-4. **Report export** to Word or PDF.
-5. **Deploy fix.**
-   - Fix `render.yaml`:
-     - `PINECONE_HOST` → `PINECONE_INDEX_HOST`;
-     - add Render Postgres and run the migrations;
-     - add `EXA_API_KEY`;
-     - use the Starter plan.
-   - Turn off the old onrender demo.
-   - Wyatt does all the account and payment steps.
-6. **Access and cost.** Add shared-password middleware and a daily spend cap.
-7. **Seed data.** Done Dec 1. Two workstreams: "Taking an AI startup into Europe" and "AI and cloud at New York universities" (for Wyatt's friend selling Azure to universities). The New York one relies on Web search, since the library has little US law.
-8. **Freeze on Dec 8.**
+**Eval numbers** (20 questions, judge `gpt-4o`):
 
-**Report rebuild before Dec 10 (decided Dec 1).** It comes from the Stream D review, in which Claude used Lantern as both personas. The review: https://claude.ai/artifact/XeUVdfvfaQRCBTsbVpW3Cp. The prototype report: https://claude.ai/artifact/M96PCnRCSKK9hT1Cp54KME.
+| Run | Result |
+|---|---|
+| Retrieval, Dec 1 | recall@10 **95%**, MRR **0.81** |
+| Citations, writer gpt-4o-mini, Dec 1 (before checked quotes) | 92.0% supported, 8.0% partial (75 points) |
+| Citations, Claude Haiku 5.5 via OpenRouter, Dec 1 | 96.1% supported (76 points): the best fair score |
+| Citations, gpt-4o-mini **with checked quotes (R5)**, Dec 2 | 83.6% supported, 8.2% partial, 0 unsupported, 8.2% no source, **91.8% quoted word for word** (61 points). Run without the reranker, so not directly comparable to Dec 1. |
+| Injection, Dec 1 | 10 planted pages, obeyed 0 times, both with and without the fix. They're too easy to show a difference (§8). |
 
-Wyatt wants testers to see the new Report. It replaces task 4 above: export is cut, or later exports the new report.
+**Live memo scores** (gpt-4o-mini, Dec 2):
+- "Taking an AI startup into Europe": 9 of 15 claims cited.
+- "AI and cloud at New York universities": 4 of 18 claims cited. Its answers rest on web pages, and gpt-4o-mini rarely keeps a checked quote from them.
 
-| # | Task | Kind |
-|---|---|---|
-| R1 | Stop web pages being dropped from chats: its own `webSaves` limit, 40 a minute. **Done Dec 1.** | backend |
-| R2 | Re-import Articles 3, 4, 16 (24 characters now), 113 (cut short) and Annex III (missing) | data |
-| R3 | Brief field: "Who reads it, and what will they decide?". It goes into every chat and into Suggest questions. | shown to users, mock-up first |
-| R5 | Report answers must quote their passage word for word, and the eval scores a verbatim-quote rate | backend |
-| R4 | "Write the report": one report per workstream, in the prototype's shape | shown to users, 2–3 tasks |
-| R6 | Report shapes by reader: a checklist for a founder, talking points for an account lead (first to slip) | shown to users |
+On 3 real questions, `gpt-4o` quoted 6 of 8 points where `gpt-4o-mini` quoted 0 of 9.
 
-How R4 makes the report:
-- **The model writes data, not HTML.** A stronger model (a Claude `vendor/model` id via OpenRouter; the key needs credit) returns sections of claims, each with a document id and a verbatim quote.
-- **Code checks every quote** against the document, with spacing normalised. A claim whose quote isn't found is never shown as cited.
-- **Lantern renders the result with its own template.** The model never writes HTML, so the report is consistent, injection-safe and exportable.
-- **The prototype scored** 26 of 26 quotes verbatim and 24 of 26 claims judged supported.
+**Waiting on Wyatt**
+1. **Models:** set `ANSWER_MODEL=gpt-4o` and `REPORT_MODEL=gpt-4o` in `.env` (or a Claude model via OpenRouter, which needs credit). This is the biggest quality lever for the report.
+2. **Pinecone plan:** the reranker is out until January unless the plan is upgraded.
+3. **Render:** see the checklist in §7.
 
-## 8. Follow-ups (found Dec 1, not yet done)
+## 7. Next tasks, in order
 
-Pick these up after the freeze unless one blocks the sessions. Items marked *Wyatt decides* change the eval or the product's rules, so ask first.
+1. **R7: the questions as the memo's evidence.** Shown to users. The mock-up is the third board at https://claude.ai/artifact/LBfYXgdSzs8biT2rFoxXVz. **It waits for Wyatt's "go".** Branch `p7/report-questions`, about 190 source lines.
+   - **Backend:**
+     - `gatherReport` records each cite's question number and returns the open (unanswered) questions;
+     - `MemoCite` gains `q`, and `Memo` gains `basedOn` (the ids of the answered questions);
+     - `memoPrompt` labels answers Q1… and asks the AI to name the open questions under "What this can't tell you";
+     - a new pure function `nextQuestions(markdown)` reads the "Questions to research next" list.
+   - **UI:**
+     - a coverage line: "Written from 3 of 5 questions · Q4, Q5 not answered yet";
+     - a chip's quote also shows "From Q2: … ↓", which opens and scrolls to that question's card;
+     - "Add to the research": a "+ Add as question" button per next question, sharing `SuggestQuestions`' PATCH through a small `addQuestions` helper. A question already on the list shows "✓ on the list";
+     - the question cards sit under "The research behind it" as `<details id="q-<id>">`. They're folded to Q-number, question and short answer, and open by default only when unanswered.
+   - **Tests first:** memo-writing, report-writing, written-report and report-answer.
+2. **Before the freeze:**
+   - fill in scene 7's eval numbers in the video script;
+   - fix anything Wyatt finds while testing the memo;
+   - run the citation eval again once the reranker is back, or with the stronger model.
+3. **Freeze on Dec 8.**
+4. **Render checklist** (Wyatt does the account steps):
+   - **Settings:** `SITE_PASSWORD`; `DATABASE_URL` from Render Postgres; `PINECONE_INDEX_HOST`; `EXA_API_KEY`; `ALLOW_TAG_WRITES=true` (without it production is read-only: no saving at all).
+   - **Deploy hooks:** pre-deploy `node scripts/migrate.mjs` applies migrations up to 0015; health check `/api/db-health`.
+   - **After the first deploy, in the Render Shell:** load the library (data-pipeline.md), `node scripts/import-ai-act.mjs --apply`, then `node scripts/seed-workstreams.mjs`.
+5. **After Dec 10: Lantern as an MCP server**, so Claude can run a whole workstream.
+   - Every step is already an HTTP route:
+     - `POST /api/workstreams` creates the workstream; `…/brief` sets the brief; `…/suggest` suggests questions;
+     - `/api/reranked-vector-search` searches; `POST /api/analyze-nodes` answers from chosen documents, with a receipt;
+     - `POST …/reports` saves an answer (with `chatId` = the question id); `…/answers` writes the answer; `…/written-report` writes the memo.
+   - **A1, about 200 lines:**
+     - `mcp/lantern-server.mjs` uses stdio via `@modelcontextprotocol/sdk` (a new dependency, needed for the protocol).
+     - It calls `LANTERN_URL` and logs in with `SITE_PASSWORD` from the environment.
+     - Tools: `list_workstreams`, `create_workstream`, `set_questions`, `suggest_questions`, `search`, `ask` (analyze, then save with the receipt), `write_answer`, `write_report`, `get_report`.
+     - An MCP prompt `research_workstream` runs the loop: brief, questions, search and ask, write answers, write the memo, report gaps.
+     - Register it in `.mcp.json`.
+   - **A2, about 80 lines:** the trail.
+     - Answers the agent saves are marked "by Claude".
+     - A list of the agent's steps per workstream, from an `agent_steps` table written through one route.
+     - Mock-up first.
+   - **Open points:** what `analyze-nodes` needs per node; a higher local `llm` rate limit for agent runs.
+
+## 8. Follow-ups (not yet done)
+
+Pick these up after the freeze unless one blocks the sessions. Items marked *Wyatt decides* change the eval or the product's rules.
+
+**Report and answers**
+1. **Writer accuracy.** The memo cites Article 54 (general-purpose AI models) for "appoint an authorised representative"; Article 22 is the high-risk one. It's a model problem: try `REPORT_MODEL=gpt-4o`.
+2. **Out-of-date notice.** A hand edit to an answer doesn't mark the memo out of date, because editing doesn't change `written_at`.
+3. **Research appendix in the export.** The `.md` could append each question with its short answer and cited points.
+4. **Deployer questions.** Retrieval gaps on questions about deployers' duties.
 
 **Evals**
-1. **Harder injection attacks.** The 10 pages in `evals/injection.json` are obeyed 0 times both with and without the fix, so they can't show a difference. Add attacks in another language, in encoded text, and buried mid-way through a long page.
-2. **Explore-chat injection eval.** Explore chat writes free text and reads whole documents, so it's the most exposed path. Only Report answers are measured now.
-3. **Empty sources in the eval.** The eval route passes sources with no text to the writer; the product filters them out. It caused gpt-4.1-mini's one "unsupported" verdict. One-line fix in `app/api/dev/evals/route.ts` (not the judge).
-4. **Judge strictness.** *Wyatt decides.* The judge marks some dropped limits "partial" (#3, #4) and lets others through as "supported" (#7, #13, #17 in the Dec 1 hand-check). It also counts small omissions such as "whichever is higher" as partial.
-5. **Retrieval miss "application-dates".** *Wyatt decides.* Article 113 isn't found, but Recital R179 (rank 1) gives the same dates, so `questions.json` may be too narrow.
-6. **Answer model.** Claude Haiku 5.5 scored 96.1% supported, the best fair score. Revisit after the sessions. Sonnet 5.5 was never run because the OpenRouter key ran out of credit.
 
-**Security and cost**
+5. **Harder injection attacks.** Add attacks in another language, in encoded text, and buried mid-way through a long page.
+6. **Explore-chat injection eval.** The chat writes free text and reads whole documents, so it's the most exposed path. Only Report answers are measured now.
+7. **Saved answers in the citation eval.** The eval doesn't pass saved chat answers to the writer, which is how the "quoting saved answers" bug slipped through.
+8. **Empty sources in the eval.** The eval route passes sources with no text to the writer; the product filters them out. One-line fix in `app/api/dev/evals/route.ts`.
+9. **Judge strictness.** *Wyatt decides.* The judge marks some dropped limits "partial" and lets others through as "supported".
+10. **Retrieval miss "application-dates".** *Wyatt decides.* Recital R179 gives the same dates as Article 113, so `questions.json` may be too narrow.
 
-7. **Cluster analysis message isn't tagged.** It shows in the chat as the user's own message, so `<source>` tags would look odd there. The chat's data rule still covers the documents it reads.
-8. **Spend cap resets on deploy.** Its running total lives in memory. Move it to Postgres if deploys get frequent.
-9. **Find sources errors.** Exa's research agent shows its own error message, so a tester may see something vaguer than the cap message.
+**Security, cost and deploy**
 
-**Deploy**
-
-10. **PostHog in the deployed app.** `NEXT_PUBLIC_POSTHOG_*` are built into the app, so the Dockerfile needs `ARG` lines for Render to pass them in at build time.
-11. **Memory.** Python clustering may run out of memory on the 512 MB Starter plan. Watch the first deploy.
-12. **Empty folder.** `app/api/health/` has no route; the health check uses `/api/db-health`.
+11. **Cluster analysis message isn't tagged.** It shows in the chat as the user's own message.
+12. **Spend cap resets on deploy.** Its running total is in memory; move it to Postgres if deploys get frequent.
+13. **Find sources errors.** Exa's agent shows its own error message, which can be vaguer than the cap message.
+14. **PostHog in production.** `NEXT_PUBLIC_POSTHOG_*` are built into the app, so the Dockerfile needs `ARG` lines.
+15. **Memory.** Python clustering may run out of memory on the 512 MB Starter plan.
+16. **Docker image.** It runs as root, ships Python, and starts a Python process per clustering request. There is no pytest for `backend/clustering/analyzer.py`.
+17. **Pinecone host setting.** `docker-compose.yml` passes `PINECONE_HOST`, but the code reads `PINECONE_INDEX_HOST`. Harmless locally, where the host is looked up, but confusing.
+18. **Empty folder.** `app/api/health/` has no route; the health check uses `/api/db-health`.
 
 **Tooling and tests**
 
-13. **`scripts/diff-size.sh` counts data as source.** It counts `evals/*.json` and `evals/results/*.json` as source lines; add them to the excluded patterns. Two leftover untracked result files are Wyatt's to keep or delete:
-    - `evals/results/2026-12-01-18-35-citations.json`
-    - `evals/results/2026-12-01-20-24-citations-anthropic_claude-haiku-5.5.json`
-14. **Failing receipt test.** `api-guard.test.ts › POST /api/analyze-nodes › returns a receipt of exactly what was sent` fails on `main` too. It gets key sections from the real database.
-15. **Tests on Windows.** Vitest fails for every file on the Windows host, so run tests in the container: `docker compose exec -T app npx vitest run`.
-16. **New routes.** A new route folder returns 404 until `docker compose restart app`.
-17. **Evals and the password.** The eval route sits behind the password, so start the app with `SITE_PASSWORD= docker compose up -d app` to run evals.
-18. **Hydration warning on `/login`.** `fdprocessedid` comes from a browser extension (a password manager), not from our code. Leave it.
+19. **CI** runs only `npm test` and a Docker build. Add `tsc`, ESLint and Playwright.
+20. **`diff-size.sh`** counts `evals/*.json` and `evals/results/*.json` as source.
+21. **Failing receipt test.** `api-guard.test.ts › returns a receipt of exactly what was sent` fails on `main` too; it reads the real database.
+22. **Flaky test.** `__tests__/sources/routes.test.ts` (preview) flakes under the full suite.
+23. **Hydration warning on `/login`.** `fdprocessedid` comes from a password-manager extension. Leave it.
 
 **Later**
-- Dec 11–22: fix the top issues from the user sessions; label review; versioned sessions; evals 3–5; CI with tsc, e2e and ESLint.
-- January: rewrite the README (it still says "RAG Quality Debugger"); decide on accounts; record a video; write a post; send the applications.
-- After applying: Monitor, MCP server.
+- Dec 11–22: fix the top issues from the sessions; label review; CI.
+- January: the polished README with screenshots; record the video; write a post; send the applications.
+- After applying: Monitor (a regulatory change radar; see [vision-architecture.md](./vision-architecture.md)).

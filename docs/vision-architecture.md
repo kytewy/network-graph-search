@@ -1,5 +1,7 @@
 # Vision and architecture: ecosystem monitoring
 
+> **Status, Dec 3, 2026:** step 2 (Workstreams) is built, in a different shape from the one below: a Brief, questions as chats, written answers and a report memo, all in Postgres behind a shared password (no sign-in). Web pages are captured as text with Readability, without screenshots or hashes. Monitoring (steps 3–4) is still the plan for after January. Current state: [HANDOFF.md](./HANDOFF.md).
+
 > Where the app is heading, and how today's search work leads there. Status and task sizing live in [claude-workflow.md](./claude-workflow.md).
 
 ## The idea
@@ -29,18 +31,18 @@ Workstream "Competitors"
 | Layer | Today | Target |
 |---|---|---|
 | Search index | Pinecone, integrated embeddings, `bge-reranker-v2-m3` | Same; every record also carries `workstreamId`, `sourceType` (`document` / `webpage`), `capturedAt`, `url` |
-| App data | Browser only (store, address, saved preferences) | A database (Postgres, e.g. via Supabase) for workstreams, sources, captures, saved searches, sessions and tags |
+| App data | Postgres: workstreams, documents, chats, answers, reports (was browser-only until Nov) | A database (Postgres, e.g. via Supabase) for workstreams, sources, captures, saved searches, sessions and tags |
 | Files | None | File storage (e.g. Supabase Storage or S3) for raw HTML, Markdown and screenshots |
 | Capture worker | None | Playwright (already used for browser tests) opens the page, screenshots it, grabs the HTML; converted to Markdown, hashed, chunked and indexed |
 | Scheduler | None | Re-runs saved searches and re-captures pages; flags what's new or changed |
-| AI | OpenAI `gpt-4o-mini` for analysis and cluster names | Same, plus change summaries ("what changed on this page"), with LangSmith tracing (P1-15) |
+| AI | OpenAI `gpt-4o-mini` for analysis and cluster names | Same, plus change summaries ("what changed on this page"), traced in PostHog (LangSmith was dropped) |
 
 ## Capturing web pages
 
 For each capture, keep three files and two kinds of fingerprint:
 
 1. **Raw HTML**: exactly what the server sent, for the record.
-2. **Markdown**: the main content only (article text, headings, tables), without navigation, cookie banners, ads, scripts or tracking. This is what gets searched and sent to the AI. (A "readability" step picks the main content; a converter such as Turndown turns it into Markdown.)
+2. **Markdown**: the main content only (article text, headings, tables), without navigation, cookie banners, ads, scripts or tracking. This is what gets searched and sent to the AI. (A "readability" step picks the main content; Lantern uses `@mozilla/readability` with `linkedom` and keeps plain text.)
 3. **Screenshot**: full-page PNG, so you can see what the page looked like.
 
 **Fingerprints (hashes)**
@@ -74,8 +76,8 @@ The search track (see [claude-workflow.md](./claude-workflow.md)) is built so it
 
 | Step | What | Needs |
 |---|---|---|
-| 1. Search track (now) | Errors on screen, expandable panel, Refine, Expand with "found by", colour by search, session trail, save search (browser) | Nothing new |
-| 2. Workstreams v1 | Database; workstreams; saved searches and sessions inside them; workstream filter | Postgres (e.g. Supabase), sign-in |
-| 3. Capture | Paste a URL → screenshot, Markdown, hashes, tags → searchable in a workstream | File storage, Playwright worker |
+| 1. Search track (**done**) | Errors on screen, expandable panel, Refine, Expand with "found by", colour by search, session trail, save search (browser) | Nothing new |
+| 2. Workstreams v1 (**done**, as Brief → Explore → Report) | Database; workstreams; questions as chats; answers and a report memo | Postgres (plain, in Docker and on Render); a shared password instead of sign-in |
+| 3. Capture (**partly done**: pages are saved as text when they go into a chat or by "Add by link") | Paste a URL → screenshot, Markdown, hashes, tags → searchable in a workstream | File storage, Playwright worker |
 | 4. Monitoring | Re-run saved searches and re-capture pages on a schedule; highlight new and changed; alerts and AI change summaries | Scheduler (e.g. a cron job or queue) |
 | Later | Browser extension to capture while you browse; crawling a whole site; sharing workstreams | |

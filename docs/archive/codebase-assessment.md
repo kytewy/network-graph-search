@@ -1,3 +1,5 @@
+> **Archived Dec 3, 2026:** a snapshot of 19 Nov. Almost every finding has been fixed; the open ones are listed in docs/HANDOFF.md §8.
+
 # Codebase Assessment
 
 > Assessed 19 November 2026 at commit `0c5d02c` (main), after the type-safety, API-hardening and cleanup changes.
